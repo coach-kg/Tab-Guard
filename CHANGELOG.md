@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.0
+- **Feed brake holds on Instagram.** Instagram loads more posts whenever you get near the end of the page. Held posts take no space, so you were always near the end, and it kept loading in the background (a saved feed had 426 posts waiting behind one button). While a full page waits, Tab Guard now keeps the end of the page away: scrolling stops at the button, and the site stops loading until you press it. Works for any feed that loads this way, without knowing its HTML.
+- A slot that only shows the site's loading spinner no longer counts as a post.
+
 ## 1.43.0
 - **Learned sites go to Touch Grass for Mac, and back.** With “Connect with Touch Grass” on and Touch Grass 60 or later, Tab Guard shares the names of the sites on its lists (caught proxies, learned adult sites, your blocklist) at most once a minute, so the Mac's network guard blocks them in every app. What the Mac's own check finds comes back into Tab Guard's lists, only into protections that are on, and a site you removed never comes back. Only host names, only on this computer. Details: [docs/touch-grass.md](docs/touch-grass.md#what-tab-guard-sends).
 
