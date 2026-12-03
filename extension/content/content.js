@@ -640,9 +640,17 @@ setInterval(tgCheckGuards, 800);
     if (!pgCont || !pgCont.isConnected) return [];
     return [...pgCont.children].filter(el => el.nodeType === 1 && el !== pgBtnHost && !el.__pgSkip);
   }
-  // Does a slot carry a post? Empty ones are sentinels or placeholders.
+  // Does a slot carry a post? Empty ones are sentinels or placeholders, and so
+  // is a slot that only holds the site's loading spinner (Instagram puts a
+  // role="progressbar" right after the last post).
+  function pgIsLoader(el) {
+    try {
+      return !!el.querySelector('[role="progressbar"],[aria-busy="true"],[data-visualcompletion="loading-state"]') &&
+        (el.textContent || "").trim().length < 40 && !el.querySelector("article,img,video,a[href]");
+    } catch (_) { return false; }
+  }
   function pgHasContent(el) {
-    try { return el.childElementCount > 0 || (el.textContent || "").trim().length > 0; } catch (_) { return false; }
+    try { return (el.childElementCount > 0 || (el.textContent || "").trim().length > 0) && !pgIsLoader(el); } catch (_) { return false; }
   }
   // Measure an element the way a reader sees it: how many rendered children,
   // how tall they typically are, how wide the column is.
@@ -761,6 +769,7 @@ setInterval(tgCheckGuards, 800);
       document.querySelectorAll("[" + PG_PARK + "]").forEach(el => el.removeAttribute(PG_PARK));
     } catch (_) {}
     if (pgBtnHost) { pgBtnHost.remove(); pgBtnHost = null; pgBtn = null; }
+    pgGuard(false);
     pgCont = null; pgState = new WeakMap(); pgCredit = 0; pgBaselined = false;
     pgSettle = { n: -1, t: 0 }; pgReleasedTotal = 0; pgBusy = false; pgParked = false;
     if (why) pgWhy = why;
@@ -907,14 +916,122 @@ setInterval(tgCheckGuards, 800);
         try { pgCont.appendChild(pgBtnHost); } catch (_) {}
       }
       pgLabel();
+      pgGuard(full);
       pgWhy = null; pgCode = "holding"; pgHeldNow = held;
     } else {
       if (pgBtnHost) { pgBtnHost.remove(); pgBtnHost = null; pgBtn = null; }
+      pgGuard(false);
       pgWhy = pgCredit > 0 ? `page open (${pgCredit} more before the button)` : "page 1, nothing new yet";
       pgCode = pgCredit > 0 ? "open" : "page1"; pgHeldNow = 0;
     }
   }
   function pgThrottle() { if (pgPend) return; pgPend = true; setTimeout(() => { pgPend = false; pgRender(); }, 150); }
+
+  // ---- scroll guard ---------------------------------------------------------
+  // Parking the empty trigger stops feeds that watch an element. Others
+  // (Instagram, Dec 2026) load whenever you are near the end of the page:
+  // hidden posts take no space, so you are always near the end, and the site
+  // kept loading in the background, 445 posts behind one button. While a
+  // full page waits we therefore keep the end of the page far away: a blank
+  // spacer after the card, and scrolling stops at the card. Below a full page
+  // both go, and the site loads as usual. Nothing here is site-specific: the
+  // scroller is whatever element (or the page) the feed scrolls in.
+  let pgSpacer = null, pgScroller = null, pgClampOn = false;
+  function pgFindScroller(el) {
+    for (let n = el && el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      try {
+        const oy = getComputedStyle(n).overflowY;
+        if ((oy === "auto" || oy === "scroll" || oy === "overlay") && n.scrollHeight > n.clientHeight + 20) return n;
+      } catch (_) {}
+    }
+    return window;
+  }
+  function pgClampTo() {
+    if (!pgBtnHost || !pgBtnHost.isConnected) return null;
+    const r = pgBtnHost.getBoundingClientRect();
+    if (pgScroller === window) return Math.max(0, window.scrollY + r.bottom + 48 - window.innerHeight);
+    const sr = pgScroller.getBoundingClientRect();
+    return Math.max(0, pgScroller.scrollTop + (r.bottom - sr.top) + 48 - pgScroller.clientHeight);
+  }
+  function pgOnScroll() {
+    if (!pgClampOn) return;
+    const max = pgClampTo();
+    if (max == null) return;
+    if (pgScroller === window) { if (window.scrollY > max + 2) window.scrollTo({ top: max, behavior: "instant" }); }
+    else if (pgScroller.scrollTop > max + 2) pgScroller.scrollTop = max;
+  }
+  // Stop the move before it happens: a site that loads on scroll sees the
+  // page's end the moment the browser scrolls there, before any scroll
+  // handler of ours could pull it back.
+  function pgPos() { return pgScroller === window ? window.scrollY : pgScroller.scrollTop; }
+  function pgInScroller(t) { return pgScroller === window || (t && pgScroller.contains && pgScroller.contains(t)); }
+  function pgOnWheel(e) {
+    if (!pgClampOn || e.deltaY <= 0 || e.ctrlKey || !pgInScroller(e.target)) return;
+    const max = pgClampTo();
+    if (max == null) return;
+    const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    if (pgPos() + step > max) {
+      e.preventDefault();
+      if (pgScroller === window) window.scrollTo({ top: max, behavior: "instant" }); else pgScroller.scrollTop = max;
+    }
+  }
+  const PG_DOWN_KEYS = new Set(["PageDown", "End", "ArrowDown", " ", "Spacebar"]);
+  function pgOnKey(e) {
+    if (!pgClampOn || !PG_DOWN_KEYS.has(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName || ""))) return;
+    const max = pgClampTo();
+    if (max == null) return;
+    const step = e.key === "ArrowDown" ? 60 : e.key === "End" ? 1e9 : innerHeight * 0.85;
+    if (pgPos() + step > max) {
+      e.preventDefault();
+      if (pgScroller === window) window.scrollTo({ top: max, behavior: "instant" }); else pgScroller.scrollTop = max;
+    }
+  }
+  let pgTouchY = null;
+  function pgOnTouchStart(e) { pgTouchY = e.touches && e.touches[0] ? e.touches[0].clientY : null; }
+  function pgOnTouchMove(e) {
+    if (!pgClampOn || pgTouchY == null || !e.touches || !e.touches[0]) return;
+    const dy = pgTouchY - e.touches[0].clientY;       // > 0: finger up, page down
+    const max = pgClampTo();
+    if (max != null && dy > 0 && pgPos() >= max - 1 && e.cancelable) e.preventDefault();
+  }
+  function pgListen(on) {
+    const f = on ? "addEventListener" : "removeEventListener";
+    try {
+      window[f]("wheel", pgOnWheel, { capture: true, passive: false });
+      window[f]("keydown", pgOnKey, { capture: true });
+      window[f]("touchstart", pgOnTouchStart, { capture: true, passive: true });
+      window[f]("touchmove", pgOnTouchMove, { capture: true, passive: false });
+    } catch (_) {}
+  }
+  function pgGuard(full) {
+    const want = !!(full && pgBtnHost && pgBtnHost.isConnected && pgCont);
+    if (!want) {
+      if (pgSpacer) { pgSpacer.remove(); pgSpacer = null; }
+      if (pgClampOn) {
+        pgClampOn = false;
+        try { (pgScroller || window).removeEventListener("scroll", pgOnScroll); } catch (_) {}
+        pgListen(false);
+      }
+      return;
+    }
+    if (!pgSpacer) {
+      pgSpacer = document.createElement("div");
+      pgSpacer.__pgSkip = true;
+      pgSpacer.setAttribute("data-tabguard", "feed-spacer");
+      pgSpacer.setAttribute("aria-hidden", "true");
+    }
+    pgSpacer.style.cssText = "display:block;height:" + Math.max(2400, Math.round(window.innerHeight * 3)) + "px;pointer-events:none;";
+    if (pgSpacer.previousSibling !== pgBtnHost) { try { pgBtnHost.after(pgSpacer); } catch (_) {} }
+    if (!pgClampOn) {
+      pgScroller = pgFindScroller(pgCont);
+      pgClampOn = true;
+      try { pgScroller.addEventListener("scroll", pgOnScroll, { passive: true }); } catch (_) {}
+      pgListen(true);
+    }
+    pgOnScroll();
+  }
 
   function pgCountdown(secs) {
     return new Promise(res => {
