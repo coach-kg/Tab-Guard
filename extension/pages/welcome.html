@@ -50,7 +50,10 @@
   .sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #8b93a7; border-radius: 50%; transition: .18s; }
   .sw input:checked + span { background: rgba(111,157,255,.28); border-color: var(--accent); }
   .sw input:checked + span::after { transform: translateX(20px); background: var(--accent); }
-  select { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--ink); }
+  /* own chevron in the accent colour with room on the right, like the settings page */
+  select { font: inherit; font-size: 14px; padding: 7px 38px 7px 12px; border-radius: 10px; border: 1px solid var(--line-2); color: var(--ink);
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+    background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f9dff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 14px 14px; }
   .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
   .btn { font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none; text-align: center; }
   .primary { background: var(--accent); color: #06122e; }

@@ -142,6 +142,8 @@
   header .tour:hover { text-decoration: underline; }
   .tg-layout { gap: 34px; }
   .tg-nav { top: 0; flex: 0 0 214px; height: 100vh; max-height: 100vh; padding: 10px 8px 40px 0; }
+  /* scrolling the menu to its end must not carry on into the settings beside it */
+  .tg-nav { overscroll-behavior: contain; }
   .tg-nav a { padding: 6px 12px; font-size: 13.5px; border-radius: 0; border-left: 1px solid var(--line); }
   .tg-nav a:hover { background: none; color: var(--ink); }
   .tg-nav a.active { background: none; color: var(--accent); border-left: 1px solid var(--accent); }
