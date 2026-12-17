@@ -61,13 +61,22 @@
   // Unblocker link drops seen in the wild (Nov 2026). Whole domains block all
   // their subdomains; buckets and CDN hosts only that one project. They move
   // often; what is found later is remembered on its own (bypassSites).
-  const BUCKETS = ["rooklearn", "rookclass", "solaraos", "glimstudy", "strawberrii", "kitestudy", "pinepractice"];
+  const BUCKETS = ["rooklearn", "rookclass", "solaraos", "glimstudy", "strawberrii", "kitestudy", "pinepractice", "ridgeline-classwork-2", "clearview-studyhall-8", "harborview-homework-5", "lakewood-classzone-11", "stonegate-studyroom-7", "willowbend-homework-4", "cedarbrook-learnspot-9", "ironwood-classwork-3"];
   const KNOWN = [
     "trustpty.com", "rublconxray.com",
+    // Dec 2026: phtn loader (an index.svg on jsdelivr that cycles mirrors), Xylora, Niche, nyx
+    "cdn.jsdelivr.net/gh/phtnlol/", "fastly.jsdelivr.net/gh/phtnlol/", "gcore.jsdelivr.net/gh/phtnlol/",
+    "testingcf.jsdelivr.net/gh/phtnlol/", "quantil.jsdelivr.net/gh/phtnlol/", "originfastly.jsdelivr.net/gh/phtnlol/",
+    "raw.githack.com/phtnlol/", "raw.githubusercontent.com/phtnlol/", "girlspreples.org",
+    "education.todohierrosa.com.ar", "k5bwsgemj8.rajendra-ghimire.com.np", "eejezys7ha.polariband.com",
+    "j4lm55jgca.e1racecar.com", "clearbeat.cfd", "72745.com",
+    "157-173-199-182.sslip.io", "157-173-199-182.nip.io", "educationfr.dpdns.org",
+    "bhuddisthealthcare.b-cdn.net", "gaurdiancare.b-cdn.net", "ihearttsu.b-cdn.net", "denvercare.b-cdn.net",
+    "health.smileinndentalclinic.com.np", "holidays.elabedulchile.cl",
     "d1lm38j3y7voha.cloudfront.net", "d2stkrd586kxhh.cloudfront.net", "d1bb3w1h8fhcci.cloudfront.net",
     ...BUCKETS.flatMap(b => [
-      "s3.amazonaws.com/" + b + "/", "s3.us-east-1.amazonaws.com/" + b + "/",
-      b + ".s3.amazonaws.com", b + ".s3.us-east-1.amazonaws.com",
+      "s3.amazonaws.com/" + b + "/", "s3.us-east-1.amazonaws.com/" + b + "/", "s3.us-east-2.amazonaws.com/" + b + "/",
+      b + ".s3.amazonaws.com", b + ".s3.us-east-1.amazonaws.com", b + ".s3.us-east-2.amazonaws.com",
     ]),
   ];
 

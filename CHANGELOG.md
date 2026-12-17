@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.0
+- **One block page instead of dozens.** Some unblockers open new tabs again and again, and each one became a block page (5 to 70 tabs on Firefox for Android). Now one block page per site is enough. Further tabs for the same site within a minute are closed, and at most three replacement tabs open in 30 seconds.
+- **More known unblockers:** the phtn loader (an index.svg on jsdelivr that cycles through mirrors), Xylora, Niche (including sites on sslip.io and nip.io addresses) and nyx buckets on S3 us-east-2.
+- **Clearer English texts** in the settings, pages and notes, and a new store description in English and German.
+
 ## 1.44.0
 - **Feed brake holds on Instagram.** Instagram loads more posts whenever you get near the end of the page. Held posts take no space, so you were always near the end, and it kept loading in the background (a saved feed had 426 posts waiting behind one button). While a full page waits, Tab Guard now keeps the end of the page away: scrolling stops at the button, and the site stops loading until you press it. Works for any feed that loads this way, without knowing its HTML.
 - A slot that only shows the site's loading spinner no longer counts as a post.

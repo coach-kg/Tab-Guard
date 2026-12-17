@@ -540,7 +540,40 @@ async function rememberAdultHost(host) {
 // The address the tab was heading for travels along, so that once the lock
 // is over the cooldown page can take you there — a tab opened with a right
 // click used to lose its destination for good.
+// Some unblockers open new tabs or windows over and over (a loader that
+// retries its mirrors, cloaking pop-ups). Each one ended up as its own block
+// page: 5 to 70 tabs on Firefox for Android. Now one block page per site is
+// enough. Another tab for the same site within a minute is closed, and the
+// block page that is already open is brought to the front.
+const recentBlocks = new Map();          // host -> { tabId, at }
+async function closeQuietly(tabId) {
+  try {
+    const t = await chrome.tabs.get(tabId);
+    const all = await chrome.tabs.query({ windowId: t.windowId });
+    if (all.length > 1) await chrome.tabs.remove(tabId);
+    else await chrome.tabs.update(tabId, { url: "about:blank" });
+  } catch (_) {}
+}
 async function redirectToCooldown(tabId, host, reason, toUrl) {
+  const ext = chrome.runtime.getURL("");
+  const key = String(host || "").toLowerCase();
+  try {
+    const t0 = await chrome.tabs.get(tabId);
+    const cur = t0.url || t0.pendingUrl || "";
+    // this tab already shows the block page for this site: nothing to do
+    if (cur.startsWith(ext + "pages/cooldown.html") && cur.includes("host=" + encodeURIComponent(key))) return;
+    const prev = key ? recentBlocks.get(key) : null;
+    if (prev && prev.tabId !== tabId && Date.now() - prev.at < 60000) {
+      let pt = null; try { pt = await chrome.tabs.get(prev.tabId); } catch (_) {}
+      if (pt && (pt.url || pt.pendingUrl || "").startsWith(ext)) {
+        await closeQuietly(tabId);
+        try { if (t0.active) await chrome.tabs.update(prev.tabId, { active: true }); } catch (_) {}
+        return;
+      }
+    }
+    if (key) recentBlocks.set(key, { tabId, at: Date.now() });
+    if (recentBlocks.size > 200) recentBlocks.delete(recentBlocks.keys().next().value);
+  } catch (_) {}
   let url = chrome.runtime.getURL("pages/cooldown.html")
     + `?host=${encodeURIComponent(host || "")}&reason=${encodeURIComponent(reason || "")}`;
   if (toUrl && /^https?:\/\//i.test(toUrl)) url += `&url=${encodeURIComponent(toUrl)}`;
@@ -553,6 +586,7 @@ async function redirectToCooldown(tabId, host, reason, toUrl) {
 // later, it is replaced: the block screen opens in its place and the old tab
 // is closed (closing from here does not ask the page).
 const holdReplacing = new Set();
+const holdCreated = [];                  // times a replacement tab was opened
 function holdCheck(tabId, url) {
   const ext = chrome.runtime.getURL("");
   setTimeout(async () => {
@@ -561,6 +595,11 @@ function holdCheck(tabId, url) {
     if ((t.url || "").startsWith(ext)) return;
     holdReplacing.add(tabId);
     setTimeout(() => holdReplacing.delete(tabId), 10000);
+    // never more than three new block tabs in 30 s: beyond that, only close
+    const now = Date.now();
+    while (holdCreated.length && now - holdCreated[0] > 30000) holdCreated.shift();
+    if (holdCreated.length >= 3) { await closeQuietly(tabId); return; }
+    holdCreated.push(now);
     try {
       await chrome.tabs.create({ windowId: t.windowId, index: t.index, active: t.active, url });
       // unload the page first (a discarded tab has no page left to ask), then close it
