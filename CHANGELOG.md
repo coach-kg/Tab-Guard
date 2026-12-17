@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.1
+- Scrolling the settings menu to its end no longer scrolls the settings next to it.
+- The dropdowns on the welcome page have the same arrow as the settings, with room on the right.
+- Two notes in the settings are plain sentences now (language, read-only mode).
+
 ## 1.45.0
 - **One block page instead of dozens.** Some unblockers open new tabs again and again, and each one became a block page (5 to 70 tabs on Firefox for Android). Now one block page per site is enough. Further tabs for the same site within a minute are closed, and at most three replacement tabs open in 30 seconds.
 - **More known unblockers:** the phtn loader (an index.svg on jsdelivr that cycles through mirrors), Xylora, Niche (including sites on sslip.io and nip.io addresses) and nyx buckets on S3 us-east-2.
