@@ -8,32 +8,33 @@ Store descriptions name no other products or brands: the Chrome Web Store counts
 Browse on purpose, not on autopilot.
 Made for brains that keep chasing the next new thing.
 
-Tab Guard steps in when browsing slips into autopilot: the fifth tab of the same site, the feed that never ends, the "just one more video". It stops you with a deliberate pause and one question, makes pages less stimulating the longer you stay, and blocks what you don't want to see at all. On the sites you trust, it stays out of the way.
+Tab Guard brakes when browsing slips into autopilot: the fifth tab of the same site, the feed that never ends, the "just one more video". It stops you with a short pause and one question. The longer you stay, the calmer pages get, and what you never want to see stays blocked. On the sites you trust, Tab Guard leaves you alone.
 
-Spots what pulls you in, by itself
-Not everything hangs on a blocklist. Tab Guard recognises endless feeds, short videos and adult sites by what is on the page, and every site you haven't marked as trusted counts as watched. So a new site, or a way around your blocklist, often gets caught anyway.
+It spots what pulls you in
+Tab Guard recognises endless feeds, short videos, adult sites and unblocker pages by what is on the page. They do not need to be on a list first. Every site you have not marked as trusted counts as watched. A new site, or a way around your blocklist, therefore often gets caught anyway.
 
-What you get
-- Your evenings back. Endless feeds stop after one page. More posts wait behind a button with a short countdown, so you decide whether to go on.
-- No more tab spirals. Open the same site again and again, and Tab Guard asks for one breath and one question: what are you here for? Keep going, and the site locks for 30 minutes. When the lock ends, you land exactly where you were heading.
-- Less stimulation, less pull. The longer you linger on watched sites, the greyer and blurrier images get, up to a block. Step away, and the pressure eases off by itself.
-- Fewer traps. Short vertical videos and autoplay previews are hidden or stopped. Busy sites can open in a calmer front end you choose.
-- Adult content kept out. Adult sites are recognised and blocked, and web searches run with SafeSearch.
-- A way out when you truly need one. Exits with a short, growing wait and a daily budget you set. Helplines, health and government sites are never blocked.
+What it does
+- Endless feeds stop after one page. More posts wait behind a button with a short countdown, and scrolling stops at that button, so you decide whether to go on.
+- If you open the same site again and again, Tab Guard asks for one breath and one question: what are you here for? If you keep going, the site locks for 30 minutes. When the lock ends, you land where you were heading.
+- The longer you stay on watched sites, the greyer and blurrier images get, up to a block. When you step away, the pressure falls by itself.
+- Short vertical videos and autoplay previews are hidden or stopped. Busy sites can open in a calmer front end that you choose.
+- Adult sites are recognised and blocked, and web searches run with SafeSearch.
+- When you need a way out, you get one: a short wait that grows each time, and a daily budget that you set. Helplines, health and government sites are never blocked.
 
 Rules you set, and that hold
-You decide what is trusted, watched or blocked. Work, academic search and the streaming services you choose are left alone. Loosening a rule takes effect after one hour, so a weak moment can't undo a good decision. An optional lock asks you to type a code by hand first. Need a break from it all? The pause button switches the friction off for a while.
+You decide what is trusted, watched or blocked. Work tools, academic search and the streaming services you choose are left alone. When you loosen a rule, the change waits one hour, so a weak moment cannot undo a good decision. An optional lock asks for a code that you type by hand. The pause button switches the brakes off for a while.
 
 Also included
 - A waiting room: sites you pick open only after a short wait with one question
-- Proxy and unblocked-games sites are recognised by how they are built, also inside frames
+- Proxy and unblocker pages are recognised by how they are built, also inside frames and hidden page parts
 - Import as many block lists as you like, from other blockers or hosts files
 - Export and import your settings
+- Optional link to the Touch Grass app on Mac and Android
 
 Private by design
-No account, no server, no tracking. Everything stays in your browser.
+Tab Guard needs no account and no server, and it does not track you. Everything stays in your browser.
 
-Free, no premium tier. In English, German, French, Spanish and Romanian.
+Free, with no premium tier. In English, German, French, Spanish and Romanian.
 ```
 
 ## Deutsch
@@ -42,30 +43,31 @@ Free, no premium tier. In English, German, French, Spanish and Romanian.
 Surf mit Absicht, nicht auf Autopilot.
 Für Köpfe, die ständig den nächsten Reiz suchen.
 
-Tab Guard greift ein, wenn Surfen zum Autopiloten wird: der fünfte Tab derselben Seite, der Feed ohne Ende, das „nur noch ein Video“. Es stoppt dich mit einer bewussten Pause und einer Frage, macht Seiten reizärmer, je länger du bleibst, und sperrt, was du gar nicht sehen willst. Auf Seiten, denen du vertraust, hält es sich raus.
+Tab Guard bremst, wenn Surfen zum Autopiloten wird: der fünfte Tab derselben Seite, der Feed ohne Ende, das „nur noch ein Video“. Es hält dich mit einer kurzen Pause und einer Frage an. Je länger du bleibst, desto ruhiger werden Seiten, und was du gar nicht sehen willst, bleibt gesperrt. Auf Seiten, denen du vertraust, lässt Tab Guard dich in Ruhe.
 
-Erkennt von selbst, was dich reinzieht
-Nicht alles hängt an einer Blockliste. Tab Guard erkennt Endlos-Feeds, Kurzvideos und Adult-Seiten an dem, was auf der Seite ist, und jede Seite, die du nicht als vertraut markiert hast, gilt als beobachtet. So fallen neue Seiten oder Umwege um deine Blockliste oft trotzdem auf.
+Es erkennt, was dich reinzieht
+Tab Guard erkennt Endlos-Feeds, Kurzvideos, Erwachsenen-Seiten und Unblocker an dem, was auf der Seite ist. Sie müssen also nicht erst auf einer Liste stehen. Jede Seite, die du nicht als vertraut markiert hast, gilt als beobachtet. So fallen neue Seiten oder Umwege um deine Sperrliste oft trotzdem auf.
 
-Was du davon hast
-- Deine Abende zurück. Endlos-Feeds halten nach einer Seite an. Weitere Beiträge warten hinter einem Button mit kurzem Countdown, und du entscheidest, ob du weitermachst.
-- Schluss mit Tab-Spiralen. Öffnest du dieselbe Seite immer wieder, bittet Tab Guard um einen Atemzug und eine Frage: Was hast du hier vor? Machst du trotzdem weiter, wird die Seite für 30 Minuten gesperrt. Danach landest du genau dort, wo du hinwolltest.
-- Weniger Reiz, weniger Sog. Je länger du auf beobachteten Seiten hängen bleibst, desto grauer und unschärfer werden Bilder, bis hin zur Sperre. Gehst du weg, lässt der Druck von selbst nach.
-- Weniger Fallen. Hochkant-Kurzvideos und automatisch startende Vorschauen werden ausgeblendet oder gestoppt. Unruhige Seiten öffnen auf Wunsch in einer ruhigeren Oberfläche, die du wählst.
-- Kein Adult-Content. Adult-Seiten werden erkannt und gesperrt, Websuchen laufen mit SafeSearch.
-- Ein Ausweg, wenn du ihn wirklich brauchst. Notausgänge mit kurzer, wachsender Wartezeit und einem Tagesbudget, das du festlegst. Hilfe-, Gesundheits- und Behördenseiten werden nie gesperrt.
+Was es tut
+- Endlos-Feeds halten nach einer Seite an. Weitere Beiträge warten hinter einem Knopf mit kurzem Countdown, und das Scrollen endet an diesem Knopf. Du entscheidest, ob du weitermachst.
+- Öffnest du dieselbe Seite immer wieder, bittet Tab Guard um einen Atemzug und eine Frage: Was hast du hier vor? Machst du trotzdem weiter, wird die Seite für 30 Minuten ausgebremst. Danach landest du dort, wo du hinwolltest.
+- Je länger du auf beobachteten Seiten bleibst, desto grauer und unschärfer werden Bilder, bis hin zur Sperre. Gehst du weg, lässt der Druck von selbst nach.
+- Hochkant-Kurzvideos und automatisch startende Vorschauen werden ausgeblendet oder gestoppt. Unruhige Seiten öffnen auf Wunsch in einer ruhigeren Oberfläche, die du wählst.
+- Erwachsenen-Seiten werden erkannt und gesperrt, Websuchen laufen mit SafeSearch.
+- Brauchst du einen Ausweg, gibt es einen: eine kurze Wartezeit, die jedes Mal wächst, und ein Tagesbudget, das du festlegst. Hilfe-, Gesundheits- und Behördenseiten werden nie gesperrt.
 
 Regeln, die du festlegst und die halten
-Du bestimmst, was vertraut, beobachtet oder gesperrt ist. Arbeit, Fachsuche und die Streamingdienste, die du auswählst, bleiben unberührt. Lockerst du eine Regel, greift das erst nach einer Stunde. So macht ein schwacher Moment keine gute Entscheidung rückgängig. Eine optionale Sperre lässt dich vorher einen Code von Hand abtippen. Und wenn du mal Ruhe willst, schaltet der Pause-Button die Bremsen eine Weile ab.
+Du bestimmst, was vertraut, beobachtet oder gesperrt ist. Arbeitswerkzeuge, Fachsuche und die Streamingdienste, die du auswählst, bleiben unberührt. Lockerst du eine Regel, gilt das erst in einer Stunde. So macht ein schwacher Moment keine gute Entscheidung rückgängig. Ein optionaler Einstellungsschutz lässt dich vorher einen Code von Hand abtippen. Der Pause-Knopf schaltet die Bremsen eine Weile ab.
 
 Außerdem dabei
-- Ein Wartezimmer: Seiten, die du auswählst, öffnen erst nach einer kurzen Wartezeit mit einer Frage
-- Proxy- und Unblocked-Games-Seiten werden an ihrem Aufbau erkannt, auch in eingebetteten Fenstern
-- Beliebig viele Sperrlisten importieren, aus anderen Blockern oder Hosts-Dateien
+- Ein Warteraum: Seiten, die du auswählst, öffnen erst nach einer kurzen Wartezeit mit einer Frage
+- Proxy- und Unblocker-Seiten werden an ihrem Aufbau erkannt, auch in eingebetteten Fenstern und versteckten Seitenteilen
+- Beliebig viele Sperrlisten importieren, aus anderen Blockern oder hosts-Dateien
 - Einstellungen exportieren und importieren
+- Optionale Verbindung zur App Touch Grass auf Mac und Android
 
 Privat von Grund auf
-Kein Konto, kein Server, kein Tracking. Alles bleibt in deinem Browser.
+Tab Guard braucht kein Konto und keinen Server, und es verfolgt dich nicht. Alles bleibt in deinem Browser.
 
 Kostenlos, ohne Premium-Stufe. Auf Deutsch, Englisch, Französisch, Spanisch und Rumänisch.
 ```
