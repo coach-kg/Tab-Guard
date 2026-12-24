@@ -141,9 +141,40 @@ setInterval(tgCheckGuards, 800);
       if (!v.paused && !v.ended && v.readyState > 2 && inViewport(v) && ++n >= max) return n;
     }
     for (const img of document.images) {
-      if (/\.(gif|webp)(\?|$)/i.test(img.currentSrc || img.src || "") && inViewport(img) && ++n >= max) return n;
+      const src = img.currentSrc || img.src || "";
+      if (/\.(gif|webp)(\?|$)/i.test(src) && inViewport(img) && isAnimated(src) && ++n >= max) return n;
     }
     return n;
+  }
+  // A .webp or .gif is not always moving: card, product and photo sites serve
+  // their still pictures as WebP, and each one counted as "moving media", so
+  // simply looking at them raised the pressure. The first bytes of the file
+  // say whether it is animated (WebP: the ANIM flag, GIF: the loop block).
+  // Until that is known, and for a WebP that can't be read, it counts as still;
+  // a GIF that can't be read counts as moving, as before.
+  const animKnown = new Map();
+  function animSniff(b, gif) {
+    const ascii = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
+    if (!gif && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") return ascii(12, 4) === "VP8X" ? (b[20] & 2) === 2 : false;
+    if (ascii(0, 3) === "GIF") { const t = ascii(0, Math.min(b.length, 4096)); return /NETSCAPE2\.0|ANIMEXTS1\.0/.test(t) || (t.split("\x21\xf9\x04").length > 2); }
+    return gif;
+  }
+  function isAnimated(src) {
+    if (animKnown.has(src)) return animKnown.get(src) === true;
+    const gif = /\.gif(\?|$)/i.test(src);
+    if (animKnown.size > 400) animKnown.clear();
+    animKnown.set(src, null);
+    fetch(src, { headers: { Range: "bytes=0-4095" }, cache: "force-cache", credentials: "omit" })
+      .then(async (r) => {
+        if (!r.ok || !r.body) throw 0;
+        const rd = r.body.getReader(); const parts = []; let len = 0;
+        while (len < 4096) { const { done, value } = await rd.read(); if (done) break; parts.push(value); len += value.length; }
+        try { rd.cancel(); } catch (_) {}
+        const b = new Uint8Array(len); let o = 0; for (const x of parts) { b.set(x, o); o += x.length; }
+        animKnown.set(src, animSniff(b, gif));
+      })
+      .catch(() => animKnown.set(src, gif));
+    return false;
   }
   function animatedMediaVisible() { return animatedMediaCount(1) > 0; }
   function inViewport(el) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.45.2
+- **Still pictures no longer raise the pressure.** Every .webp and .gif counted as moving media, so looking at a page of still WebP pictures (card decks, shops, photos) kept adding points. Tab Guard now reads the first bytes of the file and counts only pictures that are animated.
+- **DuckDuckGo is no longer taken for a proxy.** Its own tab icon was read as an icon borrowed from another site, and “CNAME cloaking protection” counted as tab cloaking. Both are fixed.
+
 ## 1.45.1
 - Scrolling the settings menu to its end no longer scrolls the settings next to it.
 - The dropdowns on the welcome page have the same arrow as the settings, with room on the right.

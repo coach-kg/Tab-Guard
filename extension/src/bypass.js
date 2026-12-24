@@ -29,7 +29,8 @@
     if (/\bprox(y|ies)\b/.test(t) && /\b(school|chromebooks?|links?|unbl?ock\w*|games?)\b/.test(t)) s += 2;
     if (FILTERS.test(t) && VERBS.test(t)) s += 2;
     if (NAMES.test(t) && /\b(links?|proxy|proxies|unbl?ock\w*|chromebooks?|school)\b/.test(t) && /\b(proxy|proxies|unbl?ock\w*|browser)\b/.test(t)) s += 2;
-    if (/\b(tab ?cloak|about:blank cloak|cloaked tab|panic key|cloaking|boss key)\b/.test(t)) s += 2;
+    // "cloaking" alone is also a privacy term ("CNAME cloaking protection" on DuckDuckGo)
+    if (/\b(tab ?cloak(ing|er)?|(about:blank|title|tab|url|favicon) cloak(ing|er)?|cloaked tab|panic key|boss key)\b/.test(t)) s += 2;
     if (/\b(free )?web proxy\b|\bproxy (server|site|service|browser)\b|\b(browse|surf)(ing)? (the web )?anonymous(ly)?\b|\bunblock (any )?(websites?|sites)\b/.test(t)) s += 2;
     if (/\bschool chromebooks?\b/.test(t) && /\b(games?|gaming|roblox|links?|movies)\b/.test(t)) s += 2;
     if (/\bgames? (websites?|sites?|links?) for school\b/.test(t)) s += 1;
@@ -174,7 +175,10 @@
       const href = l.getAttribute("href") || "";
       let u; try { u = new URL(href, doc.baseURI); } catch (_) { continue; }
       const via = /(^|\.)google\.com$/.test(u.hostname) && /\/s2\/favicons/.test(u.pathname) ? (u.searchParams.get("domain") || u.searchParams.get("domain_url") || "")
-        : /(^|\.)(gstatic\.com|duckduckgo\.com|icons\.duckduckgo\.com)$/.test(u.hostname) && /favicon|\/ip3\//.test(u.href) ? u.href.replace(/^.*\/(ip3\/)?/, "").replace(/\.ico.*$/, "") : "";
+        // DuckDuckGo's icon service: /ip3/<site>.ico (its own favicon.ico is not borrowed)
+        : /(^|\.)duckduckgo\.com$/.test(u.hostname) && /\/ip3\/[^/]+\.ico/.test(u.pathname) ? u.pathname.replace(/^.*\/ip3\//, "").replace(/\.ico.*$/, "")
+        // Google's other favicon service: t1.gstatic.com/faviconV2?url=https://site
+        : /(^|\.)gstatic\.com$/.test(u.hostname) && /favicon/i.test(u.pathname) ? (u.searchParams.get("url") || u.searchParams.get("domain") || "") : "";
       if (!via) continue;
       let other = via.toLowerCase(); try { other = new URL(/^https?:/.test(via) ? via : "https://" + via).hostname.toLowerCase(); } catch (_) {}
       other = other.replace(/^www\./, "");
