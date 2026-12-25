@@ -194,7 +194,8 @@ async function save() {
   c.pagination = { enabled: $("pgOn").checked, pageSize: Math.max(1, +$("pgSize").value || 10), delaySeconds: Math.max(0, +$("pgDelay").value || 0), hosts: ordered("pgHosts") };
   c.redirects = $("redirects").value.split("\n").map(l => {
     const m = l.split(/\s*(?:⇒|=>|->|>)\s*/); if (m.length < 2) return null;
-    const from = m[0].trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+    // keep a path if one is given: "actualized.org/insights" redirects only that part
+    const from = m[0].trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
     const to = m[1].trim();
     return from && to ? { from, to } : null;
   }).filter(Boolean);

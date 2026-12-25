@@ -254,10 +254,17 @@ function sourcesFor(sessionMinutes) {
 function redirectTarget(host, url) {
   if (!host || trusted(host) || !Array.isArray(cfg.redirects)) return null;
   for (const rule of cfg.redirects) {
-    const from = normalizeHost(String(rule?.from || "").replace(/^https?:\/\//, "").split("/")[0]);
+    const fromRaw = String(rule?.from || "").trim().replace(/^https?:\/\//, "");
+    const from = normalizeHost(fromRaw.split("/")[0]);
     const toRaw = String(rule?.to || "").trim();
     if (!from || !toRaw) continue;
     if (host !== from && !host.endsWith(`.${from}`)) continue;
+    // a rule with a path (actualized.org/insights) only takes that part of the site
+    const fromPath = fromRaw.includes("/") ? "/" + fromRaw.split("/").slice(1).join("/").replace(/\/+$/, "").toLowerCase() : "";
+    if (fromPath && fromPath !== "/") {
+      let path = ""; try { path = new URL(url).pathname.toLowerCase().replace(/\/+$/, ""); } catch (_) {}
+      if (path !== fromPath && !path.startsWith(fromPath + "/")) continue;
+    }
 
     const toClean = toRaw.replace(/^https?:\/\//, "").replace(/\/+$/, "");
     const toHostLiteral = toClean.split("/")[0].toLowerCase();   // exactly what the user typed
@@ -587,12 +594,15 @@ async function redirectToCooldown(tabId, host, reason, toUrl) {
 // is closed (closing from here does not ask the page).
 const holdReplacing = new Set();
 const holdCreated = [];                  // times a replacement tab was opened
-function holdCheck(tabId, url) {
+function holdCheck(tabId, url, fromHost) {
   const ext = chrome.runtime.getURL("");
   setTimeout(async () => {
     if (holdReplacing.has(tabId)) return;
     let t; try { t = await chrome.tabs.get(tabId); } catch (_) { return; }
     if ((t.url || "").startsWith(ext)) return;
+    // a redirect that already arrived at its target is done (it used to be
+    // replaced once more, so every redirect ran twice)
+    if (fromHost && hostFromUrl(t.url || "") !== fromHost) return;
     holdReplacing.add(tabId);
     setTimeout(() => holdReplacing.delete(tabId), 10000);
     // never more than three new block tabs in 30 s: beyond that, only close
@@ -619,7 +629,7 @@ async function redirectVia(tabId, from, to) {
   const url = chrome.runtime.getURL("pages/redirecting.html")
     + `?from=${encodeURIComponent(from || "")}&to=${encodeURIComponent(to || "")}`;
   try { await chrome.tabs.update(tabId, { url }); } catch (_) {}
-  holdCheck(tabId, url);
+  holdCheck(tabId, url, from);
 }
 
 async function addToBlocklist(host) {
