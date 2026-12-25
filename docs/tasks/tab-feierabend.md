@@ -16,16 +16,17 @@ Tabs pile up. In the evening a calm page should help close them with a few press
 ## What is built (1.47.0)
 
 - Setting **Tab-Feierabend** (Einstellungen, after late-night mode): off by default; time (22:00), keep at most (3, 0–5), leave trusted sites open (off), unused after (3 days), and a "Try it now" button.
-- `background.js` `tabNightCheck()`: on the 1-minute alarm, once per day (Tab Guard's day: starts when late-night mode ends, default 05:00), between the set time and the start of the next day, it opens `pages/tabnight.html` as the active tab.
+- `background.js` `tabNightBreak()`: once per day (Tab Guard's day: starts when late-night mode ends, default 05:00), between the set time and the start of the next day, at the next natural break (a new tab or a tab switch) it opens `pages/tabnight.html` in a new tab of its own, never over a call or a film at the set minute. With no normal window open it opens a window. The day counts as shown only once the page is really open.
 - `pages/tabnight.html/.js`:
-  - lists all http(s) tabs of all windows: first letter of the site (no favicons, so nothing is loaded from the sites), title, host, tags *angeheftet / doppelt / unbenutzt / vertraut*;
+  - lists all http(s) tabs of all normal windows (private tabs are never listed, closed or remembered): first letter of the site (no favicons, so nothing is loaded from the sites), title, host, tags *angeheftet / doppelt / unbenutzt / vertraut*;
   - pick up to `maxKeep` with checkboxes; the rest disables at the limit;
   - **Alle anderen schließen**: closes every tab that is not picked, not pinned and (if chosen) not trusted, then shows "Gute Nacht" with the kept tabs;
-  - **Doppelte schließen**: same URL without the #fragment; the most recently used copy stays;
-  - **Unbenutzte schließen**: `tab.lastAccessed` older than the set days;
-  - **Heute nicht** closes only the page;
-  - every closed tab is remembered in `chrome.storage.local` (`tabNightClosed`, at most 300, for 20 hours); **Wieder öffnen** brings them all back.
-- Texts in German and English (others fall back to English).
+  - **Doppelte schließen**: same URL without the #fragment; a pinned, picked or trusted copy stays, else the most recently used one;
+  - **Unbenutzte schließen**: `tab.lastAccessed` older than the set days; pinned, picked and trusted tabs never close with any button;
+  - **Heute alle offen lassen** closes only the page;
+  - every closed tab is remembered in `chrome.storage.local` (`tabNightClosed`, at most 300) until the next tab bedtime, at most 7 days; **Wieder öffnen** brings them all back.
+  - moon or tea: the fuller the moon tonight, the more often the moon (about 1 in 5 at new moon, 9 in 10 at full moon), the same all evening.
+- Texts in all five languages.
 
 ## Not built (ideas for later)
 
@@ -37,7 +38,7 @@ Tabs pile up. In the evening a calm page should help close them with a few press
 
 ## Open questions
 
-1. Should the page also open when the browser starts during the window (alarm missed while the browser was closed)? Now: yes, on the first alarm tick after start.
+1. Missed time (browser closed): the page comes at the first tab switch inside the window, not at browser start.
 2. Does closing whole windows (all their tabs closed) feel wrong? Now they close.
 3. Is `lastAccessed` reliable in Firefox and Chrome for discarded tabs?
 4. Should trusted sites be kept by default after all?

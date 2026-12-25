@@ -17,9 +17,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const norm = (u) => { try { const x = new URL(u); x.hash = ""; return x.href.replace(/\/$/, ""); } catch (_) { return u; } };
 
 function duplicates() {
-  // the most recently used copy stays, the others go
+  // a pinned, picked or trusted copy stays, else the most recently used one
   const seen = new Map(), out = [];
-  [...tabs].sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0)).forEach((tb) => {
+  [...tabs].sort((a, b) => (keepable(b) - keepable(a)) || ((b.lastAccessed || 0) - (a.lastAccessed || 0))).forEach((tb) => {
     const k = norm(tb.url);
     if (seen.has(k)) out.push(tb); else seen.set(k, tb);
   });

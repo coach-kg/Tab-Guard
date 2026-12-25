@@ -1137,14 +1137,14 @@ function tabNightDay(now = new Date()) {
   return inWindow ? dayKey(now) : null;
 }
 async function tabNightBreak(windowId, tabUrl) {
-  if (tabNightBusy) return;
-  await ensureConfig();
-  if (String(tabUrl || "").startsWith(chrome.runtime.getURL(TAB_NIGHT_PAGE))) return;
-  const day = tabNightDay();
-  if (!day) return;
-  if ((await chrome.storage.local.get(TAB_NIGHT_KEY))[TAB_NIGHT_KEY] === day) return;
+  // a new tab fires "created" and "activated" at once: only one of them may go on
+  if (tabNightBusy || String(tabUrl || "").startsWith(chrome.runtime.getURL(TAB_NIGHT_PAGE))) return;
   tabNightBusy = true;
   try {
+    await ensureConfig();
+    const day = tabNightDay();
+    if (!day) return;
+    if ((await chrome.storage.local.get(TAB_NIGHT_KEY))[TAB_NIGHT_KEY] === day) return;
     // only an incognito window: the page opens in a normal one (it never lists private tabs)
     let win = windowId;
     try { const w = win != null ? await chrome.windows.get(win) : null; if (!w || w.incognito) win = undefined; } catch (_) { win = undefined; }
