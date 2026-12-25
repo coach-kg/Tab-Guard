@@ -31,6 +31,7 @@ const DEFAULTS = {
   searchChurn: { enabled: true, count: 6, seconds: 60 },
   waitRoom: { enabled: true, hosts: [], seconds: 20, openMinutes: 15 },
   lateNight: { enabled: true, start: "23:00", end: "05:00" },
+  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3 },
   disableFrictionSeconds: 30,
   autoResumeMinutes: 30,
 };
@@ -45,6 +46,10 @@ async function load() {
   const md = { ...DEFAULTS.mediaDwell, ...(c.mediaDwell || {}) };
   const sc = { ...DEFAULTS.searchChurn, ...(c.searchChurn || {}) };
   const ln = { ...DEFAULTS.lateNight, ...(c.lateNight || {}) };
+  { const tn = { ...DEFAULTS.tabNight, ...(c.tabNight || {}) };
+    $("tnOn").checked = !!tn.enabled; $("tnTime").value = tn.time || "22:00";
+    $("tnKeep").value = String(Math.max(0, Math.min(5, +tn.maxKeep || 3)));
+    $("tnTrusted").checked = !!tn.keepTrusted; $("tnDormant").value = String(+tn.dormantDays || 3); }
 
   $("allowlist").value = (c.allowlist || []).join("\n");
   $("academic").value = (c.academicSearch || []).join("\n");
@@ -224,6 +229,9 @@ async function save() {
   c.mediaDwell = { enabled: $("dwellOn").checked, idleSeconds: +$("dwellIdle").value, tickSeconds: 3 };
   c.searchChurn = { enabled: $("churnOn").checked, count: +$("churnCount").value, seconds: +$("churnSec").value };
   c.lateNight = { enabled: $("lnOn").checked, start: $("lnStart").value, end: $("lnEnd").value || "05:00" };
+  c.tabNight = { enabled: $("tnOn").checked, time: $("tnTime").value || "22:00",
+    maxKeep: Math.max(0, Math.min(5, Math.round(+$("tnKeep").value || 3))),
+    keepTrusted: $("tnTrusted").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
   c.waitRoom = { enabled: $("wrOn").checked, seconds: Math.max(5, Math.min(300, Math.round(+$("wrSec").value || 20))),
     openMinutes: Math.max(1, Math.min(240, Math.round(+$("wrOpen").value || 15))), hosts: ordered("wrHosts") };
   c.disableFrictionSeconds = +$("friction").value;
@@ -394,6 +402,7 @@ $("importBtn")?.addEventListener("click", () => $("importFile").click());
 $("importFile")?.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importSettings(f); e.target.value = ""; });
 try { $("verLabel").textContent = "v" + chrome.runtime.getManifest().version; } catch (_) {}
 $("save").addEventListener("click", save);
+$("tnOpen")?.addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("pages/tabnight.html?try=1") }));
 $("saveM")?.addEventListener("click", save);
 $("jump")?.addEventListener("change", () => { const t = document.getElementById($("jump").value); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("lockEnable")?.addEventListener("click", enableLock);

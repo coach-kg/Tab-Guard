@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tab Guard</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+  h1,h2{text-wrap:balance} p{text-wrap:pretty}
+  body { margin: 0; min-height: 100vh; display: flex; justify-content: center;
+    background: radial-gradient(1100px 620px at 50% -12%, #1c2235, #0b0e15 70%); }
+  main { width: min(640px, 100% - 32px); padding: 56px 0 72px; }
+  .glyph { font-size: 64px; line-height: 1; text-align: center; margin-bottom: 18px; filter: drop-shadow(0 8px 28px rgba(250,220,150,.18)); }
+  h1 { font-size: 30px; text-align: center; margin: 0 0 8px; letter-spacing: -.01em; }
+  .lead { color: var(--muted); text-align: center; margin: 0 auto 6px; max-width: 46ch; line-height: 1.55; }
+  .facts { color: var(--faint); text-align: center; font-size: 13.5px; margin: 0 0 26px; }
+  .count { text-align: center; font-size: 13.5px; color: var(--muted); margin: 0 0 10px; min-height: 1.4em; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  li label { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid var(--line);
+    border-radius: 14px; background: rgba(18,21,31,.72); cursor: pointer; }
+  li label:hover { border-color: var(--line-2); }
+  li input { width: 18px; height: 18px; accent-color: #f5c66e; flex: none; margin: 0; }
+  li.on label { border-color: #6b5a33; background: rgba(60,48,24,.35); }
+  li.off label { opacity: .45; cursor: default; }
+  .badge { width: 30px; height: 30px; border-radius: 9px; background: #1b2130; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; text-transform: uppercase; }
+  .txt { min-width: 0; flex: 1; }
+  .ttl { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .host { display: block; font-size: 12.5px; color: var(--faint); }
+  .tags { display: flex; gap: 6px; flex: none; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+  .acts { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
+  .acts button { font: inherit; font-weight: 700; padding: 13px 18px; border-radius: 14px; cursor: pointer; border: 1px solid var(--line-2); background: #141a26; color: var(--ink); }
+  .acts button:hover { background: #1b2232; }
+  .acts button.main { background: #f5c66e; color: #231a07; border-color: #f5c66e; }
+  .acts button.main:hover { background: #f8d48a; }
+  .acts button[disabled] { opacity: .4; cursor: default; }
+  .row2 { display: flex; gap: 8px; } .row2 button { flex: 1; }
+  .opt { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--muted); font-size: 13.5px; margin-top: 14px; }
+  .later { display: block; margin: 14px auto 0; font: inherit; font-size: 13.5px; color: var(--faint); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .done { text-align: center; }
+  .done .kept { margin: 18px 0 0; }
+  .undo { margin-top: 26px; text-align: center; font-size: 13.5px; color: var(--faint); }
+  .undo button { font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="glyph" id="glyph">🌙</div>
+  <section id="pick">
+    <h1 data-i18n="tn_title">Bedtime for your tabs</h1>
+    <p class="lead" data-i18n="tn_lead"></p>
+    <p class="facts" id="facts"></p>
+    <p class="count" id="count"></p>
+    <ul id="list"></ul>
+    <div class="acts">
+      <button class="main" id="closeRest"></button>
+      <div class="row2"><button id="closeDup"></button><button id="closeOld"></button></div>
+    </div>
+    <label class="opt"><input type="checkbox" id="trusted"> <span data-i18n="tn_keepTrusted">Leave trusted sites open</span></label>
+    <button class="later" id="later" data-i18n="tn_later">Not tonight</button>
+  </section>
+  <section id="done" class="done" hidden>
+    <h1 data-i18n="tn_doneTitle">Good night.</h1>
+    <p class="lead" id="doneLead"></p>
+    <ul class="kept" id="kept"></ul>
+  </section>
+  <p class="undo" id="undo" hidden><span id="undoText"></span> <button id="undoBtn" data-i18n="tn_undo">Open them again</button></p>
+</main>
+<script src="tabnight.js" type="module"></script>
+</body>
+</html>

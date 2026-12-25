@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.47.0
+- **Tab bedtime (Tab-Feierabend).** At a time you choose, a calm page lists your open tabs. Keep up to three for tomorrow (none or one is nicest) and close the rest with one press, or just the duplicates, or the tabs you haven't looked at for days. Pinned tabs always stay, trusted sites if you like. Closed tabs can be opened again until the next evening. Off unless you turn it on (Settings → Tab bedtime); "Try it now" opens the page at once.
 ## 1.46.1
 - A proxy found on a regional S3 address (`s3.us-east-2.amazonaws.com/bucket`) is remembered by its bucket. Before, the whole region's address was remembered, which would block every bucket there.
 - A proxy found on a Cloudflare Pages preview (`f53c5eec.project.pages.dev`) is remembered for the project, so the next preview address is caught too.

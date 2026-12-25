@@ -1109,6 +1109,7 @@ chrome.alarms.onAlarm.addListener(async (a) => {
     }
   }
   emergCheckExpiry();
+  await tabNightCheck();
   // auto-resume protection when a pause has expired
   if (!cfg.enabled && cfg.pausedUntil && Date.now() >= cfg.pausedUntil) {
     const c = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
@@ -1118,6 +1119,24 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   }
   broadcastStage();
 });
+
+// Tab bedtime: once a night, from the set time until your day starts, the
+// tab page opens by itself (see pages/tabnight.html). Off unless turned on.
+const TAB_NIGHT_KEY = "tabNightShown";
+async function tabNightCheck(now = new Date()) {
+  const tn = { ...DEFAULT_CONFIG.tabNight, ...(cfg.tabNight || {}) };
+  if (!tn.enabled) return;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(tn.time || "22:00"));
+  if (!m) return;
+  const at = (+m[1]) * 60 + (+m[2]), start = dayStartMinutes(), t = now.getHours() * 60 + now.getMinutes();
+  // inside the window from the set time to the start of the next day
+  const inWindow = at > start ? (t >= at || t < start) : (t >= at && t < start);
+  if (!inWindow) return;
+  const day = dayKey(now);
+  if ((await chrome.storage.local.get(TAB_NIGHT_KEY))[TAB_NIGHT_KEY] === day) return;
+  await chrome.storage.local.set({ [TAB_NIGHT_KEY]: day });
+  try { await chrome.tabs.create({ url: chrome.runtime.getURL("pages/tabnight.html"), active: true }); } catch (_) {}
+}
 
 const lastIntervention = new Map();
 const breakUntil = new Map();
