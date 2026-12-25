@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.45.3
+- **Redirects can name a path.** `actualized.org/insights > read.readwise.io/…` redirects only that part of the site. Before, the path was dropped and the rule took the whole site.
+- Each redirect now runs once. Before, the tab was replaced a second time after it had arrived, so the redirect page showed twice.
+
 ## 1.45.2
 - **Still pictures no longer raise the pressure.** Every .webp and .gif counted as moving media, so looking at a page of still WebP pictures (card decks, shops, photos) kept adding points. Tab Guard now reads the first bytes of the file and counts only pictures that are animated.
 - **DuckDuckGo is no longer taken for a proxy.** Its own tab icon was read as an icon borrowed from another site, and “CNAME cloaking protection” counted as tab cloaking. Both are fixed.
