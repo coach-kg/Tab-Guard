@@ -472,6 +472,17 @@
     <div class="field" data-dep="lnOn"><label data-i18n="o_l_end">End</label><span class="in"><input type="time" id="lnEnd"></span></div>
   </section>
 
+  <section id="s_o_h_tabnight">
+    <h2><span class="ic">🍵</span> <span data-i18n="o_h_tabnight">tab bedtime</span></h2>
+    <p class="note" data-i18n="o_n_tabnight"></p>
+    <div class="field"><label data-i18n="o_l_enabled">Enabled</label><span class="in"><span class="state" id="tnOnS">off</span><label class="sw"><input type="checkbox" id="tnOn"><span></span></label></span></div>
+    <div class="field" data-dep="tnOn"><label data-i18n="o_l_tnTime">Time</label><span class="in"><input type="time" id="tnTime"></span></div>
+    <div class="field" data-dep="tnOn"><label data-i18n="o_l_tnKeep">Keep at most</label><span class="in"><select id="tnKeep"><option>0</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></span></div>
+    <div class="field" data-dep="tnOn"><label data-i18n="o_l_tnTrusted">Leave trusted sites open</label><span class="in"><span class="state" id="tnTrustedS">off</span><label class="sw"><input type="checkbox" id="tnTrusted"><span></span></label></span></div>
+    <div class="field" data-dep="tnOn"><label data-i18n="o_l_tnDormant">Unused after (days)</label><span class="in"><select id="tnDormant"><option>1</option><option>2</option><option>3</option><option>7</option><option>14</option></select></span></div>
+    <div class="field"><label data-i18n="o_l_tnNow">Try it now</label><span class="in"><button type="button" id="tnOpen" class="mini-btn" data-i18n="o_b_tnOpen">open</button></span></div>
+  </section>
+
   <div class="grp" data-i18n="o_grp_media"></div>
   <section id="s_o_h_shortform">
     <h2><span class="ic">📱</span> <span data-i18n="o_h_shortform">short-form video filter</span></h2>

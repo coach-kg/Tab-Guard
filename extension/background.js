@@ -1119,6 +1119,45 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   broadcastStage();
 });
 
+// Tab bedtime: once a night, from the set time until your day starts, the
+// tab page (pages/tabnight.html) opens in a new tab of its own. It waits for a
+// natural break, the next new tab or tab switch, instead of popping up over a
+// call or a film at the set minute. Off unless turned on.
+const TAB_NIGHT_KEY = "tabNightShown";
+const TAB_NIGHT_PAGE = "pages/tabnight.html";
+let tabNightBusy = false;
+function tabNightDay(now = new Date()) {
+  const tn = { ...DEFAULT_CONFIG.tabNight, ...(cfg.tabNight || {}) };
+  if (!tn.enabled) return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(tn.time || "22:00"));
+  if (!m) return null;
+  const at = Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]), start = dayStartMinutes(), t = now.getHours() * 60 + now.getMinutes();
+  // inside the window from the set time to the start of the next day
+  const inWindow = at > start ? (t >= at || t < start) : (t >= at && t < start);
+  return inWindow ? dayKey(now) : null;
+}
+async function tabNightBreak(windowId, tabUrl) {
+  // a new tab fires "created" and "activated" at once: only one of them may go on
+  if (tabNightBusy || String(tabUrl || "").startsWith(chrome.runtime.getURL(TAB_NIGHT_PAGE))) return;
+  tabNightBusy = true;
+  try {
+    await ensureConfig();
+    const day = tabNightDay();
+    if (!day) return;
+    if ((await chrome.storage.local.get(TAB_NIGHT_KEY))[TAB_NIGHT_KEY] === day) return;
+    // only an incognito window: the page opens in a normal one (it never lists private tabs)
+    let win = windowId;
+    try { const w = win != null ? await chrome.windows.get(win) : null; if (!w || w.incognito) win = undefined; } catch (_) { win = undefined; }
+    const opts = { url: chrome.runtime.getURL(TAB_NIGHT_PAGE), active: true };
+    if (win != null) opts.windowId = win;
+    try { await chrome.tabs.create(opts); }
+    catch (_) { await chrome.windows.create({ url: opts.url, focused: true }); }   // no normal window open
+    await chrome.storage.local.set({ [TAB_NIGHT_KEY]: day });   // only once it is really open
+  } catch (_) {} finally { setTimeout(() => { tabNightBusy = false; }, 1500); }
+}
+chrome.tabs.onActivated.addListener(({ windowId }) => { tabNightBreak(windowId).catch(() => {}); });
+chrome.tabs.onCreated.addListener((tab) => { if (!tab.incognito) tabNightBreak(tab.windowId, tab.pendingUrl || tab.url).catch(() => {}); });
+
 const lastIntervention = new Map();
 const breakUntil = new Map();
 function recentlyIntervened(tabId) {
