@@ -31,7 +31,7 @@ const DEFAULTS = {
   searchChurn: { enabled: true, count: 6, seconds: 60 },
   waitRoom: { enabled: true, hosts: [], seconds: 20, openMinutes: 15 },
   lateNight: { enabled: true, start: "23:00", end: "05:00" },
-  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3 },
+  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
   disableFrictionSeconds: 30,
   autoResumeMinutes: 30,
 };
@@ -49,7 +49,7 @@ async function load() {
   { const tn = { ...DEFAULTS.tabNight, ...(c.tabNight || {}) };
     $("tnOn").checked = !!tn.enabled; $("tnTime").value = tn.time || "22:00";
     { const k = Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3; $("tnKeep").value = String([0, 1, 2, 3, 5, 10].reduce((a, b) => Math.abs(b - k) < Math.abs(a - k) ? b : a)); }
-    $("tnTrusted").checked = !!tn.keepTrusted; $("tnDormant").value = String(+tn.dormantDays || 3); }
+    $("tnTrusted").checked = !!tn.keepTrusted; $("tnPopup").checked = !!tn.popupButton; $("tnDormant").value = String(+tn.dormantDays || 3); }
 
   $("allowlist").value = (c.allowlist || []).join("\n");
   $("academic").value = (c.academicSearch || []).join("\n");
@@ -231,7 +231,7 @@ async function save() {
   c.lateNight = { enabled: $("lnOn").checked, start: $("lnStart").value, end: $("lnEnd").value || "05:00" };
   c.tabNight = { enabled: $("tnOn").checked, time: $("tnTime").value || "22:00",
     maxKeep: Math.max(0, Math.min(10, Number.isFinite(+$("tnKeep").value) ? Math.round(+$("tnKeep").value) : 3)),
-    keepTrusted: $("tnTrusted").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
+    keepTrusted: $("tnTrusted").checked, popupButton: $("tnPopup").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
   c.waitRoom = { enabled: $("wrOn").checked, seconds: Math.max(5, Math.min(300, Math.round(+$("wrSec").value || 20))),
     openMinutes: Math.max(1, Math.min(240, Math.round(+$("wrOpen").value || 15))), hosts: ordered("wrHosts") };
   c.disableFrictionSeconds = +$("friction").value;
