@@ -209,7 +209,11 @@
     if (/(^|\.)unpkg\.com$/.test(h)) return take(1);
     if (/(^|\.)githack\.com$|^raw\.githubusercontent\.com$|^gitcdn\./.test(h)) return take(2);
     if (h === "sites.google.com") return take(2);
-    if (h === "storage.googleapis.com" || h === "s3.amazonaws.com") return take(1);
+    // path-style buckets, also regional (s3.us-east-2.amazonaws.com/bucket, s3-us-west-2…):
+    // the bucket is the site, never the whole region
+    if (h === "storage.googleapis.com" || /^s3([.-][a-z0-9-]+)*\.amazonaws\.com$/.test(h)) return take(1);
+    // Cloudflare Pages: preview and branch addresses (f53c5eec.project.pages.dev) belong to the project
+    if (/\.pages\.dev$/.test(h) && h.split(".").length > 3) return h.split(".").slice(-3).join(".");
     if (h === "script.google.com") return take(3);
     if (h === "github.io" || h === "pages.dev") return h;
     return h;
