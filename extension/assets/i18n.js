@@ -915,12 +915,12 @@ Object.assign(fr, {"o_n_language": "La langue du popup, des pauses et des pages 
 Object.assign(es, {"o_n_language": "El idioma del popup, las pausas y las páginas de bloqueo. Con «Auto», Tab Guard usa el idioma de tu navegador.", "o_ro_note": "Solo lectura. Desbloquea los ajustes para cambiar algo. Exportar funciona sin desbloquear."});
 Object.assign(ro, {"o_n_language": "Limba pentru popup, pauze și paginile de blocare. Cu „Auto”, Tab Guard folosește limba browserului tău.", "o_ro_note": "Doar citire. Deblochează setările ca să schimbi ceva. Exportul merge și fără deblocare."});
 
-// 1.45.3: redirect rules may name a path
-Object.assign(en, {"o_n_redirects": "Send a site to a calmer one. One rule per line: from > to. With a path (site.com/part), only that part is redirected."});
-Object.assign(de, {"o_n_redirects": "Eine Seite auf eine ruhigere umleiten. Eine Regel pro Zeile: von > nach. Mit Pfad (seite.de/teil) wird nur dieser Teil umgeleitet."});
-Object.assign(fr, {"o_n_redirects": "Envoyer un site vers un site plus calme. Une règle par ligne : de > vers. Avec un chemin (site.fr/partie), seule cette partie est redirigée."});
-Object.assign(es, {"o_n_redirects": "Enviar un sitio a otro más tranquilo. Una regla por línea: de > a. Con una ruta (sitio.es/parte), solo se redirige esa parte."});
-Object.assign(ro, {"o_n_redirects": "Trimite un site către unul mai liniștit. O regulă pe linie: de la > către. Cu o cale (site.ro/parte), doar acea parte e redirecționată."});
+// 1.45.3 / 1.46.0: redirect rules may name a path (exact, or /* for everything below)
+Object.assign(en, {"o_n_redirects": "Send a site to a calmer one. One rule per line: from > to. With a path (site.com/page), only that page. With /* at the end (site.com/page/*), everything below it too. Rules with a path also apply on trusted sites."});
+Object.assign(de, {"o_n_redirects": "Eine Seite auf eine ruhigere umleiten. Eine Regel pro Zeile: von > nach. Mit Pfad (seite.de/seite) nur genau diese Seite. Mit /* am Ende (seite.de/seite/*) auch alles darunter. Regeln mit Pfad gelten auch auf vertrauten Seiten."});
+Object.assign(fr, {"o_n_redirects": "Envoyer un site vers un site plus calme. Une règle par ligne : de > vers. Avec un chemin (site.fr/page), seulement cette page. Avec /* à la fin (site.fr/page/*), aussi tout ce qui est en dessous. Les règles avec chemin s’appliquent aussi aux sites de confiance."});
+Object.assign(es, {"o_n_redirects": "Enviar un sitio a otro más tranquilo. Una regla por línea: de > a. Con una ruta (sitio.es/pagina), solo esa página. Con /* al final (sitio.es/pagina/*), también todo lo que cuelga de ella. Las reglas con ruta también se aplican en sitios de confianza."});
+Object.assign(ro, {"o_n_redirects": "Trimite un site către unul mai liniștit. O regulă pe linie: de la > către. Cu o cale (site.ro/pagina), doar acea pagină. Cu /* la final (site.ro/pagina/*), și tot ce e sub ea. Regulile cu cale se aplică și pe site-urile de încredere."});
 
 export const MESSAGES = { en, de, fr, es, ro };
 export const SUPPORTED = ["en", "de", "fr", "es", "ro"];
