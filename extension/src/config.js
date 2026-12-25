@@ -141,7 +141,7 @@ export const DEFAULT_CONFIG = {
   // Tab bedtime: at this time a calm page lists your open tabs. You keep up
   // to maxKeep for tomorrow and close the rest with one press (undo until the
   // next evening). Off unless you turn it on.
-  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3 },
+  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
 
   // Waiting room: these sites open only after a short wait with one question,
   // then stay free for a while. Also during a pause.

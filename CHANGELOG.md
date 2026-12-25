@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.48.0
+- **“Tidy up tabs” in the popup.** The tab bedtime page any time of day: pick what stays open and close the rest, the duplicates or the unused tabs. During the day there is no limit on how many stay. Off unless you turn it on (Settings → Tab bedtime → “Tidy up tabs” button in the popup); it works even with the evening page switched off.
+
 ## 1.47.0
 - **Tab bedtime (Tab-Feierabend).** After a time you choose, a calm page opens in a new tab at your next tab switch, once a night. It lists your open tabs. Keep a few for tomorrow (none or one is nicest) and close the rest with one press, or just the duplicates, or the tabs you haven't looked at for days, or leave them all open. Pinned tabs always stay, trusted sites if you like; private tabs are never listed. Closed tabs can be opened again until the next tab bedtime (at most 7 days). Moon or tea in the middle: the fuller the moon, the more often the moon. Off unless you turn it on (Settings → Tab bedtime); "Try it now" opens the page at once.
 

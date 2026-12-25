@@ -11,6 +11,8 @@ const CLOSED_KEY = "tabNightClosed";
 const DAY = 86400000;
 const KEEP_CLOSED = 7 * DAY;
 let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], picked = new Set();
+// ?mode=day: opened from the popup to tidy up, any time of day, with no limit
+const DAYMODE = new URLSearchParams(location.search).get("mode") === "day";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -58,7 +60,12 @@ async function load() {
   tn = { ...DEFAULT_CONFIG.tabNight, ...(cfg.tabNight || {}) };
   apply(document, LANG);
   document.documentElement.lang = resolve(LANG);
-  $("glyph").textContent = glyph();
+  $("glyph").textContent = DAYMODE ? "🍵" : glyph();
+  if (DAYMODE) {
+    document.querySelector("#pick h1").textContent = t(LANG, "tn_dayTitle");
+    $("later").textContent = t(LANG, "tn_dayLater");
+    document.querySelector("#done h1").textContent = t(LANG, "tn_dayDone");
+  }
   $("trusted").checked = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
   tabs = (await chrome.tabs.query({})).filter((tb) => me && tb.id !== me.id && !tb.incognito && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
@@ -67,11 +74,11 @@ async function load() {
 }
 
 function render() {
-  const max = Math.max(0, Math.min(10, Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3));
+  const max = DAYMODE ? Infinity : Math.max(0, Math.min(10, Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3));
   const dups = closableDups(), old = dormant();
-  document.querySelector(".lead").textContent = t(LANG, max === 0 ? "tn_lead0" : "tn_lead", { n: max });
+  document.querySelector(".lead").textContent = DAYMODE ? t(LANG, "tn_dayLead") : t(LANG, max === 0 ? "tn_lead0" : "tn_lead", { n: max });
   $("facts").textContent = t(LANG, "tn_facts", { n: tabs.length, d: dups.length, o: old.length, days: +tn.dormantDays || 3 });
-  $("count").textContent = max ? t(LANG, "tn_count", { k: picked.size, n: max }) : "";
+  $("count").textContent = DAYMODE ? (picked.size ? t(LANG, "tn_dayCount", { k: picked.size }) : "") : max ? t(LANG, "tn_count", { k: picked.size, n: max }) : "";
   const ul = $("list"); ul.replaceChildren();
   const dupIds = new Set(dups.map((x) => x.id)), oldIds = new Set(old.map((x) => x.id));
   for (const tb of tabs) {
@@ -127,7 +134,7 @@ $("closeRest").addEventListener("click", async () => {
   await close(tabs.filter((tb) => !keepable(tb)));
   $("pick").hidden = true; $("done").hidden = false;
   const h = $("done").querySelector("h1"); h.tabIndex = -1; h.focus();
-  $("doneLead").textContent = t(LANG, kept.length ? "tn_doneKept" : "tn_doneNone", { n: kept.length });
+  $("doneLead").textContent = DAYMODE ? t(LANG, kept.length ? "tn_dayKept" : "tn_dayNone", { n: kept.length }) : t(LANG, kept.length ? "tn_doneKept" : "tn_doneNone", { n: kept.length });
   const ul = $("kept"); ul.replaceChildren();
   kept.forEach((tb) => { const li = el("li"); const lab = el("label"); const txt = el("span", "txt");
     txt.append(el("span", "ttl", tb.title || ""), el("span", "host", hostFromUrl(tb.url) || "")); lab.append(txt); li.append(lab); ul.append(li); });

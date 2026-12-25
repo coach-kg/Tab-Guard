@@ -49,6 +49,9 @@
   .vhere input { margin: 0; accent-color: var(--accent); }
   .vnote { margin: 5px 0 0; font-size: 11px; color: var(--faint); }
 
+  button.tidy { background: #1d1a12; border-color: #5a4a26; color: #f5c66e; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  button.tidy:hover { border-color: #f5c66e; }
+  button.tidy small { font-family: var(--mono); font-size: 11px; color: #bfa36a; font-weight: 400; }
   .foot { margin-top: 12px; font-size: 11px; line-height: 1.5; color: var(--faint); }
 </style>
 </head>
@@ -84,6 +87,7 @@
         <span class="bq" data-i18n="pp_blockAsk">For how long?</span>
         <div class="bseg"><button type="button" data-for="hour" data-i18n="pp_block1h">1 hour</button><button type="button" data-for="day" id="blockDay">until tomorrow</button><button type="button" data-for="ever" data-i18n="pp_blockEver">for good</button></div>
       </div>
+      <button id="tidy" class="tidy" style="display:none"><span data-i18n="pp_tidy">🍵 Tidy up tabs</span> <small id="tidyN"></small></button>
       <button class="ghost" id="cool" data-i18n="resetPressure">reset pressure</button>
       <button class="primary" id="toggle">pause protection…</button>
       <button class="ghost" id="opts" data-i18n="settings">settings</button>

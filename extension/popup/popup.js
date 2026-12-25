@@ -208,6 +208,8 @@ $("pgPass").addEventListener("keydown", (e) => { if (e.key === "Enter") submitPG
 if (window.TGLock) window.TGLock.hardenInput($("pgPass"));
 
 $("opts").onclick = () => chrome.runtime.openOptionsPage();
+// "Tidy up tabs": the tab bedtime page, any time of day, without a limit
+$("tidy").onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL("pages/tabnight.html?mode=day") }); window.close(); };
 
 // Hovering the feed row outlines that feed on the page (kept alive by a ping).
 let hlPing = 0;
@@ -253,6 +255,10 @@ $("viewHere").addEventListener("change", async () => {
   const cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
   apply(document, LANG);
+  if ((cfg.tabNight || {}).popupButton) {
+    $("tidy").style.display = "";
+    try { const n = (await chrome.tabs.query({})).filter(tb => !tb.incognito && /^https?:/.test(tb.url || "")).length; $("tidyN").textContent = String(n); } catch (_) {}
+  }
   render();
   renderView();
 })();
