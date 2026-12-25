@@ -48,7 +48,7 @@ async function load() {
   const ln = { ...DEFAULTS.lateNight, ...(c.lateNight || {}) };
   { const tn = { ...DEFAULTS.tabNight, ...(c.tabNight || {}) };
     $("tnOn").checked = !!tn.enabled; $("tnTime").value = tn.time || "22:00";
-    $("tnKeep").value = String(Math.max(0, Math.min(5, +tn.maxKeep || 3)));
+    { const k = Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3; $("tnKeep").value = String([0, 1, 2, 3, 5, 10].reduce((a, b) => Math.abs(b - k) < Math.abs(a - k) ? b : a)); }
     $("tnTrusted").checked = !!tn.keepTrusted; $("tnDormant").value = String(+tn.dormantDays || 3); }
 
   $("allowlist").value = (c.allowlist || []).join("\n");
@@ -230,7 +230,7 @@ async function save() {
   c.searchChurn = { enabled: $("churnOn").checked, count: +$("churnCount").value, seconds: +$("churnSec").value };
   c.lateNight = { enabled: $("lnOn").checked, start: $("lnStart").value, end: $("lnEnd").value || "05:00" };
   c.tabNight = { enabled: $("tnOn").checked, time: $("tnTime").value || "22:00",
-    maxKeep: Math.max(0, Math.min(5, Math.round(+$("tnKeep").value || 3))),
+    maxKeep: Math.max(0, Math.min(10, Number.isFinite(+$("tnKeep").value) ? Math.round(+$("tnKeep").value) : 3)),
     keepTrusted: $("tnTrusted").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
   c.waitRoom = { enabled: $("wrOn").checked, seconds: Math.max(5, Math.min(300, Math.round(+$("wrSec").value || 20))),
     openMinutes: Math.max(1, Math.min(240, Math.round(+$("wrOpen").value || 15))), hosts: ordered("wrHosts") };

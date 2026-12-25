@@ -12,7 +12,7 @@ _Last updated: 15 October 2026_ · [Deutsch weiter unten](#deutsch)
 
 ## What it stores
 
-Your settings and lists (trusted sites, blocklist, redirects, your own search terms, an imported block list, sites the content filter recognised), timers and counters — all in your browser's local extension storage on your device.
+Your settings and lists (trusted sites, blocklist, redirects, your own search terms, an imported block list, sites the content filter recognised), timers and counters — all in your browser's local extension storage on your device. If you use tab bedtime, the addresses and titles of the tabs it closed stay there until the next tab bedtime (at most 7 days), so you can open them again; private tabs are never included.
 
 ## What it never does
 
@@ -46,7 +46,7 @@ _Stand: 15. Oktober 2026_
 
 ## Was gespeichert wird
 
-Deine Einstellungen und Listen (vertraute Seiten, Blockliste, Weiterleitungen, eigene Suchbegriffe, eine importierte Sperrliste, vom Jugendschutz erkannte Seiten), Timer und Zähler — alles im lokalen Erweiterungsspeicher deines Browsers auf deinem Gerät.
+Deine Einstellungen und Listen (vertraute Seiten, Blockliste, Weiterleitungen, eigene Suchbegriffe, eine importierte Sperrliste, vom Jugendschutz erkannte Seiten), Timer und Zähler — alles im lokalen Erweiterungsspeicher deines Browsers auf deinem Gerät. Wenn du den Tab-Feierabend nutzt, bleiben Adressen und Titel der dabei geschlossenen Tabs bis zum nächsten Tab-Feierabend gespeichert (höchstens 7 Tage), damit du sie wieder öffnen kannst; private Tabs sind nie dabei.
 
 ## Was nie passiert
 

@@ -46,12 +46,12 @@
 </head>
 <body>
 <main>
-  <div class="glyph" id="glyph">🌙</div>
+  <div class="glyph" id="glyph" aria-hidden="true">🌙</div>
   <section id="pick">
     <h1 data-i18n="tn_title">Bedtime for your tabs</h1>
     <p class="lead" data-i18n="tn_lead"></p>
     <p class="facts" id="facts"></p>
-    <p class="count" id="count"></p>
+    <p class="count" id="count" aria-live="polite"></p>
     <ul id="list"></ul>
     <div class="acts">
       <button class="main" id="closeRest"></button>
@@ -65,7 +65,7 @@
     <p class="lead" id="doneLead"></p>
     <ul class="kept" id="kept"></ul>
   </section>
-  <p class="undo" id="undo" hidden><span id="undoText"></span> <button id="undoBtn" data-i18n="tn_undo">Open them again</button></p>
+  <p class="undo" id="undo" hidden aria-live="polite"><span id="undoText"></span> <button id="undoBtn" data-i18n="tn_undo">Open them again</button></p>
 </main>
 <script src="tabnight.js" type="module"></script>
 </body>

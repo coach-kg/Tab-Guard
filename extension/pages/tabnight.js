@@ -1,5 +1,6 @@
-import { t, apply } from "../assets/i18n.js";
+import { t, apply, resolve } from "../assets/i18n.js";
 import { isAllowlisted, hostFromUrl, isSystemUrl } from "../src/allowlist.js";
+import { DEFAULT_CONFIG } from "../src/config.js";
 
 // Tab bedtime. Lists the open tabs, lets you keep up to N for tomorrow and
 // closes the rest. Closed tabs are remembered (only here, in this browser)
@@ -8,6 +9,7 @@ import { isAllowlisted, hostFromUrl, isSystemUrl } from "../src/allowlist.js";
 
 const CLOSED_KEY = "tabNightClosed";
 const DAY = 86400000;
+const KEEP_CLOSED = 7 * DAY;
 let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], picked = new Set();
 
 const $ = (id) => document.getElementById(id);
@@ -23,26 +25,50 @@ function duplicates() {
   });
   return out;
 }
-const dormant = () => tabs.filter((tb) => tb.lastAccessed && Date.now() - tb.lastAccessed > (+tn.dormantDays || 3) * DAY);
-const trusted = (tb) => $("trusted").checked && isAllowlisted(hostFromUrl(tb.url), cfg.allowlist || []);
+// Pinned, picked and trusted tabs are never closed, whichever button is pressed.
+const trustLists = () => [...(cfg.allowlist || []), ...(cfg.academicSearch || DEFAULT_CONFIG.academicSearch || []), ...(cfg.streamingHosts || DEFAULT_CONFIG.streamingHosts || [])];
+const trusted = (tb) => $("trusted").checked && isAllowlisted(hostFromUrl(tb.url), trustLists());
 const keepable = (tb) => tb.pinned || picked.has(tb.id) || trusted(tb);
+const dormant = () => tabs.filter((tb) => !keepable(tb) && tb.lastAccessed && Date.now() - tb.lastAccessed > (+tn.dormantDays || 3) * DAY);
+const closableDups = () => duplicates().filter((tb) => !keepable(tb));
+
+// Tab Guard's day starts when late-night mode ends (05:00 by default)
+function dayKey(now = new Date()) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String((cfg.lateNight && cfg.lateNight.end) || "05:00"));
+  const start = m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : 300;
+  const d = new Date(now.getTime() - start * 60000);
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+// Moon or tea: the moon comes more often the fuller it is tonight
+// (about 1 in 5 at new moon, 9 in 10 at full moon), the same all evening.
+function glyph() {
+  const phase = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * DAY)) % 1 + 1) % 1;
+  const lit = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  let h = 2166136261; for (const c of String(dayKey())) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 1000) / 1000 < 0.2 + 0.7 * lit ? "🌙" : "🍵";
+}
+async function closedList() {
+  const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
+  return got && Array.isArray(got.items) && Date.now() - (got.at || 0) < KEEP_CLOSED ? got : null;
+}
 
 async function load() {
   cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
-  tn = { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, ...(cfg.tabNight || {}) };
+  tn = { ...DEFAULT_CONFIG.tabNight, ...(cfg.tabNight || {}) };
   apply(document, LANG);
-  $("glyph").textContent = new Date().getHours() >= 21 || new Date().getHours() < 5 ? "🌙" : "🍵";
+  document.documentElement.lang = resolve(LANG);
+  $("glyph").textContent = glyph();
   $("trusted").checked = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
-  tabs = (await chrome.tabs.query({})).filter((tb) => me && tb.id !== me.id && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
+  tabs = (await chrome.tabs.query({})).filter((tb) => me && tb.id !== me.id && !tb.incognito && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
   render();
   renderUndo();
 }
 
 function render() {
-  const max = Math.max(0, +tn.maxKeep || 0);
-  const dups = duplicates(), old = dormant();
+  const max = Math.max(0, Math.min(10, Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3));
+  const dups = closableDups(), old = dormant();
   document.querySelector(".lead").textContent = t(LANG, max === 0 ? "tn_lead0" : "tn_lead", { n: max });
   $("facts").textContent = t(LANG, "tn_facts", { n: tabs.length, d: dups.length, o: old.length, days: +tn.dormantDays || 3 });
   $("count").textContent = max ? t(LANG, "tn_count", { k: picked.size, n: max }) : "";
@@ -77,9 +103,10 @@ function render() {
 async function close(list) {
   if (!list.length) return;
   const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
-  const fresh = got && Date.now() - got.at < 20 * 3600000 ? got.items : [];
-  const items = [...fresh, ...list.map((tb) => ({ url: tb.url, title: tb.title || "" }))].slice(-300);
-  await chrome.storage.local.set({ [CLOSED_KEY]: { at: Date.now(), items } });
+  // a new evening starts a new list; within one evening, closing adds to it
+  const fresh = got && got.day === dayKey() && Date.now() - (got.at || 0) < KEEP_CLOSED ? got.items : [];
+  const items = [...fresh, ...list.filter((tb) => !tb.incognito).map((tb) => ({ url: tb.url, title: tb.title || "" }))].slice(-300);
+  await chrome.storage.local.set({ [CLOSED_KEY]: { day: dayKey(), at: Date.now(), items } });
   try { await chrome.tabs.remove(list.map((tb) => tb.id)); } catch (_) {}
   const ids = new Set(list.map((tb) => tb.id));
   tabs = tabs.filter((tb) => !ids.has(tb.id));
@@ -87,18 +114,19 @@ async function close(list) {
 }
 
 async function renderUndo() {
-  const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
-  const n = got && Date.now() - got.at < 20 * 3600000 ? got.items.length : 0;
+  const got = await closedList();
+  const n = got ? got.items.length : 0;
   $("undo").hidden = n === 0;
   if (n) $("undoText").textContent = t(LANG, "tn_closedN", { n });
 }
 
-$("closeDup").addEventListener("click", async () => { await close(duplicates()); render(); renderUndo(); });
+$("closeDup").addEventListener("click", async () => { await close(closableDups()); render(); renderUndo(); });
 $("closeOld").addEventListener("click", async () => { await close(dormant()); render(); renderUndo(); });
 $("closeRest").addEventListener("click", async () => {
   const kept = tabs.filter(keepable);
   await close(tabs.filter((tb) => !keepable(tb)));
   $("pick").hidden = true; $("done").hidden = false;
+  const h = $("done").querySelector("h1"); h.tabIndex = -1; h.focus();
   $("doneLead").textContent = t(LANG, kept.length ? "tn_doneKept" : "tn_doneNone", { n: kept.length });
   const ul = $("kept"); ul.replaceChildren();
   kept.forEach((tb) => { const li = el("li"); const lab = el("label"); const txt = el("span", "txt");
@@ -108,7 +136,7 @@ $("closeRest").addEventListener("click", async () => {
 $("trusted").addEventListener("change", render);
 $("later").addEventListener("click", () => window.close());
 $("undoBtn").addEventListener("click", async () => {
-  const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
+  const got = await closedList();
   for (const it of (got && got.items) || []) {
     try { const u = new URL(it.url); if (u.protocol === "https:" || u.protocol === "http:") await chrome.tabs.create({ url: u.href, active: false }); } catch (_) {}
   }
