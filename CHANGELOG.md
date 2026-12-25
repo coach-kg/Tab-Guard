@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.46.1
+- A proxy found on a regional S3 address (`s3.us-east-2.amazonaws.com/bucket`) is remembered by its bucket. Before, the whole region's address was remembered, which would block every bucket there.
+- A proxy found on a Cloudflare Pages preview (`f53c5eec.project.pages.dev`) is remembered for the project, so the next preview address is caught too.
+
 ## 1.46.0
 - **Redirect rules for one page or a part of a site.** `actualized.org/insights > …` takes only exactly that page. `actualized.org/insights/* > …` takes that page and everything below it. `reddit.com > safereddit.com` still takes the whole site and carries the path along. (In 1.45.3 a rule with a path also took everything below it; add `/*` for that now.)
 - **Redirects with a path also apply on trusted sites.** A rule for one page is a deliberate choice, so it wins over the trusted list. A rule for a whole site still leaves trusted sites alone.
