@@ -33,7 +33,7 @@ Tabs pile up. In the evening a calm page should help close them with a few press
 - Pick from the list for tomorrow and have them open again at the start of the day ("morning tabs"), instead of keeping them open overnight.
 - Paste URLs to keep.
 - A daily summary in the popup ("12 tabs closed yesterday evening").
-- The **◐ Zeigen** button on greyed or blurred pages: say why and since when the page is grey, and let it be dragged to another place on the screen.
+- The **◐ Zeigen** button on greyed or blurred pages: a Lucide icon (eye) instead of ◐, quiet (grey, semi-transparent, clear on hover), an easy size to hit, draggable, position remembered.
 
 ## Open questions
 
