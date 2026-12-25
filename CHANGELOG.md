@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.46.0
+- **Redirect rules for one page or a part of a site.** `actualized.org/insights > …` takes only exactly that page. `actualized.org/insights/* > …` takes that page and everything below it. `reddit.com > safereddit.com` still takes the whole site and carries the path along. (In 1.45.3 a rule with a path also took everything below it; add `/*` for that now.)
+- **Redirects with a path also apply on trusted sites.** A rule for one page is a deliberate choice, so it wins over the trusted list. A rule for a whole site still leaves trusted sites alone.
+
 ## 1.45.3
 - **Redirects can name a path.** `actualized.org/insights > read.readwise.io/…` redirects only that part of the site. Before, the path was dropped and the rule took the whole site.
 - Each redirect now runs once. Before, the tab was replaced a second time after it had arrived, so the redirect page showed twice.

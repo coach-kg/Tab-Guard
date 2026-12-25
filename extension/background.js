@@ -251,20 +251,32 @@ function sourcesFor(sessionMinutes) {
 
 // Redirect a watched host to a calmer alternative. Skips URLs already on the
 // target host so we don't loop.
+// Redirect rules, one per line in the settings:
+//   reddit.com > safereddit.com             the whole site, the path comes along
+//   actualized.org/insights > https://…     only exactly this page
+//   actualized.org/insights/* > https://…   this page and everything below it
+// A rule with a path is a deliberate choice for that part of a site, so it
+// applies on trusted sites too. A rule for a whole site leaves trusted sites alone.
+function redirectRuleMatches(rule, host, url) {
+  const fromRaw = String(rule?.from || "").trim().replace(/^https?:\/\//, "").replace(/[?#].*$/, "");
+  const from = normalizeHost(fromRaw.split("/")[0]);
+  if (!from || (host !== from && !host.endsWith(`.${from}`))) return null;
+  let rest = fromRaw.includes("/") ? fromRaw.slice(fromRaw.indexOf("/")).toLowerCase() : "";
+  const below = /\/\*$/.test(rest);
+  rest = rest.replace(/\/\*$/, "").replace(/\/+$/, "");
+  if (!rest) return { path: false };                 // whole site (also "site.com/*")
+  let path = ""; try { path = new URL(url).pathname.toLowerCase().replace(/\/+$/, ""); } catch (_) { return null; }
+  if (path === rest || (below && path.startsWith(rest + "/"))) return { path: true };
+  return null;
+}
 function redirectTarget(host, url) {
-  if (!host || trusted(host) || !Array.isArray(cfg.redirects)) return null;
+  if (!host || !Array.isArray(cfg.redirects)) return null;
+  const isTrusted = trusted(host);
   for (const rule of cfg.redirects) {
-    const fromRaw = String(rule?.from || "").trim().replace(/^https?:\/\//, "");
-    const from = normalizeHost(fromRaw.split("/")[0]);
     const toRaw = String(rule?.to || "").trim();
-    if (!from || !toRaw) continue;
-    if (host !== from && !host.endsWith(`.${from}`)) continue;
-    // a rule with a path (actualized.org/insights) only takes that part of the site
-    const fromPath = fromRaw.includes("/") ? "/" + fromRaw.split("/").slice(1).join("/").replace(/\/+$/, "").toLowerCase() : "";
-    if (fromPath && fromPath !== "/") {
-      let path = ""; try { path = new URL(url).pathname.toLowerCase().replace(/\/+$/, ""); } catch (_) {}
-      if (path !== fromPath && !path.startsWith(fromPath + "/")) continue;
-    }
+    if (!toRaw) continue;
+    const m = redirectRuleMatches(rule, host, url);
+    if (!m || (isTrusted && !m.path)) continue;
 
     const toClean = toRaw.replace(/^https?:\/\//, "").replace(/\/+$/, "");
     const toHostLiteral = toClean.split("/")[0].toLowerCase();   // exactly what the user typed
@@ -398,6 +410,8 @@ const safeRewrites = new Map();          // tabId -> { n, at } SafeSearch correc
 async function countNewTab(tabId, url) {
   const host = hostFromUrl(url);
   if (host && bypassBlocked(host, url)) return redirectToCooldown(tabId, host, "proxy", url);
+  // a redirect for part of a trusted site still applies
+  if (host && trusted(host) && /^https?:/i.test(url)) { const r = redirectTarget(host, url); if (r) { await redirectVia(tabId, host, r); return; } }
   if (!host || !watched(host, url)) return;
   const now = Date.now();
 
@@ -468,7 +482,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
     if (Date.now() - sr.at > 10000) { sr.n = 0; sr.at = Date.now(); }
     if (ss && sr.n < 3) { sr.n++; safeRewrites.set(tabId, sr); try { await chrome.tabs.update(tabId, { url: ss }); } catch (_) {} return; }
   }
-  if (isWatched && info.status === "loading" && !onCooldownPage) {
+  if (host && /^https?:/i.test(tab.url || "") && info.status === "loading" && !onCooldownPage) {
     const r = redirectTarget(host, tab.url);
     if (r) { await redirectVia(tabId, host, r); return; }
   }

@@ -195,7 +195,7 @@ async function save() {
   c.redirects = $("redirects").value.split("\n").map(l => {
     const m = l.split(/\s*(?:⇒|=>|->|>)\s*/); if (m.length < 2) return null;
     // keep a path if one is given: "actualized.org/insights" redirects only that part
-    const from = m[0].trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+    const from = m[0].trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/(?<!\*)\/+$/, "");
     const to = m[1].trim();
     return from && to ? { from, to } : null;
   }).filter(Boolean);
