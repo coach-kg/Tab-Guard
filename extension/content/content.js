@@ -264,7 +264,7 @@ setInterval(tgCheckGuards, 800);
     // "none" lifts everything, the block screen included (e.g. right after
     // emergency access starts). A running reveal only lifts grey/blur.
     if (stage === "none") { el.textContent = ""; removeReveal(); setNoCopy(false); ensureBlock(false); return; }
-    if (Date.now() < revealUntil && stage !== "block") { el.textContent = ""; removeReveal(); setNoCopy(false); return; }
+    if (Date.now() < revealUntil && stage !== "block") { el.textContent = ""; setNoCopy(false); return; }
 
     // Whole-page mode: blur the entire site including text, and make it
     // unselectable / uncopyable. Otherwise only media is affected.
@@ -316,76 +316,108 @@ setInterval(tgCheckGuards, 800);
     }
   }
 
-  // Floating "reveal" control: one click, a visible countdown (the escalating
-  // delay is the friction), then media is cleared for 20s.
-  let revealHost = null;
+  // Floating "Grau pausieren" control: one click, a short wait (it grows with
+  // every use; that is the friction), then 20 s without grey or blur. The
+  // button stays and counts down to the moment the stage comes back. It keeps
+  // the width of its longest text, so the numbers never make it jump. Drag it
+  // to move it; the place is remembered for this site.
+  let revealHost = null, revealI18n = null;
+  const PAUSE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>';
+  const rvWord = () => currentStage === "blur" ? { ready: "rv_readyBlur", back: "rv_backBlur" } : { ready: "rv_readyGrey", back: "rv_backGrey" };
+  const rvT = (k, v) => revealI18n ? revealI18n.t(stageLang, k, v) : (k === "rv_wait" ? `${v.s}` : "⏸");
   function ensureReveal(revealMs, value) {
-    if (!revealMs) { removeReveal(); return; }
-    if (revealHost) { updateReveal(revealMs); return; }
+    if (!revealMs) { if (!(Date.now() < revealUntil)) removeReveal(); return; }
+    if (revealHost) { updateReveal(revealMs); setRevealLabel(); return; }
     revealHost = document.createElement("div");
     revealHost.setAttribute("data-tabguard", "reveal");
     revealHost.style.cssText = "all:initial;position:fixed;right:14px;bottom:14px;z-index:2147483646;";
+    try { const p = JSON.parse(sessionStorage.getItem("tgRevealPos") || "null"); if (p) { revealHost.style.right = "auto"; revealHost.style.bottom = "auto"; revealHost.style.left = Math.min(innerWidth - 60, p.x) + "px"; revealHost.style.top = Math.min(innerHeight - 50, p.y) + "px"; } } catch (_) {}
     document.documentElement.appendChild(revealHost);
     const root = revealHost.attachShadow({ mode: "open" });
     setHTML(root, `
-      <style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
-        .b{position:relative;overflow:hidden;font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
-          color:#cdd4e4;background:#12151f;border:1px solid #2a3042;border-radius:10px;padding:9px 13px;
-          cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);user-select:none;}
-        .b:hover{border-color:#3b82f6;}
-        .fill{position:absolute;inset:0;background:#3b82f640;width:0%;transition:width .1s linear;}
-        .lbl{position:relative;}
+      <style>
+        .b{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:44px;
+          font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#e6ebf5;background:#12151f;border:1px solid #2a3042;
+          border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);user-select:none;touch-action:none;white-space:nowrap;}
+        .b:hover{border-color:#6f9dff;} .b:focus-visible{outline:2px solid #6f9dff;outline-offset:2px;}
+        .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:#6f9dff45;pointer-events:none;}
+        .b > svg, .lbl{position:relative;}
         .row{display:flex;align-items:center;gap:6px;}
-        .cog{opacity:0;transition:opacity .15s;font:13px/1 system-ui;color:#6a7284;background:#12151f;
-          border:1px solid #2a3042;border-radius:8px;padding:8px 9px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);}
-        .row:hover .cog{opacity:1;}
+        .cog{opacity:0;transition:opacity .15s;font:13px/1 system-ui;color:#8b93a7;background:#12151f;
+          border:1px solid #2a3042;border-radius:10px;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);}
+        .row:hover .cog,.cog:focus-visible{opacity:1;}
         .cog:hover{color:#6f9dff;border-color:#3b82f6;}
       </style>
       <div class="row">
-        <div class="cog" id="cog" title="">⚙</div>
-        <div class="b" id="r"><div class="fill" id="f"></div><span class="lbl" id="s"></span></div>
+        <button class="cog" id="cog" type="button">⚙</button>
+        <button class="b" id="r" type="button"><span class="fill" id="f"></span>${PAUSE_SVG}<span class="lbl" id="s"></span></button>
       </div>`);
     const btn = root.getElementById("r");
+    revealHost._btn = btn;
     revealHost._label = root.getElementById("s");
     revealHost._fill = root.getElementById("f");
     revealHost._ms = revealMs;
     revealHost._counting = false;
-    setRevealLabel();
-    btn.addEventListener("click", () => startReveal());
-    const cog = root.getElementById("cog");
     const _u2 = tgURL("assets/i18n.js");
-    if (_u2) tgImport(_u2).then(m => { cog.title = m.t(stageLang, "rv_settings"); }).catch(() => {});
-    cog.addEventListener("click", () => safeSend({ type: "OPEN_OPTIONS", hash: "#s_o_h_escalation" }));
+    if (_u2) tgImport(_u2).then(m => { revealI18n = m; root.getElementById("cog").title = m.t(stageLang, "rv_settings"); btn.title = m.t(stageLang, currentStage === "blur" ? "rv_hintBlur" : "rv_hintGrey"); setRevealLabel(); }).catch(() => {});
+    setRevealLabel();
+    // drag to move, click to pause
+    let d = null;
+    btn.addEventListener("pointerdown", (e) => { const r = revealHost.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, m: false }; try { btn.setPointerCapture(e.pointerId); } catch (_) {} });
+    btn.addEventListener("pointermove", (e) => {
+      if (!d) return; if (!d.m && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) d.m = true; if (!d.m) return;
+      const x = Math.max(4, Math.min(innerWidth - revealHost.offsetWidth - 4, e.clientX - d.ox)), y = Math.max(4, Math.min(innerHeight - revealHost.offsetHeight - 4, e.clientY - d.oy));
+      revealHost.style.right = "auto"; revealHost.style.bottom = "auto"; revealHost.style.left = x + "px"; revealHost.style.top = y + "px"; d.p = { x, y };
+    });
+    btn.addEventListener("pointerup", () => { if (!d) return; const moved = d.m, p = d.p; d = null; if (moved) { try { sessionStorage.setItem("tgRevealPos", JSON.stringify(p)); } catch (_) {} return; } startReveal(); });
+    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startReveal(); } });
+    root.getElementById("cog").addEventListener("click", () => safeSend({ type: "OPEN_OPTIONS", hash: "#s_o_h_escalation" }));
+  }
+  // width of the longest text this button can show, so the countdown never resizes it
+  function fixRevealWidth() {
+    if (!revealHost || !revealI18n) return;
+    const c = document.createElement("canvas").getContext("2d"); c.font = '700 14px system-ui,-apple-system,"Segoe UI",sans-serif';
+    const w = rvWord(), texts = [rvT(w.ready), rvT(w.back, { s: 20 }), rvT("rv_wait", { s: 88 })];
+    revealHost._btn.style.width = Math.ceil(Math.max(...texts.map((x) => c.measureText(x).width)) + 14 * 2 + 16 + 8 + 4) + "px";
   }
   function setRevealLabel() {
-    if (!revealHost) return;
-    const _u=tgURL("assets/i18n.js"); if(!_u){removeReveal&&removeReveal();return;} tgImport(_u).then(m => {
-      if (revealHost && !revealHost._counting) revealHost._label.textContent = m.t(stageLang, "reveal");
-    }).catch(() => { if (revealHost) revealHost._label.textContent = "◐ reveal"; });
+    if (!revealHost || revealHost._counting) return;
+    revealHost._label.textContent = rvT(rvWord().ready);
+    revealHost._fill.style.transition = "none"; revealHost._fill.style.width = "0%";
+    fixRevealWidth();
   }
   function startReveal() {
     if (!revealHost || revealHost._counting) return;
     revealHost._counting = true;
-    const total = revealHost._ms;
-    const start = Date.now();
-    const _u=tgURL("assets/i18n.js"); if(!_u){removeReveal&&removeReveal();return;} tgImport(_u).then(m => {
-      const tick = () => {
-        if (!revealHost) return;
-        const left = Math.max(0, total - (Date.now() - start));
-        revealHost._fill.style.width = `${100 * (1 - left / total)}%`;
-        revealHost._label.textContent = m.t(stageLang, "reveal_in", { s: Math.ceil(left / 1000) });
-        if (left <= 0) { doReveal(); return; }
-        requestAnimationFrame(tick);
-      };
-      tick();
-    }).catch(() => doReveal());
+    const total = revealHost._ms, start = Date.now();
+    const tick = () => {
+      if (!revealHost) return;
+      const left = Math.max(0, total - (Date.now() - start));
+      revealHost._fill.style.width = `${100 * (1 - left / total)}%`;
+      revealHost._label.textContent = rvT("rv_wait", { s: Math.ceil(left / 1000) });
+      if (left <= 0) { doReveal(); return; }
+      requestAnimationFrame(tick);
+    };
+    tick();
   }
   function updateReveal(revealMs) { if (revealHost && !revealHost._counting) { revealHost._ms = revealMs; } }
   function removeReveal() { if (revealHost) { revealHost.remove(); revealHost = null; } }
   function doReveal() {
     revealUntil = Date.now() + 20000; // clear friction for 20s
     styleEl().textContent = "";
-    removeReveal(); calmRender();
+    calmRender();
+    if (revealHost) {
+      const end = revealUntil, back = rvWord().back;
+      const step = () => {
+        if (!revealHost) return;
+        const left = Math.max(0, end - Date.now());
+        revealHost._label.textContent = rvT(back, { s: Math.ceil(left / 1000) });
+        revealHost._fill.style.width = `${100 * left / 20000}%`;
+        if (left > 0) { revealHost._timer = setTimeout(step, 250); return; }
+        revealHost._counting = false; setRevealLabel();
+      };
+      step();
+    }
     if (revealTimer) clearTimeout(revealTimer);
     revealTimer = setTimeout(() => { safeSend({ type: "GET_STATUS" }, (s) => s && applyStage({ stage: s.stage })); }, 20000);
   }

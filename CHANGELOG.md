@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.49.0
+- **Tab bedtime, new page.** Tap a tab and it lands in the tray (for tomorrow, or to keep open during the day). Filters show all open tabs, the duplicates or the tabs not used lately. The buttons stay at the bottom and say what they do: “Close all tabs (12)”, “Close duplicate tabs (1)”, “Close tabs not used lately (4)”. Closing animates; the result shows before and after, and the kept tabs open with one tap (the page then closes). The last line of the window says how many tabs were closed, with “Bring back”. Clearer German throughout (“geöffnet”, “geschlossen”). The popup button has no number any more.
+- **“Pause grey” replaces the reveal button.** A pause icon and exact text: “Pause grey” (or “Pause blur”), “Pause in 3”, then “Grey again in 20 s” while the page is in colour. The button keeps one width, so the countdown never makes it jump, and you can drag it somewhere else.
+- **Video brake for YouTube** (Settings → Video brake, every part off until you turn it on): hide recommendations, end cards off, autoplay off; “Instead of the next video” with your own list (a sentence or a link; three at a time, the same three for two days, “Other suggestions” once a day, “Add something” right there); a skip button at the start (chapter 2, else where the “most replayed” curve rises) or skipping the intro on its own; stopping before the end screen; “Still with it?” in long videos, never for music; one question at the first video of a session; videos per day. A video counts after 30 seconds seen with sound; 30 minutes of one video, even in pieces, take it out again; music never counts. Switching a part off, or allowing more videos, waits an hour.
+- Block pages: small text has enough contrast now, and the buttons are 44 px high.
+- Smaller package: the translations are one dictionary per language (unused texts removed), and the unused italic font is gone.
+
 ## 1.48.0
 - **“Tidy up tabs” in the popup.** The tab bedtime page any time of day: pick what stays open and close the rest, the duplicates or the unused tabs. During the day there is no limit on how many stay. Off unless you turn it on (Settings → Tab bedtime → “Tidy up tabs” button in the popup); it works even with the evening page switched off.
 

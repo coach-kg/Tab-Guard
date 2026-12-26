@@ -6,6 +6,7 @@ import { ESSENTIAL_SUFFIXES, ESSENTIAL_HOSTS } from "../src/essential.js";
 import { PRESSURE_ADDS } from "../src/pressureEngine.js";
 
 const KEY = "tabguardConfig";
+const VB_SW = [["vbRecs", "hideRecs"], ["vbEnd", "hideEnd"], ["vbAuto", "noAutoplay"], ["vbInstead", "instead"], ["vbSkip", "skip"], ["vbAutoSkip", "autoSkip"], ["vbOutro", "outro"], ["vbCheck", "check"], ["vbDoor", "door"]];
 const $ = (id) => document.getElementById(id);
 let LANG = "auto";
 
@@ -32,6 +33,8 @@ const DEFAULTS = {
   waitRoom: { enabled: true, hosts: [], seconds: 20, openMinutes: 15 },
   lateNight: { enabled: true, start: "23:00", end: "05:00" },
   tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
+  videoBrake: { hideRecs: false, hideEnd: false, noAutoplay: false, instead: false, skip: false, autoSkip: false, outro: false, check: false, door: false, quota: 0,
+    items: [{ key: "vb_defRead" }, { label: "Project Gutenberg", url: "https://www.gutenberg.org/" }, { label: "ARTE Mediathek", url: "https://www.arte.tv/de/" }, { key: "vb_defOutside" }] },
   disableFrictionSeconds: 30,
   autoResumeMinutes: 30,
 };
@@ -51,6 +54,10 @@ async function load() {
     { const k = Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3; $("tnKeep").value = String([0, 1, 2, 3, 5, 10].reduce((a, b) => Math.abs(b - k) < Math.abs(a - k) ? b : a)); }
     $("tnTrusted").checked = !!tn.keepTrusted; $("tnPopup").checked = !!tn.popupButton; $("tnDormant").value = String(+tn.dormantDays || 3); }
 
+  { const vb = { ...DEFAULTS.videoBrake, ...(c.videoBrake || {}) };
+    for (const [id, k] of VB_SW) $(id).checked = !!vb[k];
+    $("vbQuota").value = String([0, 3, 4, 5, 6, 8, 10].includes(+vb.quota) ? +vb.quota : 0);
+    $("vbItems").value = (vb.items || []).map((x) => { const label = x.label || (x.key ? t(LANG, x.key) : ""); return x.url ? `${label} ⇒ ${x.url}` : label; }).filter(Boolean).join("\n"); }
   $("allowlist").value = (c.allowlist || []).join("\n");
   $("academic").value = (c.academicSearch || []).join("\n");
   $("proxyOn").checked = c.academicProxies !== false;
@@ -232,6 +239,8 @@ async function save() {
   c.tabNight = { enabled: $("tnOn").checked, time: $("tnTime").value || "22:00",
     maxKeep: Math.max(0, Math.min(10, Number.isFinite(+$("tnKeep").value) ? Math.round(+$("tnKeep").value) : 3)),
     keepTrusted: $("tnTrusted").checked, popupButton: $("tnPopup").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
+  c.videoBrake = { ...Object.fromEntries(VB_SW.map(([id, k]) => [k, $(id).checked])), quota: +$("vbQuota").value || 0,
+    items: $("vbItems").value.split("\n").map((l) => { const [label, url] = l.split(/\s*(?:⇒|=>)\s*/).map((x) => (x || "").trim()); if (!label) return null; return url ? { label, url: /^https?:/i.test(url) ? url : "https://" + url } : { label }; }).filter(Boolean) };
   c.waitRoom = { enabled: $("wrOn").checked, seconds: Math.max(5, Math.min(300, Math.round(+$("wrSec").value || 20))),
     openMinutes: Math.max(1, Math.min(240, Math.round(+$("wrOpen").value || 15))), hosts: ordered("wrHosts") };
   c.disableFrictionSeconds = +$("friction").value;
@@ -333,7 +342,7 @@ async function submitGate() {
 }
 
 // on/off state labels next to toggles
-const TOGGLES = ["wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
+const TOGGLES = ["tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
 
 // ---- export / import --------------------------------------------------------
 async function exportSettings() {

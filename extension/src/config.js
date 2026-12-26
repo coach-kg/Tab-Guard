@@ -141,6 +141,16 @@ export const DEFAULT_CONFIG = {
   // Tab bedtime: at this time a calm page lists your open tabs. You keep up
   // to maxKeep for tomorrow and close the rest with one press (undo until the
   // next evening). Off unless you turn it on.
+  // Video brake on YouTube (content/videoBrake.js). Every part off by default.
+  videoBrake: {
+    hideRecs: false, hideEnd: false, noAutoplay: false, instead: false, skip: false, autoSkip: false, outro: false, check: false, door: false, quota: 0,
+    items: [
+      { key: "vb_defRead" },
+      { label: "Project Gutenberg", url: "https://www.gutenberg.org/" },
+      { label: "ARTE Mediathek", url: "https://www.arte.tv/de/" },
+      { key: "vb_defOutside" },
+    ],
+  },
   tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
 
   // Waiting room: these sites open only after a short wait with one question,
