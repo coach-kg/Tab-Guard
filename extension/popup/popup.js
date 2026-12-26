@@ -257,7 +257,6 @@ $("viewHere").addEventListener("change", async () => {
   apply(document, LANG);
   if ((cfg.tabNight || {}).popupButton) {
     $("tidy").style.display = "";
-    try { const n = (await chrome.tabs.query({})).filter(tb => !tb.incognito && /^https?:/.test(tb.url || "")).length; $("tidyN").textContent = String(n); } catch (_) {}
   }
   render();
   renderView();

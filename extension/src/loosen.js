@@ -40,6 +40,8 @@ export const FIELDS = [
   ["escalation.sensitivity", 1, (a, b) => +b < +a],
   ["waitRoom.seconds", 20, (a, b) => +b < +a],
   ["waitRoom.openMinutes", 15, (a, b) => +b > +a],
+  ...["hideRecs", "hideEnd", "noAutoplay", "instead", "outro", "check", "door"].map((k) => [`videoBrake.${k}`, false, off]),
+  ["videoBrake.quota", 0, (a, b) => +a > 0 && (+b === 0 || +b > +a)],
 ];
 export const LISTS = ["blocklist", "adultBlock.extraHosts", "adultBlock.terms", "adultBlock.bypassSites", "waitRoom.hosts"];
 // lists where ADDING loosens protection (sites that may never be blocked, and
@@ -64,7 +66,7 @@ export function holdLoosening(prev, next, now = Date.now()) {
   const P = empty();
   // copy the nested objects we may touch, so prev stays untouched
   next = { ...next };
-  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation"]) if (next[top]) next[top] = { ...next[top] };
+  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation", "videoBrake"]) if (next[top]) next[top] = { ...next[top] };
 
   for (const [path, dflt, looser] of FIELDS) {
     const a = get(prev, path) ?? dflt, b = get(next, path);
@@ -103,7 +105,7 @@ export function withPendingShown(c) {
   const p = c && c.loosenPending;
   if (isEmpty(p)) return c;
   const out = { ...c };
-  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation"]) if (out[top]) out[top] = { ...out[top] };
+  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation", "videoBrake"]) if (out[top]) out[top] = { ...out[top] };
   for (const [path, w] of Object.entries(p.fields || {})) set(out, path, w.v);
   for (const [path, items] of Object.entries(p.remove || {})) {
     const list = get(out, path) || [];
@@ -121,7 +123,7 @@ export function applyDue(c, now = Date.now()) {
   const p = c && c.loosenPending;
   if (isEmpty(p)) return { config: c, changed: false };
   const out = { ...c };
-  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation"]) if (out[top]) out[top] = { ...out[top] };
+  for (const top of ["adultBlock", "exits", "lateNight", "waitRoom", "escalation", "videoBrake"]) if (out[top]) out[top] = { ...out[top] };
   const rest = empty();
   let changed = false;
   for (const [path, w] of Object.entries(p.fields || {})) {

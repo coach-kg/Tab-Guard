@@ -2,37 +2,65 @@ import { t, apply, resolve } from "../assets/i18n.js";
 import { isAllowlisted, hostFromUrl, isSystemUrl } from "../src/allowlist.js";
 import { DEFAULT_CONFIG } from "../src/config.js";
 
-// Tab bedtime. Lists the open tabs, lets you keep up to N for tomorrow and
-// closes the rest. Closed tabs are remembered (only here, in this browser)
-// until the next evening, so one press brings them back.
+// Tab bedtime ("Tab-Feierabend") and, from the popup, "Tabs aufräumen".
+// Lists the open tabs; you put a few into the tray (for tomorrow, or to keep
+// open) and close the rest. Closed tabs are remembered (only here, in this
+// browser) until the next tab bedtime, at most 7 days, so one press brings
+// them back. Private (incognito) tabs are never listed, closed or remembered.
 // Page content never goes in as HTML: titles and hosts are set as text.
+// No network: favicons are shown only when the browser hands them over as
+// data: URLs (Firefox); otherwise a coloured letter tile.
 
 const CLOSED_KEY = "tabNightClosed";
 const DAY = 86400000;
 const KEEP_CLOSED = 7 * DAY;
-let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], picked = new Set();
 // ?mode=day: opened from the popup to tidy up, any time of day, with no limit
 const DAYMODE = new URLSearchParams(location.search).get("mode") === "day";
+let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], tray = [], filter = "all", keepTrusted = false, done = null, glyphNow = "🍵";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const tr = (k, v) => t(LANG, k, v);
 const norm = (u) => { try { const x = new URL(u); x.hash = ""; return x.href.replace(/\/$/, ""); } catch (_) { return u; } };
 
-function duplicates() {
-  // a pinned, picked or trusted copy stays, else the most recently used one
-  const seen = new Map(), out = [];
-  [...tabs].sort((a, b) => (keepable(b) - keepable(a)) || ((b.lastAccessed || 0) - (a.lastAccessed || 0))).forEach((tb) => {
-    const k = norm(tb.url);
-    if (seen.has(k)) out.push(tb); else seen.set(k, tb);
-  });
-  return out;
+// Lucide icons (ISC licence), only the few this page uses, built as SVG nodes
+const ICON = {
+  moon: ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],
+  plus: ["M5 12h14", "M12 5v14"],
+  x: ["M18 6 6 18", "m6 6 12 12"],
+  arrow: ["M7 7h10v10", "M7 17 17 7"],
+};
+const SVG = "http://www.w3.org/2000/svg";
+function icon(name) {
+  const s = document.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) s.setAttribute(k, v);
+  for (const d of ICON[name]) { const p = document.createElementNS(SVG, "path"); p.setAttribute("d", d); s.append(p); }
+  return s;
 }
-// Pinned, picked and trusted tabs are never closed, whichever button is pressed.
+function fav(tb) {
+  const host = (hostFromUrl(tb.url) || "").replace(/^www\./, "");
+  const f = el("span", "fav"); f.setAttribute("aria-hidden", "true");
+  if (/^data:image\//.test(tb.favIconUrl || "")) { const img = el("img"); img.src = tb.favIconUrl; img.alt = ""; f.style.background = "#1b2130"; f.append(img); return f; }
+  let h = 0; for (const c of host) h = (h * 31 + c.charCodeAt(0)) % 360;
+  f.style.background = `hsl(${h} 45% 38%)`; f.textContent = host.charAt(0) || "·";
+  return f;
+}
+
+// Pinned, tray and trusted tabs are never closed, whichever button is pressed.
 const trustLists = () => [...(cfg.allowlist || []), ...(cfg.academicSearch || DEFAULT_CONFIG.academicSearch || []), ...(cfg.streamingHosts || DEFAULT_CONFIG.streamingHosts || [])];
-const trusted = (tb) => $("trusted").checked && isAllowlisted(hostFromUrl(tb.url), trustLists());
-const keepable = (tb) => tb.pinned || picked.has(tb.id) || trusted(tb);
-const dormant = () => tabs.filter((tb) => !keepable(tb) && tb.lastAccessed && Date.now() - tb.lastAccessed > (+tn.dormantDays || 3) * DAY);
-const closableDups = () => duplicates().filter((tb) => !keepable(tb));
+const trusted = (tb) => keepTrusted && isAllowlisted(hostFromUrl(tb.url), trustLists());
+const inTray = (tb) => tray.includes(tb.id);
+const keeps = (tb) => tb.pinned || inTray(tb) || trusted(tb);
+function duplicates() {
+  // of each page one tab stays: the pinned, tray or trusted copy, else the most recently used
+  const seen = new Set(), out = [];
+  [...tabs].sort((a, b) => (keeps(b) - keeps(a)) || ((b.lastAccessed || 0) - (a.lastAccessed || 0))).forEach((tb) => {
+    const k = norm(tb.url); if (seen.has(k)) out.push(tb); else seen.add(k);
+  });
+  return out.filter((tb) => !keeps(tb));
+}
+const dormant = () => tabs.filter((tb) => !keeps(tb) && tb.lastAccessed && Date.now() - tb.lastAccessed > (+tn.dormantDays || 3) * DAY);
+const maxKeep = () => DAYMODE ? Infinity : Math.max(0, Math.min(10, Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3));
 
 // Tab Guard's day starts when late-night mode ends (05:00 by default)
 function dayKey(now = new Date()) {
@@ -49,6 +77,11 @@ function glyph() {
   let h = 2166136261; for (const c of String(dayKey())) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return ((h >>> 0) % 1000) / 1000 < 0.2 + 0.7 * lit ? "🌙" : "🍵";
 }
+function glyphEl() {
+  const g = el("div", "glyph", glyphNow); g.setAttribute("aria-hidden", "true");
+  if (glyphNow === "🍵") { const s = el("span", "steam"); s.append(el("i"), el("i"), el("i")); g.append(s); }
+  return g;
+}
 async function closedList() {
   const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
   return got && Array.isArray(got.items) && Date.now() - (got.at || 0) < KEEP_CLOSED ? got : null;
@@ -60,96 +93,172 @@ async function load() {
   tn = { ...DEFAULT_CONFIG.tabNight, ...(cfg.tabNight || {}) };
   apply(document, LANG);
   document.documentElement.lang = resolve(LANG);
-  $("glyph").textContent = DAYMODE ? "🍵" : glyph();
-  if (DAYMODE) {
-    document.querySelector("#pick h1").textContent = t(LANG, "tn_dayTitle");
-    $("later").textContent = t(LANG, "tn_dayLater");
-    document.querySelector("#done h1").textContent = t(LANG, "tn_dayDone");
-  }
-  $("trusted").checked = !!tn.keepTrusted;
+  document.title = tr(DAYMODE ? "tn_dayTitle" : "tn_title");
+  document.body.classList.toggle("day", DAYMODE);
+  glyphNow = DAYMODE ? "🍵" : glyph();
+  if (glyphNow === "🌙") { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 30; i++) { const x = el("i"); x.style.left = (i * 37 % 100) + "%"; x.style.top = (i * 53 % 70) + "%"; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
+  keepTrusted = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
+  await refreshTabs();
+  render(); renderFoot();
+}
+async function refreshTabs() {
   tabs = (await chrome.tabs.query({})).filter((tb) => me && tb.id !== me.id && !tb.incognito && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
-  render();
-  renderUndo();
+  const ids = new Set(tabs.map((tb) => tb.id)); tray = tray.filter((id) => ids.has(id));
 }
 
 function render() {
-  const max = DAYMODE ? Infinity : Math.max(0, Math.min(10, Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3));
-  const dups = closableDups(), old = dormant();
-  document.querySelector(".lead").textContent = DAYMODE ? t(LANG, "tn_dayLead") : t(LANG, max === 0 ? "tn_lead0" : "tn_lead", { n: max });
-  $("facts").textContent = t(LANG, "tn_facts", { n: tabs.length, d: dups.length, o: old.length, days: +tn.dormantDays || 3 });
-  $("count").textContent = DAYMODE ? (picked.size ? t(LANG, "tn_dayCount", { k: picked.size }) : "") : max ? t(LANG, "tn_count", { k: picked.size, n: max }) : "";
-  const ul = $("list"); ul.replaceChildren();
-  const dupIds = new Set(dups.map((x) => x.id)), oldIds = new Set(old.map((x) => x.id));
-  for (const tb of tabs) {
-    const li = el("li"); const lab = el("label");
-    const cb = el("input"); cb.type = "checkbox"; cb.checked = picked.has(tb.id);
-    const full = picked.size >= max && !picked.has(tb.id);
-    cb.disabled = max === 0 || full || tb.pinned;
-    if (picked.has(tb.id)) li.className = "on"; else if (full && max) li.className = "off";
-    cb.addEventListener("change", () => { cb.checked ? picked.add(tb.id) : picked.delete(tb.id); render(); });
+  const m = $("main"); m.replaceChildren();
+  if (done) return renderDone(m);
+  const max = maxKeep();
+  const hero = el("div", "hero"), ht = el("div");
+  ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
+  hero.append(glyphEl(), ht); m.append(hero);
+
+  const dd = duplicates(), oo = dormant();
+  const visible = tabs.filter((tb) => !tb.pinned);
+  const F = [["all", tr("tn_fAll"), visible.length], ["dup", tr("tn_fDup"), dd.length], ["old", tr("tn_fOld"), oo.length]];
+  if (filter !== "all" && !F.find((f) => f[0] === filter)[2]) filter = "all";
+  const fl = el("div", "filters"); fl.setAttribute("role", "group");
+  for (const [k, label, n] of F) {
+    if (k !== "all" && !n) continue;
+    const b = el("button", "fchip"); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
+    b.append(document.createTextNode(label), el("b", "", String(n)));
+    b.addEventListener("click", () => { filter = k; render(); });
+    fl.append(b);
+  }
+  m.append(fl);
+
+  if (max > 0) {
+    m.append(el("p", "traycap", DAYMODE ? tr("tn_trayDay", { k: tray.length }) : tr("tn_trayEve", { k: tray.length, n: max })));
+    // evening: every place shows; day: the filled ones plus one free
+    const slots = DAYMODE ? tray.length + 1 : max;
+    const box = el("div", "tray"); box.style.setProperty("--n", Math.min(slots, 3));
+    for (let i = 0; i < slots; i++) {
+      const tb = tabs.find((x) => x.id === tray[i]);
+      const sl = el("div", "slot" + (tb ? " full" : ""));
+      if (tb) {
+        const x = el("button", "x"); x.type = "button"; x.setAttribute("aria-label", tr("tn_putBack", { t: tb.title || "" })); x.append(icon("x"));
+        x.addEventListener("click", () => { tray = tray.filter((id) => id !== tb.id); render(); });
+        sl.append(fav(tb), el("span", "t", tb.title || hostFromUrl(tb.url)), x);
+      } else {
+        const ic = el("span", "ic"); ic.append(icon(DAYMODE ? "plus" : "moon"));
+        sl.append(ic, el("span", "t", tr(i === tray.length ? "tn_slotTap" : "tn_slotFree")));
+      }
+      box.append(sl);
+    }
+    m.append(box);
+  }
+
+  const opt = el("label", "opt"), oc = el("input"); oc.type = "checkbox"; oc.checked = keepTrusted;
+  oc.addEventListener("change", () => { keepTrusted = oc.checked; render(); });
+  opt.append(oc, el("span", "", tr("tn_keepTrusted"))); m.append(opt);
+
+  const dI = new Set(dd.map((x) => x.id)), oI = new Set(oo.map((x) => x.id));
+  const ul = el("ul");
+  for (const tb of visible.filter((x) => !inTray(x) && (filter === "all" || (filter === "dup" ? dI.has(x.id) : oI.has(x.id))))) {
+    const li = el("li"); li.dataset.id = tb.id;
+    const r = el("button", "row" + (trusted(tb) ? " kept" : "")); r.type = "button";
     const host = hostFromUrl(tb.url) || "";
     const txt = el("span", "txt"); txt.append(el("span", "ttl", tb.title || host), el("span", "host", host));
     const tags = el("span", "tags");
-    if (tb.pinned) tags.append(el("span", "tag", t(LANG, "tn_tagPinned")));
-    if (dupIds.has(tb.id)) tags.append(el("span", "tag", t(LANG, "tn_tagDup")));
-    if (oldIds.has(tb.id)) tags.append(el("span", "tag", t(LANG, "tn_tagOld")));
-    if (trusted(tb)) tags.append(el("span", "tag", t(LANG, "tn_tagTrusted")));
-    lab.append(cb, el("span", "badge", host.replace(/^www\./, "").charAt(0) || "·"), txt, tags);
-    li.append(lab); ul.append(li);
+    if (dI.has(tb.id)) tags.append(el("span", "tag", tr("tn_tagDup")));
+    if (oI.has(tb.id)) tags.append(el("span", "tag", tr("tn_tagOld")));
+    if (trusted(tb)) tags.append(el("span", "tag", tr("tn_tagTrusted")));
+    r.append(fav(tb), txt, tags);
+    const full = tray.length >= max;
+    if (max > 0 && !trusted(tb) && !full) r.append(el("span", "add", tr(DAYMODE ? "tn_addDay" : "tn_addEve")));
+    r.disabled = max === 0 || full || trusted(tb);
+    r.addEventListener("click", () => { tray.push(tb.id); render(); });
+    li.append(r); ul.append(li);
   }
-  const rest = tabs.filter((tb) => !keepable(tb));
-  $("closeRest").textContent = t(LANG, "tn_closeRest", { n: rest.length });
-  $("closeRest").disabled = rest.length === 0;
-  $("closeDup").textContent = t(LANG, "tn_closeDup", { n: dups.length });
-  $("closeDup").disabled = dups.length === 0;
-  $("closeOld").textContent = t(LANG, "tn_closeOld", { n: old.length });
-  $("closeOld").disabled = old.length === 0;
+  m.append(ul);
+
+  const rest = tabs.filter((tb) => !keeps(tb));
+  const acts = el("div", "acts");
+  const main = el("button", "main", tr(tray.length || keepTrusted ? "tn_closeOthers" : "tn_closeAll", { n: rest.length })); main.type = "button"; main.disabled = !rest.length;
+  main.addEventListener("click", async () => {
+    const before = tabs.length, kept = tabs.filter(inTray);
+    await close(rest);
+    done = { kept, closedN: rest.length, before, after: before - rest.length };
+    render(); renderFoot();
+  });
+  acts.append(main);
+  const two = el("div", "two");
+  if (dd.length) { const b = el("button", "", tr("tn_closeDup", { n: dd.length })); b.type = "button"; b.title = tr("tn_dupHint"); b.addEventListener("click", async () => { await close(duplicates()); render(); renderFoot(); }); two.append(b); }
+  if (oo.length) { const b = el("button", "", tr("tn_closeOld", { n: oo.length })); b.type = "button"; b.addEventListener("click", async () => { await close(dormant()); render(); renderFoot(); }); two.append(b); }
+  if (two.children.length) acts.append(two);
+  const later = el("button", "later", tr(DAYMODE ? "tn_dayLater" : "tn_later")); later.type = "button";
+  later.addEventListener("click", () => window.close());
+  acts.append(later);
+  m.append(acts);
+}
+
+function renderDone(m) {
+  const d = el("div", "done");
+  const big = el("div", "big"); big.append(el("s", "", String(done.before)), document.createTextNode(String(done.after)));
+  d.append(glyphEl(), big);
+  // "Gute Nacht." is provisional: it does not fit when the page comes at noon or
+  // the next morning. A time-neutral line ("Feierabend.", "Schluss für heute.") is still open.
+  const h = el("h1", "", tr(DAYMODE ? "tn_dayDone" : "tn_doneTitle")); h.tabIndex = -1; d.append(h);
+  const k = done.kept.length, c = tr(done.closedN === 1 ? "tn_closed1" : "tn_closedN", { n: done.closedN });
+  const key = !k ? (DAYMODE ? "tn_dayNone" : "tn_doneNone") : DAYMODE ? (k === 1 ? "tn_dayKept1" : "tn_dayKeptN") : (k === 1 ? "tn_doneKept1" : "tn_doneKeptN");
+  d.append(el("p", "lead", tr(key, { c, k })));
+  if (k) {
+    d.append(el("p", "note", tr("tn_doneTap")));
+    const box = el("div", "tray"); box.style.setProperty("--n", Math.min(3, k));
+    for (const tb of done.kept) {
+      const sl = el("button", "slot full"); sl.type = "button";
+      const a = el("span", "arr"); a.append(icon("arrow"));
+      sl.append(fav(tb), el("span", "t", tb.title || hostFromUrl(tb.url)), a);
+      // switch to that tab; this page has done its job and closes
+      sl.addEventListener("click", async () => { try { await chrome.tabs.update(tb.id, { active: true }); await chrome.windows.update(tb.windowId, { focused: true }); } catch (_) {} window.close(); });
+      box.append(sl);
+    }
+    d.append(box);
+  }
+  m.append(d);
+  setTimeout(() => h.focus(), 0);
 }
 
 async function close(list) {
   if (!list.length) return;
+  const ids = new Set(list.map((tb) => tb.id));
+  document.querySelectorAll("ul li").forEach((li) => { if (ids.has(+li.dataset.id)) li.classList.add("bye"); });
   const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
   // a new evening starts a new list; within one evening, closing adds to it
   const fresh = got && got.day === dayKey() && Date.now() - (got.at || 0) < KEEP_CLOSED ? got.items : [];
   const items = [...fresh, ...list.filter((tb) => !tb.incognito).map((tb) => ({ url: tb.url, title: tb.title || "" }))].slice(-300);
   await chrome.storage.local.set({ [CLOSED_KEY]: { day: dayKey(), at: Date.now(), items } });
-  try { await chrome.tabs.remove(list.map((tb) => tb.id)); } catch (_) {}
-  const ids = new Set(list.map((tb) => tb.id));
+  await new Promise((r) => setTimeout(r, 280));
+  try { await chrome.tabs.remove([...ids]); } catch (_) {}
   tabs = tabs.filter((tb) => !ids.has(tb.id));
-  picked = new Set([...picked].filter((id) => !ids.has(id)));
+  tray = tray.filter((id) => !ids.has(id));
 }
 
-async function renderUndo() {
-  const got = await closedList();
-  const n = got ? got.items.length : 0;
-  $("undo").hidden = n === 0;
-  if (n) $("undoText").textContent = t(LANG, "tn_closedN", { n });
+// the very bottom of the window: what was closed, and the way back
+async function renderFoot() {
+  const got = await closedList(), n = got ? got.items.length : 0, f = $("foot");
+  f.hidden = !n; document.body.classList.toggle("hasfoot", !!n);
+  if (!n) return;
+  f.replaceChildren(); f.title = tr("tn_undoHint");
+  const cheers = tr("tn_cheers").split("|");
+  const cheer = done && n >= 3 ? cheers[n % cheers.length] + " " : "";
+  f.append(document.createTextNode(cheer + tr(n === 1 ? "tn_foot1" : "tn_footN", { n }) + " "));
+  const b = el("button", "", tr("tn_undo")); b.type = "button";
+  b.addEventListener("click", async () => {
+    const g = await closedList();
+    for (const it of (g && g.items) || []) {
+      try { const u = new URL(it.url); if (u.protocol === "https:" || u.protocol === "http:") await chrome.tabs.create({ url: u.href, active: false }); } catch (_) {}
+    }
+    await chrome.storage.local.remove(CLOSED_KEY);
+    done = null; tray = []; await refreshTabs(); render(); renderFoot();
+  });
+  f.append(b);
 }
 
-$("closeDup").addEventListener("click", async () => { await close(closableDups()); render(); renderUndo(); });
-$("closeOld").addEventListener("click", async () => { await close(dormant()); render(); renderUndo(); });
-$("closeRest").addEventListener("click", async () => {
-  const kept = tabs.filter(keepable);
-  await close(tabs.filter((tb) => !keepable(tb)));
-  $("pick").hidden = true; $("done").hidden = false;
-  const h = $("done").querySelector("h1"); h.tabIndex = -1; h.focus();
-  $("doneLead").textContent = DAYMODE ? t(LANG, kept.length ? "tn_dayKept" : "tn_dayNone", { n: kept.length }) : t(LANG, kept.length ? "tn_doneKept" : "tn_doneNone", { n: kept.length });
-  const ul = $("kept"); ul.replaceChildren();
-  kept.forEach((tb) => { const li = el("li"); const lab = el("label"); const txt = el("span", "txt");
-    txt.append(el("span", "ttl", tb.title || ""), el("span", "host", hostFromUrl(tb.url) || "")); lab.append(txt); li.append(lab); ul.append(li); });
-  renderUndo();
-});
-$("trusted").addEventListener("change", render);
-$("later").addEventListener("click", () => window.close());
-$("undoBtn").addEventListener("click", async () => {
-  const got = await closedList();
-  for (const it of (got && got.items) || []) {
-    try { const u = new URL(it.url); if (u.protocol === "https:" || u.protocol === "http:") await chrome.tabs.create({ url: u.href, active: false }); } catch (_) {}
-  }
-  await chrome.storage.local.remove(CLOSED_KEY);
-  location.reload();
-});
-chrome.tabs.onCreated.addListener(() => setTimeout(async () => { if (!$("pick").hidden) { await load(); } }, 300));
+// a tab opened elsewhere while the page is up: show it too
+chrome.tabs.onCreated.addListener(() => setTimeout(async () => { if (!done) { await refreshTabs(); render(); } }, 300));
+chrome.tabs.onRemoved.addListener(() => setTimeout(async () => { if (!done) { await refreshTabs(); render(); } }, 300));
 
 load();
