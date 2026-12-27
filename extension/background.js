@@ -167,6 +167,21 @@ async function scoutHit(host, url) {
   scoutSeen.set(key, hit);
   return hit;
 }
+// Search engines never belong on the lists of recognised sites: a page of results
+// about proxies or explicit things is still only a search. Entries from older
+// versions (or from Touch Grass) are taken out once at the start. Your own
+// blocklist and an imported list still apply to them.
+async function dropSearchEngines() {
+  const c = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig;
+  const ab = c && c.adultBlock; if (!ab) return;
+  let changed = false;
+  for (const k of ["bypassSites", "extraHosts"]) {
+    if (!Array.isArray(ab[k])) continue;
+    const keep = ab[k].filter(h => !self.TGBypass.isSearchEngine(h));
+    if (keep.length !== ab[k].length) { ab[k] = keep; changed = true; }
+  }
+  if (changed) await chrome.storage.local.set({ tabguardConfig: c });
+}
 async function rememberBypassSite(url) {
   const B = self.TGBypass; const key = B && B.siteKey(url);
   if (!key) return;
@@ -221,6 +236,7 @@ chrome.runtime.onInstalled.addListener((d) => {
   if (d && d.reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("pages/welcome.html") }).catch(() => {});
 });
 chrome.runtime.onStartup.addListener(ensureConfig);
+ensureConfig().then(dropSearchEngines).catch(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[ADULT_BREAK_KEY]) {
     adultBreak = changes[ADULT_BREAK_KEY].newValue || null;
@@ -1018,7 +1034,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // links say and decide. A detected site is remembered, so next time it
         // is closed before it loads.
         const ab = cfg.adultBlock || {};
-        if (!ab.enabled || tabId == null || !host || essential(host)) return sendResponse({});
+        if (!ab.enabled || tabId == null || !host || essential(host) || self.TGBypass.isSearchEngine(host)) return sendResponse({});
         // trusted sites: only an adult page shown inside one of their frames counts
         if (trusted(host) && !msg.frame) return sendResponse({});
         const f = { ...(msg.features || {}) };
@@ -1134,7 +1150,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // On trusted sites only the unmistakable signs count (the proxy engine
         // itself, a proxied address, a page shown through a frame); the softer
         // ones (words, menus, look) don't. Help and health sites never.
-        if (!bypassOn() || tabId == null || !th || essential(th) || isSystemUrl(tabUrl)) return sendResponse({});
+        if (!bypassOn() || tabId == null || !th || essential(th) || isSystemUrl(tabUrl) || self.TGBypass.isSearchEngine(th)) return sendResponse({});
         if (trusted(th) && !msg.strong) return sendResponse({});
         await rememberBypassSite(realUrl(tabUrl));
         redirectToCooldown(tabId, th, "proxy");

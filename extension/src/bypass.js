@@ -389,6 +389,13 @@
   //    it sits on another host. Only well-known sites count: a copy of a shop
   //    or a staging server may name another address for good reasons.
   const KNOWN_SITES = /(^|\.)(youtube\.com|reddit\.com|tiktok\.com|instagram\.com|facebook\.com|x\.com|twitter\.com|discord\.com|twitch\.tv|netflix\.com|spotify\.com|roblox\.com|google\.com|duckduckgo\.com|bing\.com|search\.brave\.com|snapchat\.com|pinterest\.com|crazygames\.com|poki\.com|coolmathgames\.com|now\.gg|pornhub\.com|xvideos\.com|xnxx\.com|xhamster\.com)$/;
+  // One company, several addresses: pinterest.de says pinterest.com, x.com still
+  // says twitter.com in places, messenger.com says facebook.com.
+  const FAMILIES = [["x", "twitter"], ["facebook", "messenger", "instagram", "threads", "fb", "meta", "whatsapp", "oculus"], ["youtube", "youtu", "youtube-nocookie", "youtubekids", "google", "blogger", "withgoogle"],
+    ["discord", "discordapp"], ["reddit", "redd", "redditinc"], ["bing", "microsoft", "msn", "live", "office"], ["tiktok", "tiktokv"], ["duckduckgo", "duck"], ["twitch", "twitchcdn"], ["brave"]];
+  // the name in front of the ending: www.pinterest.co.uk → pinterest
+  const brand = (h) => { const p = String(h).toLowerCase().split("."); p.pop(); if (p.length > 1 && /^(com?|org|net|gov|ac|edu)$/.test(p[p.length - 1])) p.pop(); return p.pop() || ""; };
+  const sameFamily = (a, b) => { const x = brand(a), y = brand(b); return x === y || FAMILIES.some(f => f.includes(x) && f.includes(y)); };
   function claimedSite(doc, own) {
     doc = doc || document; own = own || location;
     const c = (sel, at) => { const m = doc.querySelector(sel); return m ? m.getAttribute(at) || "" : ""; };
@@ -397,7 +404,7 @@
     for (const v of says) {
       if (!/^https?:/i.test(v)) continue;
       let h; try { h = new URL(v).hostname.toLowerCase(); } catch (_) { continue; }
-      if (KNOWN_SITES.test(h) && foreign(v, own) && !(/(^|\.)google\./.test(own.hostname) && /google/.test(h))) return h;
+      if (KNOWN_SITES.test(h) && foreign(v, own) && !sameFamily(h, own.hostname)) return h;
     }
     return "";
   }

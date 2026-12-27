@@ -17,6 +17,7 @@
   .dots { display: flex; gap: 6px; }
   @media (max-width: 480px) { .tr { flex-direction: column-reverse; align-items: flex-end; gap: 8px; } }
   .dots i { width: 26px; height: 5px; border-radius: 99px; background: var(--line-2); transition: background .2s; }
+  @media (max-width: 330px) { .top { flex-wrap: wrap; gap: 10px; } .tr { min-width: 0; max-width: 100%; } .tr select { max-width: 100%; min-width: 0; width: 100%; } }
   .dots i.on { background: var(--accent); }
   .step { display: none; }
   .step.on { display: block; animation: in .25s ease; }

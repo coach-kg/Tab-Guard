@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="../assets/fonts.css">
 <style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
-  body { width: 300px; margin: 0; }
+  body { width: 300px; margin: 0 auto; }
+  /* a phone with large font and display size is narrower than that */
+  @media (max-width: 299px) and (pointer: coarse) { body { width: auto; } .row { flex-wrap: wrap; } }
   .hd { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 18px 10px; }
   .hd h1 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
   .hd .st { font-family: var(--mono); font-size: 11px; color: var(--faint); }
