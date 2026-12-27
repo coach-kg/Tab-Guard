@@ -115,6 +115,10 @@
     // Rammerhead: a 32-character session id, then the shuffled address
     //   /3f9c…e1/_rhsQx7…   (unshuffled ones are caught by its files, see below)
     if (/^\/[a-z0-9]{32}\/_rhs/i.test(u.pathname)) return true;
+    // Glype and PHProxy (browse.php?u=<address, often scrambled>&b=<options>),
+    // CGIProxy (nph-proxy.cgi/000010A/http/site/…)
+    if (/\/browse\.php$/i.test(u.pathname) && u.searchParams.get("u") && /^\d+$/.test(u.searchParams.get("b") || "")) return true;
+    if (/\/nph-proxy\.(cgi|pl)\//i.test(u.pathname)) return true;
     // Alloy: /fetch/<Base64 of the real origin>/…
     const al = u.pathname.match(/^\/(fetch|prefix)\/([A-Za-z0-9+/_-]{8,}={0,2})\//);
     if (al && /^https?:\/\/[^/]+\.[a-z]/i.test(b64(al[2]))) return true;

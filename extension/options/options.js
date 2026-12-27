@@ -63,6 +63,7 @@ async function load() {
   $("proxyOn").checked = c.academicProxies !== false;
   $("blocklist").value = (c.blocklist || []).join("\n");
   $("autoBlock").checked = !!c.autoBlockOnLock;
+  $("detours").checked = !!(c.detours && c.detours.enabled);
   $("adult").checked = !!(c.adultBlock && c.adultBlock.enabled);
   $("adultDetect").checked = !(c.adultBlock && c.adultBlock.detect === false);
   $("adultSearch").checked = !(c.adultBlock && c.adultBlock.searchPause === false);
@@ -187,6 +188,7 @@ async function save() {
   c.academicProxies = $("proxyOn").checked;
   c.blocklist = ordered("blocklist");
   c.autoBlockOnLock = $("autoBlock").checked;
+  c.detours = { enabled: $("detours").checked };
   // with the content-filter lock on, the switch is not ours to change (breaks go through the lock)
   const adultLocked = !!(stored.adultLock && stored.adultLock.enabled);
   c.adultBlock = { enabled: adultLocked ? (stored.adultBlock ? stored.adultBlock.enabled !== false : true) : $("adult").checked, detect: $("adultDetect").checked, searchPause: $("adultSearch").checked,
@@ -342,7 +344,7 @@ async function submitGate() {
 }
 
 // on/off state labels next to toggles
-const TOGGLES = ["tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
+const TOGGLES = ["detours", "tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
 
 // ---- export / import --------------------------------------------------------
 async function exportSettings() {
@@ -425,7 +427,7 @@ for (const id of ["allowlist", "academic", "blocklist", "adultLearned", "bypassS
 // ---- loosening waits an hour: notes under the affected sections -------------
 function renderPending(c) {
   const fmt = (at) => new Date(at).toLocaleTimeString(resolve(LANG), { hour: "2-digit", minute: "2-digit" });
-  for (const [id, paths] of [["exPending", ["exits", "lateNight"]], ["adultPending", ["adultBlock"]], ["blockPending", ["blocklist"]], ["essPending", ["essentialExtra"]], ["allowPending", ["allowlist"]], ["academicPending", ["academicSearch"]], ["streamPending", ["streamingHosts"]], ["wrPending", ["waitRoom"]], ["escPending", ["escalation"]]]) {
+  for (const [id, paths] of [["exPending", ["exits", "lateNight"]], ["adultPending", ["adultBlock"]], ["blockPending", ["blocklist", "detours"]], ["essPending", ["essentialExtra"]], ["allowPending", ["allowlist"]], ["academicPending", ["academicSearch"]], ["streamPending", ["streamingHosts"]], ["wrPending", ["waitRoom"]], ["escPending", ["escalation"]]]) {
     const el = $(id); if (!el) continue;
     const at = pendingAt(c, paths);
     el.textContent = at ? t(LANG, "o_ex_pending", { t: fmt(at) }) : "";
