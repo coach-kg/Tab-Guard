@@ -259,7 +259,7 @@ async function mergeFound(found) {
   const add = (path, hosts, cap) => {
     const list = Array.isArray(ab[path]) ? ab[path] : [];
     const have = new Set(uniqHosts(list));
-    const fresh = uniqHosts(hosts).filter(h => !have.has(h) && !removed[h]);
+    const fresh = uniqHosts(hosts).filter(h => !have.has(h) && !removed[h] && !self.TGBypass?.isSearchEngine(h));   // a search engine is always a false alarm
     if (!fresh.length) return;
     ab[path] = [...list, ...fresh].slice(-cap);
     changed = true;

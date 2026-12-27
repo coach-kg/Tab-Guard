@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.51.1
+- Fixed (from 1.51.0): a site with several addresses of its own, such as pinterest.de and pinterest.com or x.com and twitter.com, could be taken for a proxy and blocked. Sister addresses now count as one site, and this sign no longer overrides your trusted sites.
+- Fixed: DuckDuckGo stayed blocked after an old false alarm, because its entry was still on the list. Search engines are no longer put on the lists of recognised sites, and old entries are removed at the start. Your own blocklist still applies to them.
+- Settings on a phone, also with a large font: buttons wrap and fill the row, number fields sit next to their label, everything is easier to tap, and jumping to a section no longer hides its heading. The popup and the introduction fit narrow screens too.
+
 ## 1.51.0
 - **Proxies are recognised by what they do, not only by name.** An engine can be renamed, but it still has to carry the real address and rewrite the page. Tab Guard now undoes simple scrambles in the address (xor, rot13, backwards, hex, Base64), notices when links and scripts are pointed at the site itself while their original address is kept next to them, and notices when a page served through a service worker says it is YouTube, Reddit, Google or another well-known site. Replayed web archives and development servers are left alone.
 - **Block remote browsers** (Settings → Content filter, off until you turn it on): browsers that run on another computer and only send their picture, such as Browserling, Hyperbeam or a noVNC, KasmVNC, Guacamole or Xpra viewer. Trusted sites and your own network stay open.

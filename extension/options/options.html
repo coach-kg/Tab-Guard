@@ -192,6 +192,35 @@
     .field .in[style*="min-width"] { min-width: 0 !important; flex: 1 1 100%; }
     #intentQ { width: 100% !important; }
     .lists .li { flex-wrap: wrap; }
+    /* thumbs: bigger controls, short number fields on the line of their label */
+    .field .in { max-width: 100%; flex-wrap: wrap; }
+    .field .in:has(.sw) { flex: 0 0 auto; flex-wrap: nowrap; }
+    .tg-main section, .tg-main section:first-child { scroll-margin-top: 78px; }
+    .mini-btn { min-height: 44px; font-size: 14.5px; padding: 10px 16px; }
+    a.mini-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .field:has(.num) label, .field:has(input[type=time]) label { flex: 1 1 40%; }
+    .field .num input[type=number], .field input[type=time], .field select { min-height: 44px; font-size: 16px; }
+    .field .num input[type=number] { width: 66px; }
+    .field .num .st button { width: 36px; }
+    .field select { max-width: 100%; }
+    /* buttons take the whole row, below each other when there is no room */
+    .field .in:has(.mini-btn) { flex: 1 1 100%; }
+    .field .in .mini-btn { flex: 1 1 auto; }
+    textarea { font-size: 14px; }
+    .sortbtn { width: 44px; height: 40px; }
+    .mbar select, .mbar button { min-height: 44px; }
+  }
+  /* very narrow: a small phone, or a large font and display size on Android */
+  @media (max-width: 330px) {
+    body { padding-left: 8px; padding-right: 8px; }
+    .mbar { margin: 0 -8px 6px; padding-left: 8px; padding-right: 8px; gap: 8px; }
+    .mbar select { padding-left: 10px; padding-right: 28px; background-position: right 8px center; }
+    .mbar button { padding: 9px 12px; }
+    .tg-main section, .tg-main section:first-child { padding: 14px 12px 8px; }
+    .field .in:has(.mini-btn) .mini-btn { flex: 1 1 100%; }
+    .field label { flex: 1 1 50%; hyphens: auto; overflow-wrap: anywhere; }
+    .field .in .state { display: none; }
+    .gate-card { padding: 22px 16px; }
   }
 
   /* ---- 1.37.3: inputs that fit the dark theme ---------------------------------- */

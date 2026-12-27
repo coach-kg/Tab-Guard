@@ -1959,7 +1959,7 @@ setInterval(tgCheckGuards, 800);
     const title = document.title || "";
     const text = [title, meta('meta[name="description"]'), meta('meta[property="og:title"]'), meta('meta[property="og:description"]'), heads, labels.slice(0, 120).join(" ")].join(" \n ");
     const ts = Math.min(4, lib.score(text) + (lib.score(title) >= 2 ? 1 : 0));
-    const engine = lib.isSearchEngine && lib.isSearchEngine(host);
+    const engine = (lib.isSearchEngine && lib.isSearchEngine(host)) || /searx/i.test((document.querySelector('meta[name="generator" i]') || {}).content || "");
     if (ts && !engine) { s += ts; why.push("text" + ts); }
     if (lib.titleCloak(title, host)) { s += 2; why.push("cloak"); }
     const icon = lib.iconCloak ? lib.iconCloak(document, host) : "";
@@ -2041,7 +2041,7 @@ setInterval(tgCheckGuards, 800);
     if (bsDbAsked < 6 && !bsDb) { bsDbAsked++; const lib = bpLib(); if (lib && lib.engineDatabases) lib.engineDatabases(window).then(y => { if (y && !bsDb) { bsDb = true; bypassSiteCheck(); } }).catch(() => {}); }
     if (f.score >= 5) {
       bsSent = true;
-      const strong = f.why.some(w => /^(proxyUrl|proxyFrame|engine:|rewritten|engineStore|engineDb|disguised)/.test(w));
+      const strong = f.why.some(w => /^(proxyUrl|proxyFrame|engine:|rewritten|engineStore|engineDb)/.test(w));
       safeSend({ type: "BYPASS_SITE", url: location.href, why: f.why, score: f.score, strong });
     }
   }
