@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../assets/fonts.css">
 <style>
   h1,h2{text-wrap:balance} p{text-wrap:pretty}
+  html { color-scheme: dark; }
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: radial-gradient(1100px 620px at 50% -12%, var(--sky, #1c2235), #0b0e15 70%) fixed; }
   body.day { --sky: #1f2230; }
@@ -45,7 +46,12 @@
   .fav img { width: 18px; height: 18px; }
   .slot .fav { width: 26px; height: 26px; font-size: 12px; border-radius: 8px; }
   .opt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14.5px; margin: 0 0 12px; cursor: pointer; }
-  .opt input { width: 20px; height: 20px; accent-color: #f5c66e; margin: 0; }
+  .opt input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid #6b7285; border-radius: 6px;
+    background: rgba(255,255,255,.04) center / 72% no-repeat; cursor: pointer; transition: background-color .15s, border-color .15s; }
+  .opt input:hover { border-color: #f5c66e; }
+  .opt input:checked { background-color: #f5c66e; border-color: #f5c66e; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1406' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+  .opt input:focus-visible { outline: 2px solid #f5c66e; outline-offset: 2px; }
+  @media (forced-colors: active) { .opt input { -webkit-appearance: auto; appearance: auto; } }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   ul li { transition: opacity .28s, transform .28s; }
   ul li.bye { opacity: 0; transform: translateX(40px) rotate(2deg); }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.51.2
+- The tick boxes (“Trusted sites stay open” on the tab bedtime page, “Always normal on this site” in the popup) match the dark pages instead of showing the browser’s white box, and so does the scroll bar there.
+- Fixed: “Trusted sites stay open” ignored the built-in trusted sites as long as you had never saved your own list. Those tabs were closed with the others.
+
 ## 1.51.1
 - Fixed (from 1.51.0): a site with several addresses of its own, such as pinterest.de and pinterest.com or x.com and twitter.com, could be taken for a proxy and blocked. Sister addresses now count as one site, and this sign no longer overrides your trusted sites.
 - Fixed: DuckDuckGo stayed blocked after an old false alarm, because its entry was still on the list. Search engines are no longer put on the lists of recognised sites, and old entries are removed at the start. Your own blocklist still applies to them.
