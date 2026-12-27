@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.51.0
+- **Proxies are recognised by what they do, not only by name.** An engine can be renamed, but it still has to carry the real address and rewrite the page. Tab Guard now undoes simple scrambles in the address (xor, rot13, backwards, hex, Base64), notices when links and scripts are pointed at the site itself while their original address is kept next to them, and notices when a page served through a service worker says it is YouTube, Reddit, Google or another well-known site. Replayed web archives and development servers are left alone.
+- **Block remote browsers** (Settings → Content filter, off until you turn it on): browsers that run on another computer and only send their picture, such as Browserling, Hyperbeam or a noVNC, KasmVNC, Guacamole or Xpra viewer. Trusted sites and your own network stay open.
+- **The proxy scout’s finds are built in**, as hashes only. The list is updated with each release; Tab Guard fetches nothing.
+- The big public web proxies (CroxyProxy, Proxyium, ProxySite and others) are closed before they load.
+- Fixed: searching Bing for “proxy” could take Bing itself for a proxy and block it. Search engines are no longer judged by their words, and an entry left over from this is ignored.
+
 ## 1.50.0
 - **Rules on detours too** (Settings → Blocklist, off until you turn it on). When a site is opened through Google Translate, AMP, a web archive, a proxy script or an address coded into another one, the rules of the real site apply: blocklist, imported lists, content filter, waiting room and tab brake. The same goes for alternative front ends such as Redlib, Invidious and Nitter, recognised by name or by what the page says about itself. Trusted sites and the targets of your own redirects stay open. The block page says which way you came.
 - **Nothing is forgotten when the browser puts Tab Guard to sleep.** A running wait in the waiting room, the rest after a pause, active minutes and the guard against doubled block tabs were lost after about 30 idle seconds. They now survive (in memory, until the browser closes).

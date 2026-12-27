@@ -65,6 +65,9 @@
   const BUCKETS = ["rooklearn", "rookclass", "solaraos", "glimstudy", "strawberrii", "kitestudy", "pinepractice", "ridgeline-classwork-2", "clearview-studyhall-8", "harborview-homework-5", "lakewood-classzone-11", "stonegate-studyroom-7", "willowbend-homework-4", "cedarbrook-learnspot-9", "ironwood-classwork-3"];
   const KNOWN = [
     "trustpty.com", "rublconxray.com",
+    // the big public web proxies
+    "croxyproxy.com", "croxyproxy.net", "croxyproxy.rocks", "blockaway.net", "proxyium.com", "proxysite.com", "kproxy.com",
+    "hidester.com", "4everproxy.com", "genmirror.com", "filterbypass.me",
     // Dec 2026: phtn loader (an index.svg on jsdelivr that cycles mirrors), Xylora, Niche, nyx
     "cdn.jsdelivr.net/gh/phtnlol/", "fastly.jsdelivr.net/gh/phtnlol/", "gcore.jsdelivr.net/gh/phtnlol/",
     "testingcf.jsdelivr.net/gh/phtnlol/", "quantil.jsdelivr.net/gh/phtnlol/", "originfastly.jsdelivr.net/gh/phtnlol/",
@@ -122,10 +125,39 @@
     // Alloy: /fetch/<Base64 of the real origin>/…
     const al = u.pathname.match(/^\/(fetch|prefix)\/([A-Za-z0-9+/_-]{8,}={0,2})\//);
     if (al && /^https?:\/\/[^/]+\.[a-z]/i.test(b64(al[2]))) return true;
+    // any other engine that scrambles the address (xor, rot13, backwards)
+    for (const seg of u.pathname.split("/")) { const x = unscramble(seg); if (x && x.odd && foreign(x.url, u)) return true; }
     const t = embeddedTarget(href);
     if (!t) return false;
     return /\/hvtrs8/i.test(u.pathname) || MARKER.test(u.pathname);
   }
+  // Engines are renamed, but each still has to carry the real address in its
+  // own, scrambled in some simple way. The scramble is undone by looking for
+  // "https://" at the start: xor with a repeating key of up to four characters,
+  // rot13, backwards, hex, Base64. A wrong guess never gives a valid host name.
+  // odd: a scramble with no harmless use (trackers do use hex and Base64).
+  const SITE = /^https?:\/\/([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}(:\d+)?([/?#]|$)/i;
+  function unscramble(seg) {
+    let s = seg; try { s = decodeURIComponent(seg); } catch (_) {}
+    if (s.length < 13 || s.length > 4000 || /^https?:/i.test(s)) return null;
+    const ok = (t, odd) => (SITE.test(t) ? { url: t, odd } : null);
+    for (const head of ["https://", "http://"]) {
+      for (let p = 1; p <= 4; p++) {
+        const key = []; for (let i = 0; i < p; i++) key.push(s.charCodeAt(i) ^ head.charCodeAt(i));
+        let fits = true;
+        for (let i = p; i < head.length && fits; i++) fits = (s.charCodeAt(i) ^ key[i % p]) === head.charCodeAt(i);
+        if (!fits) continue;
+        const r = ok([...s].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key[i % p])).join(""), true);
+        if (r) return r;
+      }
+    }
+    if (/^uggcf?:/i.test(s)) return ok(s.replace(/[a-z]/gi, c => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); }), true);
+    if (/\/\/:s?ptth$/i.test(s)) return ok([...s].reverse().join(""), true);
+    if (/^68747470[0-9a-f]+$/i.test(s) && s.length % 2 === 0) return ok(s.match(/../g).map(x => String.fromCharCode(parseInt(x, 16))).join(""), false);
+    if (/^aHR0c[A-Za-z0-9+/_-]+={0,2}$/.test(s)) return ok(b64(s), false);
+    return null;
+  }
+
   // ---- shadow DOM -------------------------------------------------------------
   // Some unblockers (Fern, Cherri) put the whole app inside a CLOSED shadow
   // root, so document.querySelectorAll finds no input, no button, no frame.
@@ -252,6 +284,7 @@
   }
   function isFramedProxy(href) {
     let u; try { u = new URL(href); } catch (_) { return false; }
+    for (const seg of u.pathname.split("/")) { const x = unscramble(seg); if (x && foreign(x.url, u)) return true; }
     // a full address coded into the path (…/cdn/https%3A%2F%2Fsex.com%2F),
     // whatever the folder is called
     const e = embeddedTarget(href);
@@ -261,6 +294,10 @@
     const coded = [...u.searchParams.values()].some(v => /^[A-Za-z0-9+/_-]{8,}={0,2}$/.test(v) && /^(https?|wss?):\/\//i.test(b64(v)) && foreign(b64(v), u));
     return coded || t.some(x => /^wss?:/i.test(x));
   }
+  // Search engines: a results page about proxies is full of the same words as
+  // a proxy's own page, so words and hidden parts say nothing there.
+  const SEARCH_ENGINE = /^((www|cn|images|video|search|html|lite|start|noai|safe)\.)?(google\.[a-z]{2,3}(\.[a-z]{2})?|bing\.com|duckduckgo\.com|search\.brave\.com|brave\.com|([a-z]{2}\.)?(search\.)?yahoo\.com|startpage\.com|ecosia\.org|qwant\.com|yandex\.[a-z]{2,3}|ya\.ru|mojeek\.com|kagi\.com|swisscows\.com|metager\.(de|org))$/i;
+  const isSearchEngine = (h) => SEARCH_ENGINE.test(String(h || ""));
   // "s3arc7 or u3l", "Search or enter website name", "Enter URL" …
   // Digits and symbols in the placeholder count as wildcards.
   const BAR = ["search or url", "search or enter url", "search or type a url", "search or type url", "search or enter website name",
@@ -321,6 +358,83 @@
     if (LOCAL.test(host)) f.engine = f.engine.filter(x => !/hammerhead/.test(x));
     return { engine: f.engine, transport: f.transport, rewritten, store };
   }
+  // What every engine has to do to a page, whatever it is called:
+  // 1. Links and scripts are pointed at the proxy, and the original address is
+  //    kept next to them in an attribute of its own (prefix + "href" on links,
+  //    the same prefix on scripts, pictures or stylesheets). Lazy loading and
+  //    cookie banners also move addresses aside, but never those of links.
+  function rewrittenLinks(doc, own) {
+    doc = doc || document; own = own || location;
+    const seen = new Map();
+    let n = 0;
+    for (const el of doc.querySelectorAll("a[href],link[href],script[src],img[src],form[action]")) {
+      if (++n > 1500) break;
+      const real = el.localName === "a" || el.localName === "link" ? "href" : el.localName === "form" ? "action" : "src";
+      let now; try { now = new URL(el.getAttribute(real), own.href); } catch (_) { continue; }
+      if (now.origin !== own.origin) continue;
+      for (const at of el.attributes) {
+        const name = at.name.toLowerCase();
+        if (name === real || !name.endsWith(real) || !/^(https?:)?\/\/|^\//i.test(at.value)) continue;
+        const pre = name.slice(0, -real.length);
+        if (/^data-((lazy|original|orig|full|large|cookieblock|cmp|rocket|target|outbound)-?)?$/.test(pre)) continue;   // usual names
+        const x = seen.get(pre) || { a: 0, other: 0, foreign: 0 };
+        if (el.localName === "a") x.a++; else x.other++;
+        if (/^https?:/i.test(at.value) && foreign(at.value, own)) x.foreign++;
+        seen.set(pre, x);
+      }
+    }
+    return [...seen.values()].some(x => x.a >= 4 && x.other >= 2 && x.foreign >= 3);
+  }
+  // 2. The page still says who it is (its own address in the share tags), but
+  //    it sits on another host. Only well-known sites count: a copy of a shop
+  //    or a staging server may name another address for good reasons.
+  const KNOWN_SITES = /(^|\.)(youtube\.com|reddit\.com|tiktok\.com|instagram\.com|facebook\.com|x\.com|twitter\.com|discord\.com|twitch\.tv|netflix\.com|spotify\.com|roblox\.com|google\.com|duckduckgo\.com|bing\.com|search\.brave\.com|snapchat\.com|pinterest\.com|crazygames\.com|poki\.com|coolmathgames\.com|now\.gg|pornhub\.com|xvideos\.com|xnxx\.com|xhamster\.com)$/;
+  function claimedSite(doc, own) {
+    doc = doc || document; own = own || location;
+    const c = (sel, at) => { const m = doc.querySelector(sel); return m ? m.getAttribute(at) || "" : ""; };
+    const says = [c('meta[property="og:url"]', "content"), c('meta[name="twitter:url"]', "content"), c('meta[property="al:web:url"]', "content"), c('link[rel="canonical"]', "href")];
+    if (/SearchResultsPage/.test(doc.documentElement.getAttribute("itemtype") || "") && / - Google\b/.test(doc.title || "")) says.push("https://www.google.com/");
+    for (const v of says) {
+      if (!/^https?:/i.test(v)) continue;
+      let h; try { h = new URL(v).hostname.toLowerCase(); } catch (_) { continue; }
+      if (KNOWN_SITES.test(h) && foreign(v, own) && !(/(^|\.)google\./.test(own.hostname) && /google/.test(h))) return h;
+    }
+    return "";
+  }
+  // Replayed web archives do the same on purpose.
+  const REPLAY = /(^|\.)(replayweb\.page|webrecorder\.net|archive\.org|perma\.cc|kiwix\.org|browsertrix\.com)$/;
+  // "strong": certain; "soft": one sign among others; "": nothing
+  function disguised(doc, win) {
+    doc = doc || document; win = win || self;
+    const own = win.location;
+    if (LOCAL.test(own.hostname) || REPLAY.test(own.hostname) || NOT_PROXY.test(own.hostname) || !/^https?:$/.test(own.protocol)) return "";
+    if (rewrittenLinks(doc, own)) return "strong";
+    if (!claimedSite(doc, own)) return "";
+    let sw = false; try { sw = !!(win.navigator.serviceWorker && win.navigator.serviceWorker.controller); } catch (_) {}
+    return sw ? "strong" : "soft";
+  }
+
+  // ---- remote browsers ----------------------------------------------------------
+  // A browser that runs on another computer and only sends its picture: nothing
+  // of the page inside can be read here. So the services are known by name and
+  // the usual viewers (noVNC, KasmVNC, Guacamole, Xpra, neko) by their pages.
+  const REMOTE_HOSTS = /(^|\.)(browserling\.com|hyperbeam\.com|browser\.lol|kasmweb\.com|kasm\.com|neverinstall\.com|apponfly\.com|rollapp\.com|turbo\.net|live\.browserstack\.com|app\.lambdatest\.com)$/;
+  // your own network: a Raspberry Pi or a server at home is not a way around
+  const HOME_NET = /^(10|127)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^169\.254\.|^\[|(^|\.)(local|lan|home|internal|localhost|test|ts\.net)$|^[^.]+$/i;
+  function remoteBrowser(doc, own) {
+    doc = doc || document; own = own || location;
+    if (HOME_NET.test(own.hostname)) return "";
+    if (REMOTE_HOSTS.test(own.hostname)) return "service";
+    if (doc.querySelector('#noVNC_control_bar,#noVNC_container,#noVNC_canvas,script[src*="guacamole-common-js"]')) return "viewer";
+    if (/^(noVNC|KasmVNC|xpra websockets client|n\.eko|neko|Selkies.*|Apache Guacamole)$/i.test((doc.title || "").trim()) && doc.querySelector("canvas,video,#screen,#app")) return "viewer";
+    for (const f of doc.querySelectorAll("iframe[src]")) {
+      let h = ""; try { h = new URL(f.getAttribute("src"), own.href).hostname; } catch (_) { continue; }
+      if (!REMOTE_HOSTS.test(h)) continue;
+      const r = f.getBoundingClientRect(); if (r.width >= 400 && r.height >= 300) return "frame";
+    }
+    return "";
+  }
+
   // The engines' own databases. Asynchronous; resolves to true or false.
   // Never rejects: some frames (sandboxed, opaque origins) refuse the question.
   function engineDatabases(win) {
@@ -337,5 +451,5 @@
     });
   }
 
-  self.TGBypass = { roots, qsaDeep, closedShell, fakeScheme, iconCloak, KNOWN, norm, score, isBypassLink, embeddedTarget, isProxyUrl, titleCloak, siteKey, paramTargets, isFramedProxy, looksLikeUrlBar, engineMarks, engineDatabases, fileHits };
+  self.TGBypass = { roots, qsaDeep, closedShell, fakeScheme, iconCloak, KNOWN, norm, score, isBypassLink, embeddedTarget, isProxyUrl, titleCloak, siteKey, paramTargets, isFramedProxy, looksLikeUrlBar, engineMarks, engineDatabases, fileHits, unscramble, disguised, claimedSite, rewrittenLinks, remoteBrowser, isSearchEngine };
 })();
