@@ -26,6 +26,9 @@ You decide what is trusted, watched or blocked. Work tools, academic search and 
 
 Also included
 - A waiting room: sites you pick open only after a short wait with one question
+- Tab bedtime: in the evening you keep the tabs you need tomorrow and close the rest, with undo
+- A video brake: hide recommendations and end cards, switch autoplay off, set a number of videos per day
+- Rules on detours: a blocked site stays blocked when it is opened through a translator or a web archive
 - Proxy and unblocker pages are recognised by how they are built, also inside frames and hidden page parts
 - Import as many block lists as you like, from other blockers or hosts files
 - Export and import your settings
@@ -61,6 +64,9 @@ Du bestimmst, was vertraut, beobachtet oder gesperrt ist. Arbeitswerkzeuge, Fach
 
 Außerdem dabei
 - Ein Warteraum: Seiten, die du auswählst, öffnen erst nach einer kurzen Wartezeit mit einer Frage
+- Tab-Feierabend: Abends behältst du die Tabs, die du morgen brauchst, und schließt den Rest. Du kannst sie zurückholen
+- Eine Video-Bremse: Empfehlungen und Endkarten ausblenden, Autoplay abschalten, eine Zahl an Videos pro Tag festlegen
+- Regeln auf Umwegen: Eine gesperrte Seite bleibt gesperrt, auch über einen Übersetzer oder ein Webarchiv
 - Proxy- und Unblocker-Seiten werden an ihrem Aufbau erkannt, auch in eingebetteten Fenstern und versteckten Seitenteilen
 - Beliebig viele Sperrlisten importieren, aus anderen Blockern oder hosts-Dateien
 - Einstellungen exportieren und importieren

@@ -72,7 +72,7 @@ You decide what is trusted, watched or blocked. Work, academic search and the st
 
 ## Private by design
 
-No account, no server, no analytics. Settings, lists and counters stay in your browser's local storage. The extension makes no network requests of its own. Details: [privacy policy](tab-guard-PRIVACY.md).
+No account, no server, no analytics. Settings, lists and counters stay in your browser's local storage. The extension talks to no server; it only re-reads the first bytes of pictures the page shows, to see whether they move. Details: [privacy policy](tab-guard-PRIVACY.md).
 
 ## Touch Grass (optional, experimental)
 

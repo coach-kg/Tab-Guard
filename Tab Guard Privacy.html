@@ -58,7 +58,8 @@
     <p>Your settings and lists (trusted sites, blocklist, redirects, your own search terms, an imported block list), timers and counters, all in your browser's local extension storage on your device. If you use tab bedtime, the addresses and titles of the tabs it closed stay there until the next tab bedtime (at most 7 days), so you can open them again; private tabs are never included. If you use the video brake, Tab Guard counts today's videos (the video's ID and how many seconds you watched) in the same storage; the count starts over every day.</p></section>
   <section data-l="en"><h2>What it never does</h2>
     <ul>
-      <li>No network requests of its own, no cookies, no fingerprinting, no advertising IDs.</li>
+      <li>No requests to a server of ours or of a third party. One technical exception: to tell moving pictures from still ones, Tab Guard reads the first 4 KB of a WebP or GIF picture that the page shows. They normally come from the browser cache, otherwise from the address the page loaded the picture from, and no cookies are sent.</li>
+      <li>No cookies, no fingerprinting, no advertising IDs.</li>
       <li>No sign-up and no personal data required.</li>
       <li>No record or report of the sites you visit.</li>
       <li><strong>Optional, experimental: Touch Grass.</strong> Only if you switch on “Connect with Touch Grass” under Settings → Experimental, Tab Guard tells the Touch Grass app on the same computer, through native messaging, that it is running: a random profile id, the number of windows, whether it may run in private windows, whether it is paused, and its version. On a Mac with Touch Grass 60 or later it also shares the names of the sites on Tab Guard’s own block lists (proxies it caught, adult sites it learned, your blocklist) and takes over sites Touch Grass found. No paths, no history, nothing leaves the computer.</li>
@@ -81,7 +82,8 @@
     <p>Deine Einstellungen und Listen (vertraute Seiten, Blockliste, Weiterleitungen, eigene Suchbegriffe, eine importierte Sperrliste), Timer und Zähler, alles im lokalen Erweiterungsspeicher deines Browsers auf deinem Gerät. Wenn du den Tab-Feierabend nutzt, bleiben Adressen und Titel der dabei geschlossenen Tabs bis zum nächsten Tab-Feierabend gespeichert (höchstens 7 Tage), damit du sie wieder öffnen kannst; private Tabs sind nie dabei. Wenn du die Video-Bremse nutzt, zählt Tab Guard die heutigen Videos (die Kennung des Videos und wie viele Sekunden du gesehen hast) im selben Speicher; die Zählung beginnt jeden Tag neu.</p></section>
   <section data-l="de" hidden><h2>Was nie passiert</h2>
     <ul>
-      <li>Keine eigenen Netzwerkanfragen, keine Cookies, kein Fingerprinting, keine Werbe-IDs.</li>
+      <li>Keine Anfragen an eigene oder fremde Server. Eine technische Ausnahme: Um bewegte von stehenden Bildern zu unterscheiden, liest Tab Guard die ersten 4 KB eines WebP- oder GIF-Bildes, das die Seite zeigt. Sie kommen normalerweise aus dem Browser-Cache, sonst von der Adresse, von der die Seite das Bild geladen hat. Cookies werden dabei nicht gesendet.</li>
+      <li>Keine Cookies, kein Fingerprinting, keine Werbe-IDs.</li>
       <li>Keine Anmeldung, keine persönlichen Daten nötig.</li>
       <li>Keine Aufzeichnung und keine Meldung der besuchten Seiten.</li>
       <li><strong>Optional, experimentell: Touch Grass.</strong> Nur wenn du unter Einstellungen → Experimentell „Mit Touch Grass verbinden“ einschaltest, meldet Tab Guard der Touch-Grass-App auf demselben Computer über Native Messaging, dass es läuft: eine zufällige Profil-Kennung, die Zahl der Fenster, ob es in privaten Fenstern laufen darf, ob es pausiert ist, und seine Version. Auf einem Mac mit Touch Grass ab Version 60 teilt es außerdem die Namen der Seiten auf Tab Guards eigenen Sperrlisten (erkannte Proxys, gelernte Erwachsenen-Seiten, deine Sperrliste) und übernimmt Seiten, die Touch Grass erkannt hat. Keine Pfade, kein Verlauf, nichts verlässt den Computer.</li>
