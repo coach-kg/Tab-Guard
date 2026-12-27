@@ -47,7 +47,7 @@ function fav(tb) {
 }
 
 // Pinned, tray and trusted tabs are never closed, whichever button is pressed.
-const trustLists = () => [...(cfg.allowlist || []), ...(cfg.academicSearch || DEFAULT_CONFIG.academicSearch || []), ...(cfg.streamingHosts || DEFAULT_CONFIG.streamingHosts || [])];
+const trustLists = () => [...(cfg.allowlist || DEFAULT_CONFIG.allowlist || []), ...(cfg.academicSearch || DEFAULT_CONFIG.academicSearch || []), ...(cfg.streamingHosts || DEFAULT_CONFIG.streamingHosts || [])];
 const trusted = (tb) => keepTrusted && isAllowlisted(hostFromUrl(tb.url), trustLists());
 const inTray = (tb) => tray.includes(tb.id);
 const keeps = (tb) => tb.pinned || inTray(tb) || trusted(tb);
