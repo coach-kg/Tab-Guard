@@ -5,6 +5,9 @@
 // blocks (the old wording is in the git history and docs/texts-before-1.41.md).
 
 const en = {
+  o_l_detours: "Apply rules on detours too",
+  o_n_detours: "Covers a site opened through Google Translate, AMP, a web archive, a proxy script or an alternative front end such as Redlib, Invidious or Nitter. The rules of the real site then apply: blocklist, imported lists, content filter, waiting room and tab brake. Trusted sites and the targets of your redirects stay open. Switching this off takes effect after an hour.",
+  cd_via: "You opened {host} through {via}.",
   thisSite: "this site",
   scrollIntensity: "scroll intensity",
   activeHere: "active here",
@@ -587,6 +590,9 @@ const en = {
 };
 
 const de = {
+  o_l_detours: "Regeln auch auf Umwegen anwenden",
+  o_n_detours: "Gilt, wenn du eine Seite über Google Translate, AMP, ein Webarchiv, ein Proxy-Skript oder eine alternative Oberfläche wie Redlib, Invidious oder Nitter öffnest. Dann greifen die Regeln der eigentlichen Seite: Sperrliste, importierte Listen, Jugendschutz, Warteraum und Tab-Bremse. Vertraute Seiten und die Ziele deiner Umleitungen bleiben erreichbar. Ausschalten wirkt erst nach einer Stunde.",
+  cd_via: "Du hast {host} über {via} geöffnet.",
   thisSite: "diese Seite",
   scrollIntensity: "Scroll-Intensität",
   activeHere: "hier aktiv",
@@ -1169,6 +1175,9 @@ const de = {
 };
 
 const fr = {
+  o_l_detours: "Appliquer les règles aussi en cas de détour",
+  o_n_detours: "Concerne un site ouvert via Google Traduction, AMP, une archive web, un script proxy ou une interface alternative comme Redlib, Invidious ou Nitter. Les règles du vrai site s’appliquent alors : liste de blocage, listes importées, filtre de contenu, salle d’attente et frein à onglets. Les sites de confiance et les cibles des redirections restent accessibles. La désactivation prend effet au bout d’une heure.",
+  cd_via: "{host} a été ouvert via {via}.",
   thisSite: "ce site",
   scrollIntensity: "intensité de défilement",
   activeHere: "actif ici",
@@ -1751,6 +1760,9 @@ const fr = {
 };
 
 const es = {
+  o_l_detours: "Aplicar las reglas también en los rodeos",
+  o_n_detours: "Se aplica cuando un sitio se abre con Google Translate, AMP, un archivo web, un script proxy o una interfaz alternativa como Redlib, Invidious o Nitter. Entonces valen las reglas del sitio real: lista de bloqueo, listas importadas, filtro de contenido, sala de espera y freno de pestañas. Los sitios de confianza y los destinos de tus redirecciones siguen accesibles. Desactivarlo surte efecto tras una hora.",
+  cd_via: "Has abierto {host} a través de {via}.",
   thisSite: "este sitio",
   scrollIntensity: "intensidad de scroll",
   activeHere: "activo aquí",
@@ -2333,6 +2345,9 @@ const es = {
 };
 
 const ro = {
+  o_l_detours: "Aplică regulile și pe căi ocolite",
+  o_n_detours: "Se aplică atunci când un site este deschis prin Google Translate, AMP, o arhivă web, un script proxy sau o interfață alternativă precum Redlib, Invidious sau Nitter. Atunci sunt valabile regulile site-ului real: lista de blocare, listele importate, filtrul de conținut, sala de așteptare și frâna de file. Site-urile de încredere și destinațiile redirecționărilor rămân accesibile. Dezactivarea are efect după o oră.",
+  cd_via: "Ai deschis {host} prin {via}.",
   thisSite: "acest site",
   scrollIntensity: "intensitate scroll",
   activeHere: "activ aici",

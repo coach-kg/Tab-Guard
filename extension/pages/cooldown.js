@@ -19,7 +19,7 @@ function destination() {
     try {
       const u = new URL(raw);
       const h = u.hostname.replace(/^www\./, ""), want = host.replace(/^www\./, "");
-      if ((u.protocol === "https:" || u.protocol === "http:") && (h === want || h.endsWith("." + want))) return u.href;
+      if ((u.protocol === "https:" || u.protocol === "http:") && (h === want || h.endsWith("." + want) || h === (params.get("via") || ""))) return u.href;
     } catch (_) {}
   }
   return host ? `https://${host}/` : null;      // older cooldown tabs carried only the host
@@ -59,6 +59,9 @@ async function boot() {
     document.getElementById("lead").textContent = "";
     document.getElementById("host").style.display = "none";
     document.getElementById("reason").textContent = t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy" }[reason] || "cd_reasonBlock");
+    // opened by way of a translator, an archive or another front end
+    const via = params.get("via");
+    if (via) document.getElementById("reason").textContent = t(LANG, "cd_via", { host, via }) + " " + document.getElementById("reason").textContent;
     // how to undo it — only where that is possible, and said as it is
     const locked = !!(cfg.lock && cfg.lock.enabled);
     const hintKey = reason === "proxy" ? "cd_hintProxy" : (reason === "unfiltered" || reason === "temp") ? "" : locked ? "cd_hintLock" : "cd_hintNoLock";

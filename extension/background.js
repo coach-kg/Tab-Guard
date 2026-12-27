@@ -15,12 +15,51 @@ import "./src/adultSignals.js";            // plain script: sets globalThis.TGAd
 import { t as i18nT } from "./assets/i18n.js";
 import { IMPORT_KEY, IMPORT_NEXT_KEY, LISTS_KEY, makeImportMatcher, parseImport, listsMerged, dueLists, migrateImports } from "./src/importList.js";
 import "./src/bypass.js";                  // plain script: sets self.TGBypass
+import "./src/detour.js";                  // plain script: sets self.TGDetour
 import { applyDue } from "./src/loosen.js";
 import { isEssentialHost } from "./src/essential.js";
 // OPTIONAL, EXPERIMENTAL: Touch Grass link. Inert unless the user grants the
 // optional nativeMessaging permission in Settings → Experimental.
 import { startTouchGrassLink, touchGrassPulse } from "./src/touchGrass.js";
 import { ADULT_BREAK_KEY, ADULT_WAIT_HOURS, enforceAdultLock, lockActive, lockedUntil, breakRunning, hashCode } from "./src/adultLock.js";
+
+// ---- short-lived state that must survive the background going to sleep -------
+// The browser stops this script after about 30 idle seconds, and plain Maps
+// were lost with it: a running wait in the waiting room, the rest after a
+// pause, the guard against doubled block tabs. They are kept in
+// storage.session: in memory only, gone when the browser closes.
+const LIVE_KEY = "tabguardLive";
+const live = {};
+let liveTimer = 0, liveReady = false;
+function saveLive() {
+  if (!liveReady || liveTimer) return;
+  liveTimer = setTimeout(() => {
+    liveTimer = 0;
+    const out = { sessions: [...sessions.tabs], navTimes };
+    for (const [k, m] of Object.entries(live)) out[k] = [...m];
+    try { chrome.storage.session.set({ [LIVE_KEY]: out }).catch(() => {}); } catch (_) {}
+  }, 150);
+}
+class LiveMap extends Map {
+  constructor(name) { super(); live[name] = this; }
+  set(k, v) { super.set(k, v); saveLive(); return this; }
+  delete(k) { const d = super.delete(k); if (d) saveLive(); return d; }
+}
+class LiveSet extends Set {
+  constructor(name) { super(); live[name] = this; }
+  add(v) { super.add(v); saveLive(); return this; }
+  delete(v) { const d = super.delete(v); if (d) saveLive(); return d; }
+}
+async function restoreLive() {
+  let g = {}; try { g = (await chrome.storage.session.get(LIVE_KEY))[LIVE_KEY] || {}; } catch (_) {}
+  // what happened since waking up is newer and stays
+  for (const [k, m] of Object.entries(live)) for (const e of g[k] || []) {
+    if (m instanceof Set) Set.prototype.add.call(m, e); else if (!m.has(e[0])) Map.prototype.set.call(m, e[0], e[1]);
+  }
+  for (const [id, v] of g.sessions || []) if (!sessions.tabs.has(id)) sessions.tabs.set(id, v);
+  if (!navTimes.length && Array.isArray(g.navTimes)) navTimes.push(...g.navTimes);
+  liveReady = true;
+}
 
 const scroll = new ScrollEngine();
 const sessions = new SessionEngine();
@@ -63,11 +102,13 @@ async function blockOpenTabs(host, reason) {
   const h = normalizeHost(host);
   for (const t of await chrome.tabs.query({})) {
     const th = hostFromUrl(t.url || "");
-    if (th && (th === h || th.endsWith("." + h))) redirectToCooldown(t.id, th, reason, t.url);
+    if (th && (th === h || th.endsWith("." + h))) { redirectToCooldown(t.id, th, reason, t.url); continue; }
+    const e = detour(th, t.url);
+    if (e && (e.host === h || e.host.endsWith("." + h))) redirectToCooldown(t.id, e.host, reason, t.url, th);
   }
 }
 let waitPass = {};                         // listed entry → free until (ms)
-const waitStart = new Map();               // tabId → { entry, at }
+const waitStart = new LiveMap("waitStart");               // tabId → { entry, at }
 function waitCfg() { return { ...DEFAULT_CONFIG.waitRoom, ...(cfg.waitRoom || {}) }; }
 function waitEntry(host) {
   const w = waitCfg(); if (!w.enabled || !host) return null;
@@ -76,9 +117,9 @@ function waitEntry(host) {
   return null;
 }
 function waitNeeded(host) { const e = waitEntry(host); return e && !((waitPass[e] || 0) > Date.now()) ? e : null; }
-async function sendToWaitRoom(tabId, host, entry, toUrl) {
+async function sendToWaitRoom(tabId, host, entry, toUrl, via) {
   waitStart.set(tabId, { entry, at: Date.now() });
-  const url = chrome.runtime.getURL("pages/waitroom.html") + `?host=${encodeURIComponent(host)}&url=${encodeURIComponent(toUrl || "")}`;
+  const url = chrome.runtime.getURL("pages/waitroom.html") + `?host=${encodeURIComponent(host)}&url=${encodeURIComponent(toUrl || "")}${via ? "&via=" + encodeURIComponent(via) : ""}`;
   try { await chrome.tabs.update(tabId, { url }); } catch (_) {}
 }
 
@@ -124,10 +165,12 @@ function ensureConfig() {
   if (!initPromise) {
     initPromise = (async () => {
       const c = await loadConfig();
+      await restoreLive();
       const p = new PressureEngine(c);
-      const got = await chrome.storage.local.get([BREAKER_KEY, PRESSURE_KEY, EMERG_KEY, WAIT_KEY]);
+      const got = await chrome.storage.local.get([BREAKER_KEY, PRESSURE_KEY, EMERG_KEY, WAIT_KEY, FRONTS_KEY]);
       if (got[EMERG_KEY]) emerg = { day: 0, grant: null, ...got[EMERG_KEY] };
       waitPass = got[WAIT_KEY] || {};
+      fronts = got[FRONTS_KEY] || {};
       tempBlocks = (await chrome.storage.local.get(TEMP_KEY))[TEMP_KEY] || {};
       try { mImport = makeImportMatcher(listsMerged(await migrateImports(chrome.storage.local))); } catch (_) { mImport = null; }
       breaker.restore(got[BREAKER_KEY]);
@@ -305,8 +348,52 @@ function redirectTarget(host, url) {
 }
 function watched(host, url) {
   if (isSystemUrl(url)) return false;
-  return !trusted(host);
+  if (!trusted(host)) return true;
+  // a trusted translator showing a site that is not trusted
+  const e = detour(host, url);
+  return !!(e && e.kind === "copy");
 }
+
+// ---- detours ---------------------------------------------------------------
+// The site a page really shows when it is opened through a translator, AMP, an
+// archive, a proxy script or an alternative front end (src/detour.js). Your
+// rules for that site then apply. Null when there is no detour, when the real
+// site is trusted, or when the switch is off.
+const FRONTS_KEY = "tabguardFronts";
+let fronts = {};                           // host → service, recognised by the page itself
+function detoursOn() { return !!(cfg && cfg.detours && cfg.detours.enabled); }
+// Where your own redirects lead (reddit.com > safereddit.com) is your choice.
+function redirectGoal(host) {
+  return (cfg.redirects || []).some(r => {
+    const to = normalizeHost(String(r && r.to || "").trim().replace(/^https?:\/\//, "").split(/[/?#]/)[0]);
+    return !!to && (host === to || host.endsWith("." + to));
+  });
+}
+function frontOf(host) {
+  if (!host || (mAllow && mAllow.has(host)) || redirectGoal(host)) return null;
+  return self.TGDetour.service(host) || (Object.hasOwn(fronts, host) ? fronts[host] : null);
+}
+function detour(host, url) {
+  if (!detoursOn() || !host || isSystemUrl(url) || essential(host)) return null;
+  let e = null;
+  const d = self.TGDetour.target(url);
+  if (d) {
+    const h = hostFromUrl(d.url);
+    if (h && baseDomain(h) !== baseDomain(host)) e = { host: h, url: d.url, kind: d.kind };
+  }
+  const at = e || { host, url };
+  const svc = frontOf(at.host);
+  if (svc) e = { host: svc, url: self.TGDetour.serviceUrl(at.url, svc), kind: e ? e.kind : "front" };
+  return e && !trusted(e.host) ? e : null;
+}
+// The hard rule that closes the real site, or null.
+function hardReason(e) {
+  if (hardBlocked(e.host)) return blockReason(e.host);
+  if (importBlocked(e.host, e.url)) return "import";
+  return bypassBlocked(e.host, e.url) ? "proxy" : null;
+}
+// What to remember about a found page: the real site, never the translator.
+function realUrl(url) { const d = self.TGDetour.target(url); return d ? d.url : url; }
 
 // Hard block: on the user's blocklist, or (in Jugendschutz mode) a known adult
 // host. Whitelisted hosts are never hard-blocked.
@@ -396,32 +483,36 @@ function bump(kind) {
 }
 
 // ---- tab circuit breaker ----------------------------------------------------
-const pausePending = new Map();
+const pausePending = new LiveMap("pausePending");
 
 // A tab counts toward the breaker once we know where it is going. Links opened
 // in a new tab (Cmd/Ctrl+click, "open in new tab") carry that address at
 // creation. A tab opened empty (Cmd+T, then typing or picking a suggestion)
 // does not — it used to slip past the breaker entirely, so it is remembered
 // and counted on its first real navigation instead.
-const freshTabs = new Set();
-const searchPaused = new Map();
-const safeRewrites = new Map();          // tabId -> { n, at } SafeSearch corrections (loop guard)           // tabId -> last query that got a pause
+const freshTabs = new LiveSet("freshTabs");
+const searchPaused = new LiveMap("searchPaused");       // tabId -> last query that got a pause
+const safeRewrites = new Map();          // tabId -> { n, at } SafeSearch corrections (loop guard, 10 s)
 
 async function countNewTab(tabId, url) {
-  const host = hostFromUrl(url);
+  let host = hostFromUrl(url);
   if (host && bypassBlocked(host, url)) return redirectToCooldown(tabId, host, "proxy", url);
   // a redirect for part of a trusted site still applies
   if (host && trusted(host) && /^https?:/i.test(url)) { const r = redirectTarget(host, url); if (r) { await redirectVia(tabId, host, r); return; } }
-  if (!host || !watched(host, url)) return;
+  const by = host ? detour(host, url) : null;
+  if (!host || (!by && !watched(host, url))) return;
   const now = Date.now();
 
   if (hardBlocked(host)) return redirectToCooldown(tabId, host, blockReason(host), url);
   if (importBlocked(host, url)) return redirectToCooldown(tabId, host, "import", url);
   if (bypassBlocked(host, url)) return redirectToCooldown(tabId, host, "proxy", url);
+  if (by) { const r = hardReason(by); if (r) return redirectToCooldown(tabId, by.host, r, url, host); }
   { const r = redirectTarget(host, url); if (r) { await redirectVia(tabId, host, r); return; } }
   if (paused()) return;                       // no counting, no locks while paused
-  if (breaker.isLocked(host, now)) return redirectToCooldown(tabId, host, "locked", url);
-  if (breaker.ignoredCount(host) >= cfg.ignoredBeforeCooldown) return redirectToCooldown(tabId, host, "escalated", url);
+  const via = by ? host : "";
+  if (by) host = by.host;   // from here on it counts as the real site
+  if (breaker.isLocked(host, now)) return redirectToCooldown(tabId, host, "locked", url, via);
+  if (breaker.ignoredCount(host) >= cfg.ignoredBeforeCooldown) return redirectToCooldown(tabId, host, "escalated", url, via);
 
   const res = breaker.record(host, cfg, now);
   await persist();
@@ -470,9 +561,14 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if ((info.status === "loading" || info.url) && !onCooldownPage && bypassBlocked(host, tab.url)) {
     return redirectToCooldown(tabId, host, "proxy", tab.url);
   }
+  // the same rules for the site behind a translator, archive or front end
+  const by = host && (info.status === "loading" || info.url) && !onCooldownPage ? detour(host, tab.url) : null;
+  if (by) { const r = hardReason(by); if (r) return redirectToCooldown(tabId, by.host, r, tab.url, host); }
   if (info.status === "loading" && host && /^https?:/i.test(tab.url || "") && !essential(host)) {
     const e = waitNeeded(host);
     if (e) return sendToWaitRoom(tabId, host, e, tab.url);
+    const e2 = by && waitNeeded(by.host);
+    if (e2) return sendToWaitRoom(tabId, by.host, e2, tab.url, host);
   }
   if (isWatched && info.status === "loading" && !onCooldownPage) {
     const ss = safeSearchUrl(tab.url);
@@ -493,11 +589,12 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (isWatched && breaker.isLocked(host) && info.status === "loading" && !onCooldownPage) {
     return redirectToCooldown(tabId, host, "locked", tab.url);
   }
+  if (by && breaker.isLocked(by.host)) return redirectToCooldown(tabId, by.host, "locked", tab.url, host);
 
   // Search-churn: count committed loads of distinct watched URLs.
   if (isWatched && info.status === "loading" && info.url && cfg.searchChurn?.enabled) {
     const now = Date.now();
-    navTimes.push(now);
+    navTimes.push(now); saveLive();
     while (navTimes.length && now - navTimes[0] > cfg.searchChurn.seconds * 1000) navTimes.shift();
     if (navTimes.length >= cfg.searchChurn.count) {
       navTimes.length = 0;
@@ -532,7 +629,8 @@ chrome.tabs.onActivated.addListener(async () => {
   if (emerg.grant.switches > EMERG_SWITCHES) await endEmergency(); else saveEmerg();
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => {
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  await ensureConfig();
   scroll.reset(tabId); sessions.reset(tabId); pausePending.delete(tabId); breakUntil.delete(tabId); freshTabs.delete(tabId); searchPaused.delete(tabId); safeRewrites.delete(tabId);
 });
 
@@ -566,7 +664,7 @@ async function rememberAdultHost(host) {
 // page: 5 to 70 tabs on Firefox for Android. Now one block page per site is
 // enough. Another tab for the same site within a minute is closed, and the
 // block page that is already open is brought to the front.
-const recentBlocks = new Map();          // host -> { tabId, at }
+const recentBlocks = new LiveMap("recentBlocks");          // host -> { tabId, at }
 async function closeQuietly(tabId) {
   try {
     const t = await chrome.tabs.get(tabId);
@@ -575,7 +673,7 @@ async function closeQuietly(tabId) {
     else await chrome.tabs.update(tabId, { url: "about:blank" });
   } catch (_) {}
 }
-async function redirectToCooldown(tabId, host, reason, toUrl) {
+async function redirectToCooldown(tabId, host, reason, toUrl, via) {
   const ext = chrome.runtime.getURL("");
   const key = String(host || "").toLowerCase();
   try {
@@ -598,6 +696,7 @@ async function redirectToCooldown(tabId, host, reason, toUrl) {
   let url = chrome.runtime.getURL("pages/cooldown.html")
     + `?host=${encodeURIComponent(host || "")}&reason=${encodeURIComponent(reason || "")}`;
   if (toUrl && /^https?:\/\//i.test(toUrl)) url += `&url=${encodeURIComponent(toUrl)}`;
+  if (via) url += `&via=${encodeURIComponent(via)}`;
   if (reason === "temp") url += `&until=${tempUntil(host)}`;
   try { await chrome.tabs.update(tabId, { url }); } catch (_) {}
   holdCheck(tabId, url);
@@ -745,7 +844,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "SCROLL_SAMPLE": {
         if (tabId == null || !cfg.enabled) return sendResponse({});
         const score = scroll.update(tabId, msg.sample);
-        sessions.engaged(tabId);
+        sessions.engaged(tabId); saveLive();
         const band = scroll.band(score);
         sendResponse({ score, band, watched: isWatched });
         if (!isWatched) return;
@@ -781,7 +880,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({});
       }
       case "FOCUS": {
-        if (tabId != null) sessions.setFocused(tabId, !!msg.focused);
+        if (tabId != null) { sessions.setFocused(tabId, !!msg.focused); saveLive(); }
         return sendResponse({});
       }
       case "INTERVENTION_RESULT": {
@@ -909,9 +1008,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (adult && msg.frame && bypassOn()) {
           // an adult page shown inside a frame of this site (a proxy's window):
           // the site is a way around the filter, closed without emergency access
-          await rememberBypassSite(url || "");
+          await rememberBypassSite(realUrl(url || ""));
           redirectToCooldown(tabId, host, "proxy");
-        } else if (adult) { await rememberAdultHost(host); redirectToCooldown(tabId, host, "adult"); }
+        } else if (adult) { await rememberAdultHost(hostFromUrl(realUrl(url)) || host); redirectToCooldown(tabId, host, "adult"); }
         return sendResponse({ adult, score: r.score, why: r.why });
       }
       // ---- content-filter lock: break requests ----
@@ -981,7 +1080,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const st = waitStart.get(tabId);
         const target = String(msg.url || "");
         const h = hostFromUrl(target);
-        const e = waitEntry(h);
+        const by = detour(h, target);
+        const e = waitEntry(h) || (by && waitEntry(by.host));
         if (!st || !e || st.entry !== e || Date.now() - st.at < w.seconds * 1000 - 300) return sendResponse({ ok: false });
         waitPass[e] = Date.now() + w.openMinutes * 60000;
         for (const [k, v] of Object.entries(waitPass)) if (v < Date.now()) delete waitPass[k];
@@ -1015,9 +1115,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // ones (words, menus, look) don't. Help and health sites never.
         if (!bypassOn() || tabId == null || !th || essential(th) || isSystemUrl(tabUrl)) return sendResponse({});
         if (trusted(th) && !msg.strong) return sendResponse({});
-        await rememberBypassSite(tabUrl);
+        await rememberBypassSite(realUrl(tabUrl));
         redirectToCooldown(tabId, th, "proxy");
         return sendResponse({ blocked: true });
+      }
+      case "FRONT_SITE": {
+        // the page says it is a front end for Reddit, YouTube … (src/detour.js)
+        const svc = self.TGDetour.SERVICES.includes(msg.service) ? msg.service : "";
+        if (!detoursOn() || !svc || tabId == null || !host || self.TGDetour.target(url)) return sendResponse({});
+        if (!Object.hasOwn(fronts, host)) {
+          fronts = Object.fromEntries([...Object.entries(fronts), [host, svc]].slice(-500));
+          await chrome.storage.local.set({ [FRONTS_KEY]: fronts });
+        }
+        const e = detour(host, url); if (!e) return sendResponse({});
+        const r = hardReason(e) || (!paused() && breaker.isLocked(e.host) ? "locked" : null);
+        if (r) redirectToCooldown(tabId, e.host, r, url, host);
+        else { const w = waitNeeded(e.host); if (w) sendToWaitRoom(tabId, e.host, w, url, host); }
+        return sendResponse({});
       }
       case "BLOCK_ADULT": {
         // content script found an RTA label on a page we don't list
@@ -1158,8 +1272,8 @@ async function tabNightBreak(windowId, tabUrl) {
 chrome.tabs.onActivated.addListener(({ windowId }) => { tabNightBreak(windowId).catch(() => {}); });
 chrome.tabs.onCreated.addListener((tab) => { if (!tab.incognito) tabNightBreak(tab.windowId, tab.pendingUrl || tab.url).catch(() => {}); });
 
-const lastIntervention = new Map();
-const breakUntil = new Map();
+const lastIntervention = new LiveMap("lastIntervention");
+const breakUntil = new LiveMap("breakUntil");
 function recentlyIntervened(tabId) {
   if ((breakUntil.get(tabId) || 0) > Date.now()) return true; // on a break
   return Date.now() - (lastIntervention.get(tabId) || 0) < 180000;

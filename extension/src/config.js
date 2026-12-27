@@ -16,6 +16,11 @@ export const DEFAULT_CONFIG = {
     "wikipedia.org", "localhost",
   ],
 
+  // Detours: your rules for a site also apply when it is opened through a
+  // translator, AMP, a web archive, a proxy script or an alternative front end
+  // (src/detour.js). Off unless you turn it on.
+  detours: { enabled: false },
+
   // Hard blocklist: these hosts are blocked outright (no escalation path).
   // Easy to add (popup button / auto-quarantine); removal needs the passcode.
   blocklist: [],

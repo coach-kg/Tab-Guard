@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.50.0
+- **Rules on detours too** (Settings → Blocklist, off until you turn it on). When a site is opened through Google Translate, AMP, a web archive, a proxy script or an address coded into another one, the rules of the real site apply: blocklist, imported lists, content filter, waiting room and tab brake. The same goes for alternative front ends such as Redlib, Invidious and Nitter, recognised by name or by what the page says about itself. Trusted sites and the targets of your own redirects stay open. The block page says which way you came.
+- **Nothing is forgotten when the browser puts Tab Guard to sleep.** A running wait in the waiting room, the rest after a pause, active minutes and the guard against doubled block tabs were lost after about 30 idle seconds. They now survive (in memory, until the browser closes).
+- An adult page or proxy opened through Google Translate is remembered under its own address. Before, the translator itself landed on the list.
+- Two more proxy scripts are recognised by their address (Glype’s browse.php, CGIProxy’s nph-proxy).
+
 ## 1.49.0
 - **Tab bedtime, new page.** Tap a tab and it lands in the tray (for tomorrow, or to keep open during the day). Filters show all open tabs, the duplicates or the tabs not used lately. The buttons stay at the bottom and say what they do: “Close all tabs (12)”, “Close duplicate tabs (1)”, “Close tabs not used lately (4)”. Closing animates; the result shows before and after, and the kept tabs open with one tap (the page then closes). The last line of the window says how many tabs were closed, with “Bring back”. Clearer German throughout (“geöffnet”, “geschlossen”). The popup button has no number any more.
 - **“Pause grey” replaces the reveal button.** A pause icon and exact text: “Pause grey” (or “Pause blur”), “Pause in 3”, then “Grey again in 20 s” while the page is in colour. The button keeps one width, so the countdown never makes it jump, and you can drag it somewhere else.

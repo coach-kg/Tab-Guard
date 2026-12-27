@@ -1710,6 +1710,12 @@ setInterval(tgCheckGuards, 800);
     adultChecks++;
     try { safeSend({ type: "ADULT_SIGNALS", features: adultFeatures() }); } catch (_) {}
   }
+  // an alternative front end (Redlib, Invidious, Nitter …) names itself; the
+  // background decides whether your rules for the real site apply here too
+  {
+    const front = () => { const D = globalThis.TGDetour, m = D && D.marks(document); if (m) safeSend({ type: "FRONT_SITE", service: m }); return !!m; };
+    if (!front()) setTimeout(front, 2500);
+  }
   safeSend({ type: "IS_ADULT_ENABLED" }, (r) => {
     if (!r) return;
     // the imported list's search rules, for searches posted as a form

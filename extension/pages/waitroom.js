@@ -10,7 +10,7 @@ function destination() {
   try {
     const u = new URL(params.get("url") || "");
     const h = u.hostname.replace(/^www\./, ""), want = host.replace(/^www\./, "");
-    if (/^https?:$/.test(u.protocol) && (h === want || h.endsWith("." + want))) return u.href;
+    if (/^https?:$/.test(u.protocol) && (h === want || h.endsWith("." + want) || h === (params.get("via") || ""))) return u.href;
   } catch (_) {}
   return host ? `https://${host}/` : null;
 }
