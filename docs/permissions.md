@@ -12,7 +12,7 @@ Tab Guard asks for as little as it can. Nothing it reads leaves the device.
 | `http://127.0.0.1/*` (optional, experimental, Firefox for Android only) | Not requested at install. Asked for only when the user switches on “Connect with Touch Grass” in Firefox for Android, which has no native messaging. Lets Tab Guard tell the Touch Grass app on the same phone, at `127.0.0.1:47823`, that it is running (random profile id, private-tab permission, paused or not and until when, version). The address is the phone itself; nothing leaves it. Switching it off removes the permission. Code: `extension/src/touchGrass.js`. |
 | Content scripts on `http://*/*` and `https://*/*`, in all frames | Doomscrolling and filter workarounds can happen on any site and inside embedded frames (also ones written by script), so the content scripts run there to notice scrolling, feeds, short videos and adult or proxy pages and to apply the friction (pause, grey, blur, block). There are no `host_permissions`. |
 
-**Remote code:** none. All scripts are in the package; the extension makes no network requests of its own.
+**Remote code:** none. All scripts are in the package; the extension talks to no server. It only re-reads the first 4 KB of WebP and GIF pictures the page shows (normally from the cache, without cookies) to see whether they move.
 
 **Single purpose (Chrome Web Store):** Tab Guard reduces compulsive browsing by noticing doomscrolling, rapid tab-opening and short-form video and adding local friction, entirely on the user's device.
 

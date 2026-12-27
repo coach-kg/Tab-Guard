@@ -1,6 +1,6 @@
 # Tab Guard — Privacy Policy
 
-_Last updated: 15 October 2026_ · [Deutsch weiter unten](#deutsch)
+_Last updated: 27 December 2026_ · [Deutsch weiter unten](#deutsch)
 
 **Tab Guard collects no data.** Everything it does happens on your device. It has no server, no account, no analytics and no tracking, and it sends nothing anywhere.
 
@@ -16,7 +16,8 @@ Your settings and lists (trusted sites, blocklist, redirects, your own search te
 
 ## What it never does
 
-- No network requests of its own, no cookies, no fingerprinting, no advertising IDs.
+- No requests to a server of ours or of a third party. One technical exception: to tell moving pictures from still ones, Tab Guard reads the first 4 KB of a WebP or GIF picture that the page shows. They normally come from the browser cache, otherwise from the address the page loaded the picture from, and no cookies are sent.
+- No cookies, no fingerprinting, no advertising IDs.
 - No sign-up and no personal data required.
 - No selling, sharing or transfer of any data to anyone, and no use for any purpose other than the extension's own features.
 - **Optional, experimental: Touch Grass.** Only if you switch on “Connect with Touch Grass” under Settings → Experimental, Tab Guard talks to the Touch Grass app on the same computer through the browser's native messaging. Every few seconds it sends a random id for the browser profile, the number of windows it sees, whether it may run in private windows, whether protection is paused, and its version. On a Mac with Touch Grass 60 or later it also shares the names of the sites on Tab Guard's own lists (proxies it caught, adult sites it learned, your blocklist), so Touch Grass can block them in other apps, and it takes over sites Touch Grass found. No paths, no history, no titles, and nothing leaves the computer. Switching it off ends it and gives the permission back.
@@ -34,7 +35,7 @@ Through the support link on the extension's page in the Chrome Web Store or on F
 <a id="deutsch"></a>
 # Tab Guard — Datenschutzerklärung
 
-_Stand: 15. Oktober 2026_
+_Stand: 27. Dezember 2026_
 
 **Tab Guard erhebt keine Daten.** Alles passiert auf deinem Gerät. Es gibt keinen Server, kein Konto, keine Statistik und kein Tracking, und es wird nichts irgendwohin gesendet.
 
@@ -50,7 +51,8 @@ Deine Einstellungen und Listen (vertraute Seiten, Blockliste, Weiterleitungen, e
 
 ## Was nie passiert
 
-- Keine eigenen Netzwerkanfragen, keine Cookies, kein Fingerprinting, keine Werbe-IDs.
+- Keine Anfragen an eigene oder fremde Server. Eine technische Ausnahme: Um bewegte von stehenden Bildern zu unterscheiden, liest Tab Guard die ersten 4 KB eines WebP- oder GIF-Bildes, das die Seite zeigt. Sie kommen normalerweise aus dem Browser-Cache, sonst von der Adresse, von der die Seite das Bild geladen hat. Cookies werden dabei nicht gesendet.
+- Keine Cookies, kein Fingerprinting, keine Werbe-IDs.
 - Keine Anmeldung, keine persönlichen Daten nötig.
 - Kein Verkauf, keine Weitergabe und keine Übertragung von Daten an irgendwen, und keine Nutzung für andere Zwecke als die Funktionen der Erweiterung.
 - **Optional, experimentell: Touch Grass.** Nur wenn du unter Einstellungen → Experimentell „Mit Touch Grass verbinden“ einschaltest, spricht Tab Guard über das Native Messaging des Browsers mit der Touch-Grass-App auf demselben Computer. Alle paar Sekunden schickt es eine zufällige Kennung für das Browser-Profil, die Zahl der Fenster, die es sieht, ob es in privaten Fenstern laufen darf, ob der Schutz pausiert ist, und seine Version. Auf einem Mac mit Touch Grass ab Version 60 teilt es außerdem die Namen der Seiten auf Tab Guards eigenen Listen (erkannte Proxys, gelernte Erwachsenen-Seiten, deine Sperrliste), damit Touch Grass sie auch in anderen Apps sperren kann, und übernimmt Seiten, die Touch Grass erkannt hat. Keine Pfade, kein Verlauf, keine Titel, und nichts verlässt den Computer. Ausschalten beendet das und gibt die Berechtigung zurück.
