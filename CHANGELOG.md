@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Settings → Experimental → Get Touch Grass now also links to Touch Grass for Windows, which can require Tab Guard in every browser like the Mac app.
+
 ## 1.51.1
 - Fixed (from 1.51.0): a site with several addresses of its own, such as pinterest.de and pinterest.com or x.com and twitter.com, could be taken for a proxy and blocked. Sister addresses now count as one site, and this sign no longer overrides your trusted sites.
 - Fixed: DuckDuckGo stayed blocked after an old false alarm, because its entry was still on the list. Search engines are no longer put on the lists of recognised sites, and old entries are removed at the start. Your own blocklist still applies to them.
