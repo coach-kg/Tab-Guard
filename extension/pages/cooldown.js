@@ -38,10 +38,10 @@ async function boot() {
   // the nudge, with one of two questions
   document.getElementById("nudge").textContent = t(LANG, "cd_nudge") + " " + t(LANG, Math.random() < 0.5 ? "cd_nudgeQ1" : "cd_nudgeQ2");
 
-  const hard = reason === "temp" || reason === "blocked" || reason === "adult" || reason === "import" || reason === "unfiltered" || reason === "proxy";
-  const adultish = reason === "adult" || reason === "unfiltered" || reason === "proxy";
+  const hard = reason === "temp" || reason === "blocked" || reason === "adult" || reason === "import" || reason === "unfiltered" || reason === "proxy" || reason === "remote";
+  const adultish = reason === "adult" || reason === "unfiltered" || reason === "proxy" || reason === "remote";
   if (hard) {
-    document.querySelector(".glyph").textContent = reason === "proxy" ? "🧭" : adultish ? "🔞" : "🚫";
+    document.querySelector(".glyph").textContent = reason === "proxy" || reason === "remote" ? "🧭" : adultish ? "🔞" : "🚫";
     const until = +params.get("until") || 0;
     // a temporary block runs out by itself: then the way on appears here
     if (reason === "temp" && until && target) {
@@ -54,11 +54,11 @@ async function boot() {
       }, 1000);
     }
     const hhmm = until ? new Date(until).toLocaleTimeString(LANG === "auto" ? undefined : LANG, { hour: "2-digit", minute: "2-digit" }) : "";
-    document.querySelector("h1").textContent = reason === "temp" ? t(LANG, "cd_tempTitle", { t: hhmm }) : reason === "proxy" ? t(LANG, "cd_proxyTitle") : adultish ? t(LANG, "cd_adultTitle") : t(LANG, "cd_blocked");
+    document.querySelector("h1").textContent = reason === "temp" ? t(LANG, "cd_tempTitle", { t: hhmm }) : reason === "remote" ? t(LANG, "cd_blocked") : reason === "proxy" ? t(LANG, "cd_proxyTitle") : adultish ? t(LANG, "cd_adultTitle") : t(LANG, "cd_blocked");
     document.getElementById("timer").style.display = "none";
     document.getElementById("lead").textContent = "";
     document.getElementById("host").style.display = "none";
-    document.getElementById("reason").textContent = t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy" }[reason] || "cd_reasonBlock");
+    document.getElementById("reason").textContent = t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy", remote: "cd_reasonRemote" }[reason] || "cd_reasonBlock");
     // opened by way of a translator, an archive or another front end
     const via = params.get("via");
     if (via) document.getElementById("reason").textContent = t(LANG, "cd_via", { host, via }) + " " + document.getElementById("reason").textContent;

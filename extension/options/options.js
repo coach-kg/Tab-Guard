@@ -70,6 +70,7 @@ async function load() {
   $("adultGrey").checked = !(c.adultBlock && c.adultBlock.greyLinks === false);
   $("adultSafe").checked = !(c.adultBlock && c.adultBlock.safeSearch === false);
   $("adultBypass").checked = !(c.adultBlock && c.adultBlock.bypass === false);
+  $("adultRemote").checked = !!(c.adultBlock && c.adultBlock.remote);
   $("adultTerms").value = ((c.adultBlock && c.adultBlock.terms) || []).join("\n");
   { const ex = { ...DEFAULTS.exits, ...(c.exits || {}) };
     $("exStart").value = String(+ex.startSeconds >= 10 ? 10 : 5);
@@ -192,7 +193,7 @@ async function save() {
   // with the content-filter lock on, the switch is not ours to change (breaks go through the lock)
   const adultLocked = !!(stored.adultLock && stored.adultLock.enabled);
   c.adultBlock = { enabled: adultLocked ? (stored.adultBlock ? stored.adultBlock.enabled !== false : true) : $("adult").checked, detect: $("adultDetect").checked, searchPause: $("adultSearch").checked,
-    greyLinks: $("adultGrey").checked, safeSearch: $("adultSafe").checked, bypass: $("adultBypass").checked,
+    greyLinks: $("adultGrey").checked, safeSearch: $("adultSafe").checked, bypass: $("adultBypass").checked, remote: $("adultRemote").checked,
     terms: keepOrder("adultTerms", [...new Set($("adultTerms").value.split("\n").map(x => x.trim().toLowerCase()).filter(x => x.length >= 2))]),
     extraHosts: ordered("adultLearned"), bypassSites: ordered("bypassSites") };
   c.previews = { enabled: $("pvOn").checked, freezeGifs: $("pvGifs").checked, everywhere: $("pvAll").checked, hoverSwap: $("pvSwap").checked };
@@ -344,7 +345,7 @@ async function submitGate() {
 }
 
 // on/off state labels next to toggles
-const TOGGLES = ["detours", "tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
+const TOGGLES = ["detours", "adultRemote", "tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
 
 // ---- export / import --------------------------------------------------------
 async function exportSettings() {

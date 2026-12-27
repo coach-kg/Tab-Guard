@@ -5,6 +5,9 @@
 // blocks (the old wording is in the git history and docs/texts-before-1.41.md).
 
 const en = {
+  o_l_adultRemote: "Block remote browsers",
+  o_n_adultRemote: "Browsers that run on another computer and only send their picture (Browserling, Hyperbeam, noVNC and similar). Tab Guard can’t see what is open inside them. Trusted sites and devices on your own network stay open.",
+  cd_reasonRemote: "This page shows a browser on another computer. Your filters don’t reach into it, so it stays closed while the content filter is on.",
   o_l_detours: "Apply rules on detours too",
   o_n_detours: "Covers a site opened through Google Translate, AMP, a web archive, a proxy script or an alternative front end such as Redlib, Invidious or Nitter. The rules of the real site then apply: blocklist, imported lists, content filter, waiting room and tab brake. Trusted sites and the targets of your redirects stay open. Switching this off takes effect after an hour.",
   cd_via: "You opened {host} through {via}.",
@@ -590,6 +593,9 @@ const en = {
 };
 
 const de = {
+  o_l_adultRemote: "Ferngesteuerte Browser sperren",
+  o_n_adultRemote: "Gemeint sind Browser, die auf einem anderen Computer laufen und nur ihr Bild schicken, zum Beispiel Browserling, Hyperbeam oder noVNC. Was darin geöffnet ist, kann Tab Guard nicht sehen. Vertraute Seiten und Geräte in deinem eigenen Netz bleiben erreichbar.",
+  cd_reasonRemote: "Diese Seite zeigt einen Browser auf einem anderen Computer. Dort greifen deine Filter nicht. Darum bleibt sie gesperrt, solange der Jugendschutz an ist.",
   o_l_detours: "Regeln auch auf Umwegen anwenden",
   o_n_detours: "Gilt, wenn du eine Seite über Google Translate, AMP, ein Webarchiv, ein Proxy-Skript oder eine alternative Oberfläche wie Redlib, Invidious oder Nitter öffnest. Dann greifen die Regeln der eigentlichen Seite: Sperrliste, importierte Listen, Jugendschutz, Warteraum und Tab-Bremse. Vertraute Seiten und die Ziele deiner Umleitungen bleiben erreichbar. Ausschalten wirkt erst nach einer Stunde.",
   cd_via: "Du hast {host} über {via} geöffnet.",
@@ -1175,6 +1181,9 @@ const de = {
 };
 
 const fr = {
+  o_l_adultRemote: "Bloquer les navigateurs à distance",
+  o_n_adultRemote: "Il s’agit de navigateurs qui tournent sur un autre ordinateur et n’envoient que leur image (Browserling, Hyperbeam, noVNC, etc.). Tab Guard ne voit pas ce qui y est ouvert. Les sites de confiance et les appareils du réseau local restent accessibles.",
+  cd_reasonRemote: "Cette page affiche un navigateur situé sur un autre ordinateur. Les filtres n’y agissent pas. Elle reste donc bloquée tant que le filtre de contenu est actif.",
   o_l_detours: "Appliquer les règles aussi en cas de détour",
   o_n_detours: "Concerne un site ouvert via Google Traduction, AMP, une archive web, un script proxy ou une interface alternative comme Redlib, Invidious ou Nitter. Les règles du vrai site s’appliquent alors : liste de blocage, listes importées, filtre de contenu, salle d’attente et frein à onglets. Les sites de confiance et les cibles des redirections restent accessibles. La désactivation prend effet au bout d’une heure.",
   cd_via: "{host} a été ouvert via {via}.",
@@ -1760,6 +1769,9 @@ const fr = {
 };
 
 const es = {
+  o_l_adultRemote: "Bloquear navegadores remotos",
+  o_n_adultRemote: "Son navegadores que se ejecutan en otro ordenador y solo envían su imagen (Browserling, Hyperbeam, noVNC y similares). Tab Guard no puede ver qué hay abierto en ellos. Los sitios de confianza y los dispositivos de tu propia red siguen accesibles.",
+  cd_reasonRemote: "Esta página muestra un navegador que está en otro ordenador. Tus filtros no llegan hasta allí. Por eso sigue bloqueada mientras el filtro de contenido esté activo.",
   o_l_detours: "Aplicar las reglas también en los rodeos",
   o_n_detours: "Se aplica cuando un sitio se abre con Google Translate, AMP, un archivo web, un script proxy o una interfaz alternativa como Redlib, Invidious o Nitter. Entonces valen las reglas del sitio real: lista de bloqueo, listas importadas, filtro de contenido, sala de espera y freno de pestañas. Los sitios de confianza y los destinos de tus redirecciones siguen accesibles. Desactivarlo surte efecto tras una hora.",
   cd_via: "Has abierto {host} a través de {via}.",
@@ -2345,6 +2357,9 @@ const es = {
 };
 
 const ro = {
+  o_l_adultRemote: "Blochează browserele la distanță",
+  o_n_adultRemote: "Sunt browsere care rulează pe alt calculator și trimit doar imaginea (Browserling, Hyperbeam, noVNC și altele). Tab Guard nu poate vedea ce este deschis în ele. Site-urile de încredere și dispozitivele din rețeaua ta rămân accesibile.",
+  cd_reasonRemote: "Această pagină arată un browser aflat pe alt calculator. Filtrele tale nu ajung acolo. De aceea rămâne blocată cât timp filtrul de conținut e pornit.",
   o_l_detours: "Aplică regulile și pe căi ocolite",
   o_n_detours: "Se aplică atunci când un site este deschis prin Google Translate, AMP, o arhivă web, un script proxy sau o interfață alternativă precum Redlib, Invidious sau Nitter. Atunci sunt valabile regulile site-ului real: lista de blocare, listele importate, filtrul de conținut, sala de așteptare și frâna de file. Site-urile de încredere și destinațiile redirecționărilor rămân accesibile. Dezactivarea are efect după o oră.",
   cd_via: "Ai deschis {host} prin {via}.",

@@ -1721,6 +1721,11 @@ setInterval(tgCheckGuards, 800);
     // the imported list's search rules, for searches posted as a form
     if (r.imported) { const si = searchInfo(); if (si.page && si.query) safeSend({ type: "SEARCH_QUERY", q: si.query.slice(0, 300) }); }
     if (r.bypass) bypassStart();
+    if (r.remote) {
+      let done = false;
+      const look = () => { const B = bpLib(); if (done || !B || !B.remoteBrowser(document, location)) return; done = true; safeSend({ type: "REMOTE_BROWSER" }); };
+      look(); [2000, 6000, 15000, 40000].forEach(ms => setTimeout(look, ms));
+    }
     if (!r.enabled) return;
     const lib = (typeof globalThis !== "undefined" ? globalThis : self).TGAdultSignals;
     if (lib && r.terms && r.terms.length) lib.setExtraTerms(r.terms);
@@ -1954,7 +1959,8 @@ setInterval(tgCheckGuards, 800);
     const title = document.title || "";
     const text = [title, meta('meta[name="description"]'), meta('meta[property="og:title"]'), meta('meta[property="og:description"]'), heads, labels.slice(0, 120).join(" ")].join(" \n ");
     const ts = Math.min(4, lib.score(text) + (lib.score(title) >= 2 ? 1 : 0));
-    if (ts) { s += ts; why.push("text" + ts); }
+    const engine = lib.isSearchEngine && lib.isSearchEngine(host);
+    if (ts && !engine) { s += ts; why.push("text" + ts); }
     if (lib.titleCloak(title, host)) { s += 2; why.push("cloak"); }
     const icon = lib.iconCloak ? lib.iconCloak(document, host) : "";
     if (icon) { s += 2; why.push("iconCloak:" + icon); }
@@ -2023,6 +2029,10 @@ setInterval(tgCheckGuards, 800);
       if (e.transport.length) { s += 3; why.push("transport:" + e.transport[0]); }
     }
     if (bsDb) { s += 6; why.push("engineDb"); }
+    // the same work done by an engine under another name
+    const fronted = globalThis.TGDetour && globalThis.TGDetour.marks(document);
+    const mask = lib.disguised && !fronted ? lib.disguised(document, window) : "";
+    if (mask === "strong") { s += 6; why.push("disguised"); } else if (mask) { s += 3; why.push("claims"); }
     return { score: s, why };
   }
   function bypassSiteCheck() {
@@ -2031,7 +2041,7 @@ setInterval(tgCheckGuards, 800);
     if (bsDbAsked < 6 && !bsDb) { bsDbAsked++; const lib = bpLib(); if (lib && lib.engineDatabases) lib.engineDatabases(window).then(y => { if (y && !bsDb) { bsDb = true; bypassSiteCheck(); } }).catch(() => {}); }
     if (f.score >= 5) {
       bsSent = true;
-      const strong = f.why.some(w => /^(proxyUrl|proxyFrame|engine:|rewritten|engineStore|engineDb)/.test(w));
+      const strong = f.why.some(w => /^(proxyUrl|proxyFrame|engine:|rewritten|engineStore|engineDb|disguised)/.test(w));
       safeSend({ type: "BYPASS_SITE", url: location.href, why: f.why, score: f.score, strong });
     }
   }

@@ -15,6 +15,7 @@ import "./src/adultSignals.js";            // plain script: sets globalThis.TGAd
 import { t as i18nT } from "./assets/i18n.js";
 import { IMPORT_KEY, IMPORT_NEXT_KEY, LISTS_KEY, makeImportMatcher, parseImport, listsMerged, dueLists, migrateImports } from "./src/importList.js";
 import "./src/bypass.js";                  // plain script: sets self.TGBypass
+import { SCOUT } from "./src/scoutList.js";
 import "./src/detour.js";                  // plain script: sets self.TGDetour
 import { applyDue } from "./src/loosen.js";
 import { isEssentialHost } from "./src/essential.js";
@@ -131,7 +132,8 @@ function buildMatchers(c) {
   mFullBlur = makeHostMatcher(c.fullBlurHosts);
   // proxy / unblocker sites found so far (host, or host + project path)
   // plus the built-in list of known link drops (src/bypass.js KNOWN)
-  const bl = [...((c.adultBlock && Array.isArray(c.adultBlock.bypassSites)) ? c.adultBlock.bypassSites : []),
+  // (a search engine on it is an old false alarm: results about proxies)
+  const bl = [...((c.adultBlock && Array.isArray(c.adultBlock.bypassSites)) ? c.adultBlock.bypassSites : []).filter(h => !self.TGBypass.isSearchEngine(h)),
     ...((self.TGBypass && self.TGBypass.KNOWN) || [])];
   try { mBypass = bl.length ? makeImportMatcher(parseImport(bl.join("\n"))) : null; } catch (_) { mBypass = null; }
 }
@@ -146,6 +148,24 @@ function bypassBlocked(host, url) {
   try { if (mBypass && mBypass(url)) return true; } catch (_) {}
   const B = self.TGBypass;
   return !!(B && B.isProxyUrl(url));
+}
+// Sites the proxy scout found, shipped as hashes (src/scoutList.js): the site
+// key and each parent domain are compared.
+const scoutSeen = new Map();
+async function scoutHit(host, url) {
+  if (!SCOUT.size || !bypassOn() || !host || essential(host) || isSystemUrl(url)) return false;
+  const key = self.TGBypass.siteKey(url); if (!key) return false;
+  if (scoutSeen.has(key)) return scoutSeen.get(key);
+  const names = [key];
+  for (let h = host; h.includes("."); h = h.slice(h.indexOf(".") + 1)) names.push(h);
+  let hit = false;
+  for (const n of new Set(names)) {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(n)));
+    if (SCOUT.has([...d].map(b => b.toString(16).padStart(2, "0")).join(""))) { hit = true; break; }
+  }
+  if (scoutSeen.size > 1000) scoutSeen.clear();
+  scoutSeen.set(key, hit);
+  return hit;
 }
 async function rememberBypassSite(url) {
   const B = self.TGBypass; const key = B && B.siteKey(url);
@@ -496,7 +516,7 @@ const safeRewrites = new Map();          // tabId -> { n, at } SafeSearch correc
 
 async function countNewTab(tabId, url) {
   let host = hostFromUrl(url);
-  if (host && bypassBlocked(host, url)) return redirectToCooldown(tabId, host, "proxy", url);
+  if (host && (bypassBlocked(host, url) || await scoutHit(host, url))) return redirectToCooldown(tabId, host, "proxy", url);
   // a redirect for part of a trusted site still applies
   if (host && trusted(host) && /^https?:/i.test(url)) { const r = redirectTarget(host, url); if (r) { await redirectVia(tabId, host, r); return; } }
   const by = host ? detour(host, url) : null;
@@ -558,7 +578,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (isWatched && (info.status === "loading" || info.url) && !onCooldownPage && importBlocked(host, tab.url)) {
     return redirectToCooldown(tabId, host, "import", tab.url);
   }
-  if ((info.status === "loading" || info.url) && !onCooldownPage && bypassBlocked(host, tab.url)) {
+  if ((info.status === "loading" || info.url) && !onCooldownPage && (bypassBlocked(host, tab.url) || await scoutHit(host, tab.url))) {
     return redirectToCooldown(tabId, host, "proxy", tab.url);
   }
   // the same rules for the site behind a translator, archive or front end
@@ -953,6 +973,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({ enabled: on, searchPause: on && ab.searchPause !== false, greyLinks: on && ab.greyLinks !== false,
           safeSearch: on && ab.safeSearch !== false, terms: Array.isArray(ab.terms) ? ab.terms.slice(0, 500) : [],
           imported: !!mImport && !(host && trusted(host)),
+          remote: on && !!ab.remote,
           bypass: !!ab.enabled && ab.bypass !== false });          // a hard rule, also on trusted sites
       }
       case "ADULT_LINKS": {
@@ -1119,6 +1140,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         redirectToCooldown(tabId, th, "proxy");
         return sendResponse({ blocked: true });
       }
+      case "REMOTE_BROWSER": {
+        // a browser on another computer, shown as a picture (src/bypass.js)
+        const ab = cfg.adultBlock || {};
+        if (ab.enabled && ab.remote && tabId != null && host && !trusted(host)) redirectToCooldown(tabId, host, "remote", url);
+        return sendResponse({});
+      }
       case "FRONT_SITE": {
         // the page says it is a front end for Reddit, YouTube … (src/detour.js)
         const svc = self.TGDetour.SERVICES.includes(msg.service) ? msg.service : "";
@@ -1149,7 +1176,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const h = normalizeHost(msg.host || host || "");
         if (!h) return sendResponse({ error: "host" });
         if (emerg.day === dayKey()) return sendResponse({ error: "used" });
-        if (msg.reason === "adult" || msg.reason === "unfiltered" || msg.reason === "proxy") return sendResponse({ error: "reason" });   // not for the content filter
+        if (msg.reason === "adult" || msg.reason === "unfiltered" || msg.reason === "proxy" || msg.reason === "remote") return sendResponse({ error: "reason" });   // not for the content filter
         emerg = { day: dayKey(), grant: { domain: baseDomain(h), until: Date.now() + EMERG_MS, reason: msg.reason || "stage", url: msg.url || "", media: 0, switches: 0 } };
         await saveEmerg();
         broadcastStage();

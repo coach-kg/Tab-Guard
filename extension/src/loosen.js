@@ -29,6 +29,7 @@ export const FIELDS = [
   ["adultBlock.greyLinks", true, off],
   ["adultBlock.safeSearch", true, off],
   ["adultBlock.bypass", true, off],
+  ["adultBlock.remote", false, off],
   ["detours.enabled", false, off],
   ["exits.enabled", true, off],
   ["exits.budget", 5, (a, b) => budgetN(b) > budgetN(a)],
