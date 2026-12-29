@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.51.3
+- Fixed: Shorts could keep playing behind Tab Guard’s block page, because YouTube starts a paused video again. Nothing plays behind it any more.
+- Fixed: a Short opened by a click inside YouTube was not blocked, only one opened directly.
+- Fixed: after you revealed one short video, all following ones in the same player were shown too. And a normal video that came after a short one stayed blurred.
+
 ## 1.51.2
 - The tick boxes (“Trusted sites stay open” on the tab bedtime page, “Always normal on this site” in the popup) match the dark pages instead of showing the browser’s white box, and so does the scroll bar there.
 - Fixed: “Trusted sites stay open” ignored the built-in trusted sites as long as you had never saved your own list. Those tabs were closed with the others.
