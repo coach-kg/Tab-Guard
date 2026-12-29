@@ -1286,17 +1286,43 @@ setInterval(tgCheckGuards, 800);
   tgGuard({ want: () => sfUrlCover !== null, el: () => sfUrlCover,
     fix: () => { try { sfUrlCover.remove(); } catch (_) {} sfUrlCover = null; sfMaybeBlockUrl(); } });
 
+  // The player starts a video again after it was paused, and sites change the
+  // address without loading a page (YouTube, from the start page to a Short).
+  // So the cover follows the address, and nothing plays underneath it.
+  function sfHold(v) {
+    if (!sfUrlCover || !(v instanceof HTMLVideoElement)) return;
+    try { if (!v.paused) v.pause(); } catch (_) {}
+  }
+  for (const ev of ["play", "playing"]) document.addEventListener(ev, (e) => sfHold(e.target), true);
+  let sfHref = location.href;
+  function sfWatchUrl() {
+    if (location.href !== sfHref) { sfHref = location.href; sfSwipeHit = false; sfMaybeBlockUrl(); sfScan(); }
+    if (sfUrlCover) document.querySelectorAll("video").forEach(sfHold);
+  }
+  setInterval(sfWatchUrl, 400);
+  for (const ev of ["yt-navigate-start", "yt-navigate-finish", "popstate"]) window.addEventListener(ev, () => setTimeout(sfWatchUrl, 0), true);
+
+  // Sites play one video after another in the same player. What you revealed
+  // is that one video: its address and length, not the player.
+  const sfKey = (v) => location.pathname + (new URLSearchParams(location.search).get("v") || "") + "|" + Math.round(v.duration || 0);
+  function sfClear(el) {
+    el.__tgSF = false; sfTouched.delete(el);
+    el.style.removeProperty("filter"); el.style.removeProperty("cursor");
+  }
+
   // Level 3: catch portrait / short videos — when they play, and (pre-play,
   // on by default) as soon as their format is known: on load, for videos that
   // already autoplay before this script arrives, and for every new video.
   // Embedded players (iframes) get the same rule from frame.js.
   function sfCheckVideo(v) {
-    if (!SF || !SF.enabled || !(v instanceof HTMLVideoElement) || v.__tgRevealed) return;
+    if (!SF || !SF.enabled || !(v instanceof HTMLVideoElement)) return;
+    if (v.__tgRevealed) { if (v.readyState < 1 || v.__tgRevealed === sfKey(v)) return; v.__tgRevealed = null; }
     const lib = (typeof globalThis !== "undefined" ? globalThis : self).TGShortForm;
     if (lib && lib.classify(v, SF)) sfAct(v, false);
+    else if (v.__tgSF && v.readyState >= 1) sfClear(v);      // a normal video in the same player
   }
   document.addEventListener("play", (e) => sfCheckVideo(e.target), true);
-  document.addEventListener("loadedmetadata", (e) => { if (SF && SF.prePlay !== false) sfCheckVideo(e.target); }, true);
+  document.addEventListener("loadedmetadata", (e) => { if (SF && (SF.prePlay !== false || e.target.__tgSF || !e.target.paused)) sfCheckVideo(e.target); }, true);
 
   // Experimental: a swipe feed by its layout — at least three tiles about one
   // screen high, each holding a large video or picture, mostly vertical, in a
@@ -1374,9 +1400,13 @@ setInterval(tgCheckGuards, 800);
     else el.style.setProperty("filter", "grayscale(1) blur(12px)", "important"); // blur / pause default
     el.style.setProperty("cursor", "pointer", "important");
     // Click to reveal (spoiler-style): one click clears the filter on this item.
+    if (el.__tgRevealOn) return;
+    el.__tgRevealOn = true;
     const reveal = (ev) => {
       ev.preventDefault(); ev.stopPropagation();
-      el.__tgRevealed = true;                     // revealed stays revealed, also when it plays
+      el.__tgRevealOn = false;
+      // revealed stays revealed, also when it plays
+      el.__tgRevealed = el instanceof HTMLVideoElement ? sfKey(el) : true;
       el.style.setProperty("filter", "none", "important");
       el.style.removeProperty("pointer-events");
       el.removeEventListener("click", reveal, true);
