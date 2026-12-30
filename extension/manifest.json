@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.52.1",
+  "version": "1.53.0",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "assets/icon16.png",
@@ -38,6 +38,7 @@
         "src/shortForm.js",
         "src/bypass.js",
         "src/detour.js",
+        "src/calm.js",
         "content/content.js"
       ],
       "matches": [

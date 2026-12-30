@@ -251,7 +251,7 @@ async function save() {
   c.language = $("language").value || "auto";
   c = holdLoosening(stored, c);                 // loosening waits an hour, tightening applies now
   await chrome.storage.local.set({ [KEY]: c });
-  renderPending(c);
+  renderPending(c); document.body.classList.remove("dirty");
   for (const id of ["saved", "savedM"]) { const s = $(id); if (s) { s.classList.add("show"); setTimeout(() => s.classList.remove("show"), 1500); } }
   renderLock(c.lock);
 }
@@ -414,6 +414,10 @@ $("importBtn")?.addEventListener("click", () => $("importFile").click());
 $("importFile")?.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importSettings(f); e.target.value = ""; });
 try { $("verLabel").textContent = "v" + chrome.runtime.getManifest().version; } catch (_) {}
 $("save").addEventListener("click", save);
+// Save lights up once something was changed
+const touched = (e) => { if (e.isTrusted || e.target.closest?.(".num")) document.body.classList.add("dirty"); };
+for (const ev of ["input", "change"]) document.querySelector(".tg-main").addEventListener(ev, touched);
+document.querySelector(".tg-main").addEventListener("pointerup", (e) => { if (e.target.closest(".drag, .sortbtn")) touched(e); });
 // private tabs need the browser's own permission as well
 async function privateNote() { const n = $("tnPrivateNote"); if (!n) return; let ok = true; try { ok = await chrome.extension.isAllowedIncognitoAccess(); } catch (_) {} n.hidden = ok || !$("tnPrivate").checked; }
 $("tnPrivate").addEventListener("change", privateNote); addEventListener("focus", privateNote); setTimeout(privateNote, 600);
@@ -631,29 +635,29 @@ function drawPressure() {
   const W = 640, H = 230, L = 34, R = 92, Tp = 14, B = 26, x = (t) => L + (t / T) * (W - L - R), y = (p) => Tp + (1 - p / 100) * (H - Tp - B);
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": t(LANG, "o_px_title") });
   const band = (from, to, fill) => svg.appendChild(svgEl("rect", { x: L, y: y(to), width: W - L - R, height: Math.max(0, y(from) - y(to)), fill }));
-  band(st.grey, st.blur, "rgba(160,170,190,.10)"); band(st.blur, st.block, "rgba(111,157,255,.12)"); band(st.block, 100, "rgba(251,113,133,.13)");
-  for (const p of [0, 50, 100]) svg.appendChild(svgEl("text", { x: L - 8, y: y(p) + 4, fill: "#6a7284", "font-size": 11, "text-anchor": "end" }, String(p)));
-  for (const m of [0, 15, 30, 45, 60]) svg.appendChild(svgEl("text", { x: x(m), y: H - 8, fill: "#6a7284", "font-size": 11, "text-anchor": "middle" }, m === 60 ? `${m} ${t(LANG, "o_px_min")}` : String(m)));
-  svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "#2a3042" }));
+  band(st.grey, st.blur, "rgba(255,250,240,.05)"); band(st.blur, st.block, "rgba(236,211,160,.12)"); band(st.block, 100, "rgba(231,154,139,.13)");
+  for (const p of [0, 50, 100]) svg.appendChild(svgEl("text", { x: L - 8, y: y(p) + 4, fill: "#a19ea6", "font-size": 11, "text-anchor": "end" }, String(p)));
+  for (const m of [0, 15, 30, 45, 60]) svg.appendChild(svgEl("text", { x: x(m), y: H - 8, fill: "#a19ea6", "font-size": 11, "text-anchor": "middle" }, m === 60 ? `${m} ${t(LANG, "o_px_min")}` : String(m)));
+  svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "rgba(255,250,240,.15)" }));
   const area = `M${x(0)},${y(0)} ` + pts.map(([a, b]) => `L${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" ") + ` L${x(T)},${y(0)} Z`;
-  svg.appendChild(svgEl("path", { d: area, fill: "rgba(111,157,255,.10)" }));
-  svg.appendChild(svgEl("path", { d: "M" + pts.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" L"), fill: "none", stroke: "#e8ebf2", "stroke-width": 2, "stroke-linejoin": "round" }));
+  svg.appendChild(svgEl("path", { d: area, fill: "rgba(236,211,160,.10)" }));
+  svg.appendChild(svgEl("path", { d: "M" + pts.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" L"), fill: "none", stroke: "#efece6", "stroke-width": 2, "stroke-linejoin": "round" }));
   for (const s of story) {
     const m = marks.get(s.n); if (!m) continue;
     const g = svgEl("g", {});
-    g.appendChild(svgEl("circle", { cx: x(m[0]), cy: y(m[1]) - 12, r: 8, fill: "#e8ebf2" }));
-    g.appendChild(svgEl("text", { x: x(m[0]), y: y(m[1]) - 8, "font-size": 10.5, "font-weight": 700, fill: "#0d1017", "text-anchor": "middle" }, String(s.n)));
+    g.appendChild(svgEl("circle", { cx: x(m[0]), cy: y(m[1]) - 12, r: 8, fill: "#efece6" }));
+    g.appendChild(svgEl("text", { x: x(m[0]), y: y(m[1]) - 8, "font-size": 10.5, "font-weight": 700, fill: "#14151d", "text-anchor": "middle" }, String(s.n)));
     svg.appendChild(g);
   }
   // threshold lines: drag them up or down
   const ids = { grey: "sGrey", blur: "sBlur", block: "sBlock" };
-  for (const [key, label, col] of [["grey", "o_px_grey", "#9aa3b6"], ["blur", "o_px_blur", "#6f9dff"], ["block", "o_px_block", "#fb7185"]]) {
+  for (const [key, label, col] of [["grey", "o_px_grey", "#b4b1b5"], ["blur", "o_px_blur", "#ecd3a0"], ["block", "o_px_block", "#e79a8b"]]) {
     const p = st[key];
     const g = svgEl("g", { class: "drag", "data-key": key });
     g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: col, "stroke-dasharray": "4 4", "stroke-width": 1.2 }));
     g.appendChild(svgEl("line", { x1: L, x2: W - 4, y1: y(p), y2: y(p), stroke: "transparent", "stroke-width": 14 }));
     g.appendChild(svgEl("path", { d: `M${W - R + 6},${y(p) - 4} l4,-4 l4,4 M${W - R + 6},${y(p) + 4} l4,4 l4,-4`, stroke: col, fill: "none", "stroke-width": 1.4 }));
-    g.appendChild(svgEl("text", { x: W - R + 20, y: y(p) + 4, fill: col, "font-size": 12 }, `${t(LANG, label)} · ${p}`));
+    g.appendChild(svgEl("text", { x: W - R + 20, y: y(p) + 4, fill: col, "font-size": 12 }, `${t(LANG, label)} ${p}`));
     g.addEventListener("pointerdown", (ev) => {
       if ($(ids[key]).disabled) return;
       ev.preventDefault(); g.setPointerCapture(ev.pointerId);

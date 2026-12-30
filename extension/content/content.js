@@ -337,16 +337,16 @@ setInterval(tgCheckGuards, 800);
     setHTML(root, `
       <style>
         .b{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:44px;
-          font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#e6ebf5;background:#12151f;border:1px solid #2a3042;
+          font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#efece6;background:#1d1e29;border:1px solid rgba(255,250,240,.15);
           border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);user-select:none;touch-action:none;white-space:nowrap;}
-        .b:hover{border-color:#6f9dff;} .b:focus-visible{outline:2px solid #6f9dff;outline-offset:2px;}
-        .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:#6f9dff45;pointer-events:none;}
+        .b:hover{border-color:#ecd3a0;} .b:focus-visible{outline:2px solid #ecd3a0;outline-offset:2px;}
+        .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:#ecd3a045;pointer-events:none;}
         .b > svg, .lbl{position:relative;}
         .row{display:flex;align-items:center;gap:6px;}
-        .cog{opacity:0;transition:opacity .15s;font:13px/1 system-ui;color:#8b93a7;background:#12151f;
-          border:1px solid #2a3042;border-radius:10px;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);}
+        .cog{opacity:0;transition:opacity .15s;font:13px/1 system-ui;color:#a19ea6;background:#1d1e29;
+          border:1px solid rgba(255,250,240,.15);border-radius:10px;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);}
         .row:hover .cog,.cog:focus-visible{opacity:1;}
-        .cog:hover{color:#6f9dff;border-color:#3b82f6;}
+        .cog:hover{color:#ecd3a0;border-color:#ecd3a0;}
       </style>
       <div class="row">
         <button class="cog" id="cog" type="button">⚙</button>
@@ -433,19 +433,11 @@ setInterval(tgCheckGuards, 800);
     tgCoverStyle(blockHost, 2147483646);
     document.documentElement.appendChild(blockHost);
     const root = blockHost.attachShadow({ mode: "open" });
-    setHTML(root, `
-      <style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
-        .w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.9);backdrop-filter:blur(6px);}
-        .c{text-align:center;color:#e8ebf2;font:16px/1.6 system-ui,sans-serif;max-width:400px;padding:32px;}
-        h1{font-size:22px;margin:0 0 8px;} p{color:#9aa3b6;margin:0 0 18px;}
-        button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:5px;}
-        .g{background:#1b2130;color:#cdd4e4;}
-      </style>
-      <div class="w"><div class="c">
-        <div style="font-size:38px">🛑</div>
+    setHTML(root, `<style>${TGCalm.css()}</style>
+      <div class="w">${TGCalm.land()}<div class="c"><div class="g1">${TGCalm.cup()}</div>
         <h1 data-t="ov_blockTitle">Blocked for now</h1>
-        <p data-t="ov_blockText">You've hit the top of the ladder here. This is the pattern you asked me to stop. Step away — pressure eases off on its own.</p>
-        <button class="g" id="close" data-t="ov_close">Close tab</button>
+        <p data-t="ov_blockText">That is enough for now. Step away for a moment, the pressure eases off on its own.</p>
+        <button class="main" id="close" data-t="ov_close">Close tab</button>
         <div id="em"></div>
       </div></div>`);
     root.getElementById("close").addEventListener("click", () => safeSend({ type: "INTERVENTION_RESULT", action: "closed" }));
@@ -474,17 +466,17 @@ setInterval(tgCheckGuards, 800);
       const u = tgURL("assets/i18n.js"); if (!u) return;
       tgImport(u).then(m => {
         const tr = (k, v) => m.t(stageLang || tgLang, k, v);
-        setHTML(box, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.eml{display:inline-block;margin-top:22px;font-size:12.5px;color:#6a7284;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
-          .emp{margin-top:18px;padding:16px;border:1px solid #2a3042;border-radius:12px;text-align:left;font-size:14px;color:#cdd4e4}
-          .emp p{margin:0 0 12px;color:#9aa3b6;font-size:13.5px}.emh{position:relative;overflow:hidden;width:100%;margin:0}
-          .emh i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.18)}.emh span{position:relative}</style>
+        setHTML(box, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.eml{display:block;margin:4px auto 0;min-height:44px;font-size:15px;color:#a19ea6;cursor:pointer;background:none;border:0;padding:0 12px}.eml:hover{color:#efece6}
+          .emp{margin-top:18px;padding:18px;border-radius:18px;background:rgba(255,250,240,.06);text-align:left;font-size:14px;color:#dcd8d0}
+          .emp p{margin:0 0 12px;color:#b4b1b5;font-size:15px}.emh{position:relative;overflow:hidden;width:100%;min-height:48px;border-radius:24px;background:rgba(255,250,240,.1);touch-action:none}
+          .emh i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(236,211,160,.35)}.emh span{position:relative}</style>
           <button class="eml" id="emLink"></button>`);
         const link = box.querySelector("#emLink");
         link.textContent = tr("em_link");
         link.addEventListener("click", () => {
           const st = box.querySelector("style");
           setHTML(box, `<div class="emp"><b></b><p></p>
-            <button class="emh" id="emHold"><i></i><span></span></button><button class="g" id="emCancel" style="width:100%;margin:6px 0 0"></button></div>`);
+            <button class="emh" id="emHold"><i></i><span></span></button><button class="quiet" id="emCancel"></button></div>`);
           box.prepend(st);
           box.querySelector("b").textContent = tr("em_title");
           box.querySelector("p").textContent = tr("em_text");
@@ -526,8 +518,8 @@ setInterval(tgCheckGuards, 800);
         const root = emStrip.attachShadow({ mode: "open" });
         const t = new Date(r.until).toLocaleTimeString(m.resolve(stageLang || tgLang), { hour: "2-digit", minute: "2-digit" });
         setHTML(root, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.s{display:flex;justify-content:center;gap:12px;align-items:center;padding:4px 12px;
-          background:rgba(17,21,31,.92);color:#cdd4e4;font:12px/1.4 system-ui,sans-serif;border-bottom:1px solid #2a3042}
-          button{font:inherit;background:none;border:0;color:#7fa4ff;text-decoration:underline;cursor:pointer;padding:0}</style>
+          background:rgba(29,30,41,.95);color:#dcd8d0;font:12px/1.4 system-ui,sans-serif;border-bottom:1px solid rgba(255,250,240,.15)}
+          button{font:inherit;background:none;border:0;color:#efece6;cursor:pointer;padding:0 6px;min-height:28px}</style>
           <div class="s"><span></span><button></button></div>`);
         root.querySelector("span").textContent = tr("em_bar", { t });
         root.querySelector("button").textContent = tr("em_end");
@@ -548,12 +540,8 @@ setInterval(tgCheckGuards, 800);
     breakHost.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;";
     document.documentElement.appendChild(breakHost);
     const root = breakHost.attachShadow({ mode: "open" });
-    setHTML(root, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-      background:rgba(10,12,18,.96);backdrop-filter:blur(14px);font:16px/1.6 system-ui,sans-serif;color:#e8ebf2}
-      .c{text-align:center;max-width:380px;padding:32px}.t{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
-      h1{font-size:22px;margin:0 0 6px}p{color:#9aa3b6;margin:0}</style>
-      <div class="w"><div class="c"><div style="font-size:40px">🌿</div>
-      <h1 id="bt">On a break</h1><div class="t" id="tm">5:00</div><p id="bs"></p></div></div>`);
+    setHTML(root, `<style>${TGCalm.css()}.t{font-size:46px;line-height:1.1;font-variant-numeric:tabular-nums}</style>
+      <div class="w">${TGCalm.land()}<div class="c"><div class="g1">${TGCalm.cup()}</div><h1 id="bt">On a break</h1><p id="bs"></p><div class="t" id="tm">5:00</div></div></div>`);
     const end = Date.now() + seconds * 1000;
     const fmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     const u = tgURL("assets/i18n.js");
@@ -563,7 +551,7 @@ setInterval(tgCheckGuards, 800);
         if (!breakHost) return;
         const left = end - Date.now();
         root.getElementById("tm").textContent = fmt(left);
-        if (m) root.getElementById("bs").textContent = left > 0 ? m.t(lang, "br_sub", { t: fmt(left) }) : m.t(lang, "br_end");
+        if (m) root.getElementById("bs").textContent = left > 0 ? m.t(lang, "br_sub") : m.t(lang, "br_end");
         if (left <= 0) { clearInterval(breakTimer); setTimeout(() => { if (breakHost) { breakHost.remove(); breakHost = null; } }, 1200); return; }
       };
       tick(); breakTimer = setInterval(tick, 500);
@@ -676,8 +664,8 @@ setInterval(tgCheckGuards, 800);
     pgHlHost.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;";
     const root = pgHlHost.attachShadow({ mode: "open" });
     const st = document.createElement("style");
-    st.textContent = ".f{position:fixed;border:3px dashed rgba(111,157,255,.9);border-radius:12px;box-sizing:border-box;background:rgba(111,157,255,.05);box-shadow:0 0 0 4px rgba(111,157,255,.15)}" +
-      ".p{position:fixed;border:2px solid rgba(111,157,255,.6);border-radius:8px;box-sizing:border-box}";
+    st.textContent = ".f{position:fixed;border:3px dashed rgba(236,211,160,.9);border-radius:12px;box-sizing:border-box;background:rgba(236,211,160,.05);box-shadow:0 0 0 4px rgba(236,211,160,.15)}" +
+      ".p{position:fixed;border:2px solid rgba(236,211,160,.6);border-radius:8px;box-sizing:border-box}";
     root.appendChild(st);
     const layer = document.createElement("div"); root.appendChild(layer);
     document.documentElement.appendChild(pgHlHost);
@@ -881,12 +869,12 @@ setInterval(tgCheckGuards, 800);
         font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
         border:1px dashed ${dark ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.18)"};
         background:${dark ? "rgba(255,255,255,.04)" : "rgba(0,0,0,.025)"};
-        color:${dark ? "#c9d1dc" : "#4a5361"};}
+        color:${dark ? "#dcd8d0" : "#4a5361"};}
       .end{margin:0 0 12px;font-size:13px;letter-spacing:.02em;opacity:.8}
-      .b{font:600 15px/1.2 system-ui,-apple-system,sans-serif;color:#fff;background:#3b82f6;border:0;
+      .b{font:600 15px/1.2 system-ui,-apple-system,sans-serif;color:#2a2114;background:#ecd3a0;border:0;
         border-radius:999px;padding:12px 24px;cursor:pointer;}
-      .b:hover{background:#2f6fde}
-      .b:disabled{cursor:default;background:${dark ? "#2a3140" : "#d9dee6"};color:${dark ? "#9aa3b6" : "#5b6472"};}
+      .b:hover{background:#f5e2bb}
+      .b:disabled{cursor:default;background:${dark ? "rgba(255,250,240,.12)" : "#d9dee6"};color:${dark ? "#b4b1b5" : "#5b6472"};}
     </style><div class="card"><p class="end" id="end"></p><button class="b" id="pg" type="button"></button></div>`);
     pgBtn = root.getElementById("pg");
     pgBtn.addEventListener("click", (e) => { e.stopPropagation(); pgOnClick(); });
@@ -1267,15 +1255,11 @@ setInterval(tgCheckGuards, 800);
       document.querySelectorAll("video").forEach(v => { try { v.pause(); } catch (_) {} });
       document.documentElement.appendChild(sfUrlCover);
       const r = sfUrlCover.attachShadow({ mode: "open" });
-      setHTML(r, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-        background:rgba(10,12,18,.94);backdrop-filter:blur(8px);font:16px/1.5 system-ui,sans-serif;color:#e8ebf2}
-        .c{text-align:center;max-width:360px;padding:30px}h1{font-size:21px;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
-        button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:4px}
-        .g{background:#1b2130;color:#cdd4e4}</style>
-        <div class="w"><div class="c"><div style="font-size:40px">🚫</div>
+      setHTML(r, `<style>${TGCalm.css()}</style>
+        <div class="w">${TGCalm.land()}<div class="c"><div class="g1">${TGCalm.stones()}</div>
         <h1 data-t="${kind}Title">Short-form blocked</h1>
-        <p data-t="${kind}Text">This is a short-form feed — the format you asked me to keep you out of.</p>
-        <button class="g" id="back" data-t="sf_back">Go back</button></div></div>`);
+        <p data-t="${kind}Text">This is a short-video feed, the format you wanted to stay out of.</p>
+        <button class="main" id="back" data-t="sf_back">Go back</button></div></div>`);
       r.getElementById("back").addEventListener("click", () => history.length > 1 ? history.back() : window.close());
       const _u=tgURL("assets/i18n.js"); if(!_u){removeReveal&&removeReveal();return;} tgImport(_u).then(m => {
         r.querySelectorAll("[data-t]").forEach(el => el.textContent = m.t(stageLang, el.getAttribute("data-t")));
@@ -1390,7 +1374,7 @@ setInterval(tgCheckGuards, 800);
     if (action === "remove" && isCard) { el.style.setProperty("display", "none", "important"); return; }
     if (action === "collapse" && isCard) {
       el.style.cssText += ";filter:none!important;";
-      setHTML(el, `<div style="padding:10px 12px;font:600 12px/1.3 ui-monospace,Menlo,monospace;color:#6a7284;border:1px dashed #2a3042;border-radius:10px">⃠ <span data-t="sf_hidden"></span></div>`);
+      setHTML(el, `<div style="padding:10px 12px;font:600 12px/1.3 ui-monospace,Menlo,monospace;color:#a19ea6;border:1px dashed rgba(255,250,240,.15);border-radius:10px">⃠ <span data-t="sf_hidden"></span></div>`);
       const sp = el.querySelector('[data-t="sf_hidden"]');
       const u = tgURL("assets/i18n.js");
       if (u && sp) tgImport(u).then(m => { sp.textContent = m.t(stageLang, "sf_hidden"); }).catch(() => {});
@@ -1869,11 +1853,8 @@ setInterval(tgCheckGuards, 800);
     tgUnderStyle("bp", bpUnder);
     document.documentElement.appendChild(bpCover);
     const r = bpCover.attachShadow({ mode: "open" });
-    setHTML(r, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-      background:rgba(10,12,18,.95);backdrop-filter:blur(8px);font:16px/1.5 system-ui,sans-serif;color:#e8ebf2}
-      .c{text-align:center;max-width:400px;padding:30px}h1{font-size:21px;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
-      button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#1b2130;color:#cdd4e4}</style>
-      <div class="w"><div class="c"><div style="font-size:40px">🧭</div><h1 id="t"></h1><p id="x"></p><button id="back"></button></div></div>`);
+    setHTML(r, `<style>${TGCalm.css()}</style>
+      <div class="w">${TGCalm.land()}<div class="c"><div class="g1">${TGCalm.stones()}</div><h1 id="t"></h1><p id="x"></p><button class="main" id="back"></button></div></div>`);
     r.getElementById("t").textContent = bpT("bp_title");
     r.getElementById("x").textContent = bpT("bp_text");
     r.getElementById("back").textContent = bpT("sf_back");

@@ -33,71 +33,42 @@ export function showIntervention(opts, onResult) {
   (document.documentElement).appendChild(host);
   const root = host.attachShadow({ mode: "open" });
 
-  const accent = opts.late ? "#8b5cf6" : "#3b82f6";
+  const calm = globalThis.TGCalm;
   setHTML(root, `
-    <style>
-      :host { all: initial; }
-      .wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-        background: rgba(10,12,18,.72); backdrop-filter: blur(14px);
-        font: 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color: #f4f6fb; }
-      .card { width: min(92vw, 460px); text-align: center; padding: 34px 30px 28px;
-        background: #12151f; border: 1px solid #232838; border-radius: 22px;
-        box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-      .ring { width: 128px; height: 128px; margin: 4px auto 18px; position: relative; }
-      svg { transform: rotate(-90deg); }
-      .track { stroke: #232838; }
-      .prog { stroke: ${accent}; stroke-linecap: round; }
-      .ring svg { transform-origin: 50% 50%; transition: transform .12s linear; }
-      .breath { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-        font-size: 15px; color: #aeb6c8; transition: color .3s; }
-      h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
-      .sub { margin: 0 0 18px; font-size: 14px; color: #9aa3b6; }
-      .reason { font-size: 12.5px; color: #6f7891; margin-bottom: 16px; }
-      input { width: 100%; box-sizing: border-box; padding: 12px 14px; margin-bottom: 16px;
-        background: #0d1017; border: 1px solid #2a3042; border-radius: 12px; color: #f4f6fb; font-size: 15px; }
-      input::placeholder { color: #5b6478; }
-      .btns { display: flex; flex-direction: column; gap: 10px; }
-      button { padding: 13px 16px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600;
-        cursor: pointer; font-family: inherit; }
-      .close { background: ${accent}; color: white; }
-      .break { background: #1b2130; color: #cdd4e4; }
-      .continue { background: transparent; color: #6f7891; border: 1px solid #2a3042; }
-      .continue:disabled { opacity: .4; cursor: not-allowed; }
-      .hint { margin-top: 12px; font-size: 11.5px; color: #5b6478; }
-      .late { color: #c4b5fd; font-size: 12px; margin-bottom: 10px; }
-      .sources { margin: 4px 0 14px; }
-      .sources .lbl { font-size: 11.5px; color: #6f7891; margin-bottom: 8px; }
-      .src { display: inline-block; margin: 3px; padding: 7px 12px; font-size: 13px; color: #cdd4e4;
-        background: #171c28; border: 1px solid #2a3042; border-radius: 999px; cursor: pointer; }
-      .src:hover { border-color: ${accent}; color: #fff; }
-      .hint.ok { color: #6fbf8a; }
-      .iw { position: relative; }
-      .iw input { padding-right: 38px; }
-      .iw .tick { position: absolute; right: 14px; top: 12px; font-size: 15px; line-height: 1.4; color: #6fbf8a; opacity: 0; transition: opacity .4s; pointer-events: none; }
-      .iw.ok .tick { opacity: .9; }
+    <style>${calm.css()}
+      .ring { width: 150px; height: 150px; margin: 0 auto 20px; position: relative; display: grid; place-items: center; }
+      .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; }
+      .track { stroke: rgba(255,250,240,.1); } .prog { stroke: #e6decf; stroke-linecap: round; }
+      .breath { position: relative; font-size: 16px; color: #b4b1b5; }
+      .c p { margin-bottom: 18px; }
+      input { width: 100%; font: inherit; text-align: center; min-height: 52px; padding: 0 40px; border: 0; border-radius: 18px; background: rgba(255,250,240,.08); color: #efece6; }
+      input::placeholder { color: #a19ea6; }
+      .btns { margin-top: 22px; } .quiet.ok:disabled { color: #a3b877; opacity: 1; }
+      .late { color: #b4b1b5; font-size: 15px; margin-bottom: 14px; }
+      .sources { margin: 18px 0 0; } .sources .lbl { font-size: 15px; color: #a19ea6; margin-bottom: 8px; }
+      .src { display: inline-block; margin: 3px; padding: 9px 16px; font-size: 15px; background: rgba(255,250,240,.08); border-radius: 20px; cursor: pointer; } .src:hover { background: rgba(255,250,240,.15); }
+      .iw { position: relative; } .iw .tick { position: absolute; right: 16px; top: 14px; color: #a3b877; opacity: 0; transition: opacity .4s; pointer-events: none; } .iw.ok .tick { opacity: .9; }
     </style>
-    <div class="wrap">
-      <div class="card">
+    <div class="w">${calm.land()}
+      <div class="c">
         ${opts.late ? `<div class="late">${tr("ov_late")}</div>` : ''}
         <div class="ring">
           <svg width="128" height="128" viewBox="0 0 128 128">
-            <circle class="track" cx="64" cy="64" r="58" fill="none" stroke-width="8"/>
-            <circle class="prog" cx="64" cy="64" r="58" fill="none" stroke-width="8"
+            <circle class="track" cx="64" cy="64" r="58" fill="none" stroke-width="4"/>
+            <circle class="prog" cx="64" cy="64" r="58" fill="none" stroke-width="4"
               stroke-dasharray="364.4" stroke-dashoffset="0"/>
           </svg>
           <div class="breath">${tr("ov_breathe")}</div>
         </div>
-        <h1>${opts.mode === "pause" ? tr("ov_pauseTitle") : tr("ov_oneMoment")}</h1>
-        <p class="sub">${opts.mode === "pause" ? tr("ov_pauseSub") : tr("ov_intentSub")}</p>
-        <div class="reason">${escapeHtml(opts.reason || "")}</div>
-        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" placeholder="${escapeHtml(opts.question || tr("ov_question"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ''}
+        <h1 id="q">${opts.mode === "pause" ? tr("ov_pauseTitle") : escapeHtml(opts.question || tr("ov_question"))}</h1>
+        <p>${escapeHtml(opts.reason || tr(opts.mode === "pause" ? "ov_pauseSub" : "ov_intentSub"))}</p>
+        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" aria-labelledby="q" placeholder="${escapeHtml(tr("wr_ph"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ''}
         ${sourcesHtml(opts.betterSources, tr("ov_sources"))}
         <div class="btns">
-          <button class="close" id="close">${tr("ov_close")}</button>
-          <button class="break" id="break">${tr("ov_break")}</button>
-          <button class="continue" id="continue" disabled>${tr("ov_continue")}</button>
+          <button class="main" id="close">${tr("ov_close")}</button>
+          <button class="quiet" id="break">${tr("ov_break")}</button>
+          <button class="quiet" id="continue" disabled>${tr("ov_continue")}</button>
         </div>
-        <div class="hint" id="hint"></div>
       </div>
     </div>`);
 
@@ -123,21 +94,19 @@ export function showIntervention(opts, onResult) {
     const scale = 0.82 + 0.18 * p;                 // gentle grow/shrink
     svg.style.transform = `rotate(-90deg) scale(${scale.toFixed(3)})`;
     breath.textContent = labels[phase];
-    breath.style.color = phase === "hold" ? "#cdd4e4" : "#8b93a7";
     breatheRaf = requestAnimationFrame(frame);
   }
   breatheRaf = requestAnimationFrame(frame);
 
   // "Continue anyway" stays locked until the breath finishes + friction delay
   const cont = root.querySelector("#continue");
-  const hint = root.querySelector("#hint");
   let unlockAt = Date.now() + breathSeconds * 1000 + friction * 1000;
   let intentOk = false;
   const tick = setInterval(() => {
     const left = Math.ceil((unlockAt - Date.now()) / 1000);
-    hint.classList.toggle("ok", intentOk);                       // a clear intention: the countdown just turns green
-    if (left > 0) { hint.textContent = tr(intentOk ? "ov_intentOk" : "ov_unlockIn", { s: left }); }
-    else { hint.textContent = ""; cont.disabled = false; clearInterval(tick); }
+    cont.classList.toggle("ok", intentOk);                       // a clear intention: the countdown just turns green
+    if (left > 0) { cont.textContent = tr("ex_in", { label: tr("ov_continue"), s: left }); }
+    else { cont.textContent = tr("ov_continue"); cont.disabled = false; clearInterval(tick); }
   }, 250);
 
   // A clear intention shortens the wait to 3–5 s (random, so it can't be

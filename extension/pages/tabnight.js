@@ -110,36 +110,7 @@ function glyph() {
 }
 function glyphEl() {
   const g = el("div", "glyph"); g.setAttribute("aria-hidden", "true");
-  if (glyphNow === "moon") {
-    // tonight's real moon: its lit part between the edge and the terminator
-    const p = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * DAY)) % 1 + 1) % 1, k = Math.cos(2 * Math.PI * p), r = 24;
-    // the sea areas where they really lie, the shadow with a soft edge
-    const flip = p > .5 ? "scale(-1 1)" : "", grown = 1 - Math.abs(2 * p - 1);
-    const seas = (fill, opacity) => svg("g", { fill, opacity, filter: "url(#msoft2)" }, ...[[-7, -9, 7, 5.8], [3.8, -8.6, 4.6, 4.2], [8.4, -2, 5.8, 4.6], [16.4, -6.6, 2.5, 2], [-14.4, -1.5, 4.8, 8.6], [-9, 2, 4.5, 4], [-5, 9.2, 5, 3.6], [-12.4, 9.4, 2.7, 2.4], [13.2, 3.4, 2.8, 4.2], [9, 6.6, 2.2, 2]].map(([cx, cy, rx, ry]) => svg("ellipse", { cx, cy, rx, ry })));
-    const stop = (offset, c, o = 1) => svg("stop", { offset, "stop-color": c, "stop-opacity": o });
-    g.append(svg("svg", { viewBox: "-32 -32 64 64" },
-      svg("defs", {},
-        svg("radialGradient", { id: "mglow" }, stop(.5, "#f3e6c0", .07 + .17 * grown), stop(.72, "#f3e6c0", .02 + .05 * grown), stop(1, "#f3e6c0", 0)),
-        svg("radialGradient", { id: "mface", cx: .4, cy: .36, r: .7 }, stop(0, "#fbf5e6"), stop(.7, "#ece0c5"), stop(1, "#cbbd9d")),
-        svg("filter", { id: "msoft", x: "-20%", y: "-20%", width: "140%", height: "140%" }, svg("feGaussianBlur", { stdDeviation: .9 })),
-        svg("filter", { id: "msoft2" }, svg("feGaussianBlur", { stdDeviation: .45 })),
-        svg("mask", { id: "mlit" }, svg("path", { fill: "#fff", filter: "url(#msoft)", transform: flip, d: `M0 ${-r - 3}A${r + 3} ${r + 3} 0 0 1 0 ${r + 3}L0 ${r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}Z` })),
-        svg("clipPath", { id: "mdisc" }, svg("circle", { r }))),
-      svg("circle", { r: 46, fill: "url(#mglow)" }),
-      svg("g", { "clip-path": "url(#mdisc)" },
-        svg("circle", { r, fill: "#292b3a" }), seas("#212331", 1),
-        svg("g", { mask: "url(#mlit)" }, svg("circle", { r, fill: "url(#mface)" }), seas("#a89a80", .42),
-          svg("circle", { cx: -2.5, cy: 17, r: 1.5, fill: "#fffaf0" }), svg("circle", { cx: -13, cy: -3.5, r: 1.1, fill: "#fffaf0" })))));
-  } else {
-    // a tea bowl on a wooden saucer, all seen from the same height
-    const oval = (cy, rx, ry, fill, cx = 32) => svg("ellipse", { cx, cy, rx, ry, fill });
-    const steam = svg("g", { class: "steam", fill: "none", stroke: "#efe9dc", "stroke-width": "2", "stroke-linecap": "round" }, svg("path", { d: "M27 17c-3-4 3-6 0-11" }), svg("path", { d: "M37 17c-3-4 3-6 0-11" }));
-    g.append(svg("svg", { viewBox: "0 0 64 64" }, steam,
-      oval(52.2, 26, 7.6, "#6d4f3a"), oval(50.2, 26, 7.6, "#a57e5e"), oval(50.4, 19, 5.3, "#8f6a4c"), oval(51.4, 13, 3.6, "#74553d", 34),
-      svg("path", { d: "M12.5 26C12.5 38 18 46.5 23.5 49.5A8.5 2.5 0 0 0 40.5 49.5C46 46.5 51.5 38 51.5 26Z", fill: "#ece4d5" }),
-      svg("path", { d: "M51.5 26C51.5 38 46 46.5 40.5 49.5A8.5 2.5 0 0 1 34 51.93C40 47 43.5 39 43.5 30Z", fill: "#d2c7b4" }),
-      oval(26, 19.5, 5.7, "#f8f3e9"), oval(26.3, 17.6, 4.7, "#c9bda7"), oval(27.2, 16.2, 3.8, "#93ab62")));
-  }
+  globalThis.TGCalm.put(g, glyphNow === "moon" ? globalThis.TGCalm.moon() : globalThis.TGCalm.cup());
   return g;
 }
 // What was closed: normal tabs on this computer, private ones only in memory.
@@ -172,7 +143,9 @@ async function load() {
 }
 async function refreshTabs() {
   // a tab that is just being opened has its address in pendingUrl
-  tabs = (await chrome.tabs.query({})).map((tb) => (tb.url && tb.url !== "about:blank" ? tb : { ...tb, url: tb.pendingUrl || "" })).filter((tb) => me && tb.id !== me.id && (!tb.incognito || tn.showPrivate) && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
+  // an installed app (PWA) or a pop-up window is no tab: never listed or closed
+  const wins = new Set((await chrome.windows.getAll()).filter((w) => w.type === "normal").map((w) => w.id));
+  tabs = (await chrome.tabs.query({})).filter((tb) => wins.has(tb.windowId)).map((tb) => (tb.url && tb.url !== "about:blank" ? tb : { ...tb, url: tb.pendingUrl || "" })).filter((tb) => me && tb.id !== me.id && (!tb.incognito || tn.showPrivate) && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
   const ids = new Set(tabs.map((tb) => tb.id)); tray = tray.filter((id) => ids.has(id));
 }
 
@@ -211,7 +184,7 @@ function keep(tb) {
 function putBack(tb) { hint = ""; tray = tray.filter((id) => id !== tb.id); render(); }
 async function closeOne(tb, node, dir) {
   if (node) { node.style.transition = "transform .25s ease-in, opacity .25s"; node.style.transform = `translateX(${dir * 70}%)`; node.style.opacity = "0"; }
-  await close([tb]); render(); renderFoot();
+  await close([tb]); render(); renderFoot(true);
 }
 
 // A tab can be dragged onto the shelf (or off it) and swept aside to close it.
@@ -294,12 +267,22 @@ function boxes(list) {
   return [...out.values()].sort((a, b) => a.w - b.w);
 }
 
+const keptList = () => tabs.filter(inTray).map(({ id, url, title, favIconUrl, incognito }) => ({ id, url, title, incognito, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
 function renderPick(m) {
-  const max = maxKeep(), dd = duplicates(), oo = dormant(), open = tabs.filter((tb) => !tb.pinned);
+  const max = maxKeep(), dd = duplicates(), oo = dormant(), open = tabs.filter((tb) => !tb.pinned), over = open.every(inTray);
   const hero = el("div", "hero"), ht = el("div");
-  ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(!open.length ? "tn_none" : DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
+  ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(!open.length ? "tn_none" : over ? "tn_sorted" : DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
   hero.append(glyphEl(), ht); m.append(hero);
-  if (!open.length) return;
+  // nothing left to decide: one clear end instead of leftovers
+  const end = () => {
+    const fin = el("button", "main fin", tr("tn_finish")); fin.type = "button";
+    fin.addEventListener("click", async () => {
+      if (DAYMODE || !open.length) return void window.close();
+      done = { at: Date.now(), kept: keptList() }; await saveDone(); render(); renderFoot();
+    });
+    m.append(fin);
+  };
+  if (!open.length) return end();
 
   if (max > 0) {
     const shelf = el("div", "shelf"); shelf.setAttribute("aria-live", "polite");
@@ -314,6 +297,8 @@ function renderPick(m) {
     if (hint || !tray.length) shelf.append(el("p", "say", hint || (DAYMODE ? tr("tn_dropDay") : max === 1 ? tr("tn_drop1") : tr("tn_dropN", { n: max }))));
     m.append(shelf);
   }
+
+  if (over) return end();
 
   // filters and views appear only when there is something to choose
   const F = [["all", tr("tn_fAll"), 0], ["dup", tr("tn_fDup"), dd.length], ["old", tr("tn_fOld"), oo.length]].filter((f) => f[0] === "all" || f[2]);
@@ -358,8 +343,8 @@ function renderPick(m) {
     const go = el("button", "main", some ? tr((filter === "dup" ? "tn_closeDup" : "tn_closeOld") + one, { n }) : n === open.length ? tr("tn_closeAll") : tr("tn_close" + one, { n })); go.type = "button";
     go.addEventListener("click", async () => {
       go.disabled = true;
-      if (some) { await close(some); filter = "all"; render(); renderFoot(); return; }
-      const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl, incognito }) => ({ id, url, title, incognito, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
+      if (some) { await close(some); filter = "all"; render(); renderFoot(true); return; }
+      const kept = keptList();
       await close(rest);
       done = { at: Date.now(), kept }; await saveDone();
       render(); renderFoot();
@@ -462,15 +447,16 @@ async function close(list) {
 }
 
 // the very bottom of the window: what was closed, and the way back
-async function renderFoot() {
+let freshT = 0;
+async function renderFoot(fresh) {
+  // right after closing something the way back is in plain sight, for a while
+  if (fresh) { $("foot").classList.add("fresh"); clearTimeout(freshT); freshT = setTimeout(() => $("foot").classList.remove("fresh"), 9000); }
   const got = await closedList(), n = got ? got.items.length : 0, f = $("foot");
   f.hidden = !n;
   if (!n) return;
   f.replaceChildren(); f.title = tr("tn_undoHint");
-  const cheers = tr("tn_cheers").split("|");
-  const am = done && isMorning();
-  const cheer = done && n >= 3 ? cheers[n % cheers.length] + " " : "";
-  if (!am) f.append(document.createTextNode(cheer + tr(n === 1 ? "tn_foot1" : "tn_footN", { n }) + " "));
+  const am = done && isMorning(); f.classList.toggle("am", !!am);
+  if (!am) f.append(document.createTextNode(tr(n === 1 ? "tn_foot1" : "tn_footN", { n })));
   const b = el("button", "", tr(am ? "tn_undoAm" : "tn_undo")); b.type = "button";
   b.addEventListener("click", async () => {
     b.disabled = true;

@@ -2,47 +2,39 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Cooldown</title>
-<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
-  body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
-    font: 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
-    background: radial-gradient(1200px 600px at 50% -10%, #1a2233, #0b0e15); color: #e8ebf2; }
-  .card { text-align: center; max-width: 440px; padding: 40px 34px; }
-  .glyph { font-size: 44px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
-  p { color: #9aa3b6; margin: 0 0 20px; }
-  .host { color: #c4b5fd; font-weight: 600; }
-  .timer { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 18px 0 6px; }
-  .small { font-size: 13px; color: #8b93a7; }
-  .nudge { font-weight: 650; color: #cdd4e4; font-size: 15px; }
-  a { color: #6f9dff; text-decoration: none; }
-  .go{display:inline-block;margin:6px 0 18px;padding:12px 22px;border-radius:999px;background:#3b82f6;color:#fff;
-    font-weight:600;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .go:hover{background:#2f6fde}
-  .timer.free{cursor:pointer}
-  .eml{display:inline-block;margin-top:14px;font:inherit;font-size:13px;color:#8b93a7;text-decoration:underline;min-height:40px;cursor:pointer;background:none;border:0;padding:0}
-  .emp{margin-top:14px;padding:16px;border:1px solid #2a3042;border-radius:12px;text-align:left;font-size:14px;color:#cdd4e4}
-  .emp p{margin:6px 0 12px;font-size:13.5px}
-  .emp button{width:100%;font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;margin-top:6px}
-  .emh{position:relative;overflow:hidden;background:#3b82f6;color:#fff}.emh i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.22)}.emh span{position:relative}
-  .emc{background:#1b2130;color:#cdd4e4}
-  .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:-6px 0 6px}
-  .acts button{font:inherit;font-size:14.5px;font-weight:600;padding:11px 18px;min-height:44px;border-radius:999px;border:1px solid #2a3042;background:#141a26;color:#cdd4e4;cursor:pointer}
-  .acts button:hover{background:#1b2232}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Guard</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/calm.css">
+<script src="../src/calm.js"></script>
+<style>
+  .timer { font-size: 46px; line-height: 1.1; font-variant-numeric: tabular-nums; margin: 22px 0 0; color: var(--ink); }
+  .timer.free { font-size: 22px; color: var(--ok); }
+  .ask { font-size: 19px; color: var(--ink) !important; margin-top: 26px !important; }
+  .acts { margin-top: 32px; }
+  .more { margin-top: 26px; }
+  .more > .quiet { font-size: 15px; color: var(--faint); }
+  #box { max-width: 400px; margin: 2px auto 0; animation: up .25s ease; }
+  #box p + p { margin-top: 10px; }
+  @keyframes up { from { opacity: 0; transform: translateY(4px); } }
+  .emp { margin-top: 14px; padding: 18px; border-radius: 18px; background: rgba(255,250,240,.06); text-align: left; font-size: 15.5px; }
+  .emp p { margin: 6px 0 14px; }
+  .emh { position: relative; overflow: hidden; width: 100%; min-height: 48px; border-radius: 24px !important; background: rgba(255,250,240,.1) !important; touch-action: none; }
+  .emh i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(236,211,160,.35); } .emh span { position: relative; }
 </style>
 </head>
-<body>
-  <div class="card">
-    <div class="glyph">🌊</div>
-    <h1>Cooldown</h1>
-    <p><span class="host" id="host">this site</span><span id="lead"></span></p>
-    <div class="timer" id="timer">—</div>
-    <a class="go" id="go" href="#" style="display:none"></a>
-    <p class="small" id="reason"></p>
-    <p class="nudge" id="nudge"></p>
-    <div class="acts" id="acts"><button id="back" hidden></button><button id="brk"></button></div>
-    <div id="em"></div>
-  </div>
+<body class="calm">
+<div class="land" data-calm="land" aria-hidden="true"></div>
+  <main class="card">
+    <div class="glyph" id="glyph" data-calm="cup"></div>
+    <h1 class="head"></h1>
+    <p id="lead"></p>
+    <div class="timer" id="timer"></div>
+    <p class="ask" id="nudge"></p>
+    <div class="acts" id="acts"><button class="main" id="back" type="button" hidden></button><button class="quiet" id="brk" type="button"></button><a class="quiet" id="go" href="#" hidden></a></div>
+    <div class="more" id="more" hidden><button class="quiet" id="moreBtn" type="button" aria-expanded="false" aria-controls="box"></button>
+      <div id="box" hidden><p class="small" id="reason"></p><p class="small" id="hint"></p><div id="em"></div></div></div>
+  </main>
   <script src="cooldown.js" type="module"></script>
 </body>
 </html>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.53.0
+- The whole app now has the calm look of the tab page: block pages, waiting room, pauses on websites, popup, introduction and settings. One question, one lit button, and a landscape that follows the hour.
+- Block pages and pauses light up the way out. Why a site is blocked and how to undo it is behind “More”.
+- Popup: the site comes first, zeros and rows without news are gone, and the lit button is the one that helps right then.
+- Tab page: once everything is sorted, “Done” ends it. Installed apps (PWAs) and pop-up windows are no longer listed or closed.
+- “Bring back” shows itself right after closing and later on hover, without an underline.
+- Headlines use the app's own Atkinson again, a hair stronger. Line icons replace emoji in the settings.
+- Clearer texts, above all in German.
+
 ## 1.52.1
 - Fixed: bringing tabs back now shows them in the list at once, also while they are still loading, and what you had kept stays kept.
 - Private tabs can be shown on the tab page too (new setting, off by default; the browser must allow Tab Guard in private windows). They come back in a private window only, and their addresses are kept in memory, never on disk.

@@ -24,15 +24,8 @@ async function boot() {
   const L = info.lang || "auto";
   const site = host.replace(/^www\./, "");
   document.title = t(L, "wr_tab", { host: site });
-  const title = $("title");
-  // two ways of saying it, taking turns at random
-  title.textContent = t(L, Math.random() < 0.5 ? "wr_title" : "wr_title2", { host: "\u0000" });
-  // the host in bold, inside the translated sentence
-  const [a, b] = title.textContent.split("\u0000");
-  const strong = document.createElement("b"); strong.textContent = site;
-  title.replaceChildren(document.createTextNode(a || ""), strong, document.createTextNode(b || ""));
-  $("sub").textContent = t(L, "wr_sub");
-  $("q").textContent = t(L, "wr_q");
+  $("title").textContent = t(L, "wr_title", { host: site });
+  $("why").setAttribute("aria-label", $("title").textContent);
   $("why").placeholder = t(L, "wr_ph");
   $("back").textContent = t(L, "wr_back");
   $("note").textContent = t(L, "wr_note", { host: site, m: info.openMinutes });
@@ -45,7 +38,7 @@ async function boot() {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     $("count").textContent = left > 0 ? String(left) : "✓";
     open.textContent = left > 0 ? t(L, "wr_openIn", { s: left }) : t(L, "wr_open");
-    open.disabled = left > 0;
+    open.disabled = left > 0; $("note").hidden = left > 0; $("cue").style.visibility = left > 0 ? "" : "hidden";
     return left;
   };
   const cue = () => { $("cue").textContent = cues[phase % 2]; phase++; };

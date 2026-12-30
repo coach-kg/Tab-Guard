@@ -4,7 +4,7 @@ How the look of Tab Guard changes, with pictures from the running code (example 
 
 ## The rules
 
-1. **One light per screen.** The warm colour belongs to the one main button and to the place where a dragged tab can land. If everything glows, nothing guides.
+1. **One light per screen.** The warm colour belongs to the one main button and to the place where a dragged tab can land. If everything glows, nothing guides. On block pages the light falls on the way out, never on the way back in.
 2. **One question per screen.** “What do you still need tomorrow?” says more than an instruction, and it fits in one line.
 3. **Shown when needed.** A filter with one choice, a tick box without effect, a number that tells nothing: left out. Details such as a window's name appear on hover.
 4. **Space first, then tone, then a line.** Space groups. If that is not enough, a slightly lighter surface does. A line is the last resort, and there are no boxes inside boxes.
@@ -13,7 +13,7 @@ How the look of Tab Guard changes, with pictures from the running code (example 
 7. **Things glide from where they were.** A tab moves to its new place, so the eye does not have to search. Nothing blinks, and with reduced motion nothing moves.
 8. **Undo instead of asking.** No “Are you sure?”. What was closed can be brought back in one press.
 9. **Soft, but readable.** Warm off-white on dusk instead of white on black. Even the faintest text keeps a contrast of 4.5 to 1.
-10. **One type family.** Atkinson Hyperlegible for text, its successor “Next” in medium weight for headlines. Size and space make the hierarchy, not heavy weights.
+10. **One typeface.** Atkinson Hyperlegible everywhere. Headlines use the regular cut with a hair more stroke; size and space make the hierarchy, not heavy weights.
 11. **Words say what happens.** “Close 8 tabs” instead of “Close all others (8)”.
 12. **One small thing with care.** A tea bowl that steams, or the moon in its real phase. One per screen is enough.
 
@@ -78,11 +78,27 @@ The moon through the month:
 
 ![](tab-page/1.52.1-moon-phases.webp)
 
+## The whole app
+
+### 1.53.0, 30 December 2026
+The rules above, carried over from the tab page to everything else. Block pages ask one question and light one button; the why and the way to undo it wait behind “Mehr dazu”. Three stacked way stones stand for a blocked site, the tea bowl for a pause. Line icons replace emoji. Save lights up once there is something to save.
+
+| | 1.52.1 | 1.53.0 |
+|---|---|---|
+| Blocked site | ![](app/1.52.1-blocked.webp) | ![](app/1.53.0-blocked.webp) |
+| Cooldown | ![](app/1.52.1-cooldown.webp) | ![](app/1.53.0-cooldown.webp) |
+| Waiting room | ![](app/1.52.1-waitroom.webp) | ![](app/1.53.0-waitroom.webp) |
+| Pause on a website | ![](app/1.52.1-pause.webp) | ![](app/1.53.0-pause.webp) |
+| Introduction | ![](app/1.52.1-welcome.webp) | ![](app/1.53.0-welcome.webp) |
+| Settings | ![](app/1.52.1-settings.webp) | ![](app/1.53.0-settings.webp) |
+
+The popup before, and now in four situations. The lit button is the one that helps right then:
+
+![](app/1.53.0-popup.webp)
+
 ## Next
 
 Ideas, not decided yet:
 
 - Tab page: “Load at the next start” for kept tabs, and a list of closed tabs for each evening.
-- Block pages and waiting room: the same landscape, one question, one button. They are seen most often, so the feel matters most there.
-- Popup: one warm button, the rest quiet.
-- Settings: fewer boxes, more space, one accent.
+- App icon: still blue, in the look before 1.53.
