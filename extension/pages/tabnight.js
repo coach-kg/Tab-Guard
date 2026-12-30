@@ -12,6 +12,7 @@ import { DEFAULT_CONFIG } from "../src/config.js";
 // data: URLs (Firefox); otherwise a coloured letter tile.
 
 const CLOSED_KEY = "tabNightClosed";
+const DONE_KEY = "tabNightDone";
 const DAY = 86400000;
 const KEEP_CLOSED = 7 * DAY;
 // ?mode=day: opened from the popup to tidy up, any time of day, with no limit
@@ -99,6 +100,10 @@ async function load() {
   if (glyphNow === "🌙") { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 30; i++) { const x = el("i"); x.style.left = (i * 37 % 100) + "%"; x.style.top = (i * 53 % 70) + "%"; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
   keepTrusted = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
+  if (location.hash === "#done") {
+    const g = (await chrome.storage.local.get(DONE_KEY))[DONE_KEY];
+    if (g && Array.isArray(g.kept)) done = g;
+  }
   await refreshTabs();
   render(); renderFoot();
 }
@@ -178,9 +183,9 @@ function render() {
   const acts = el("div", "acts");
   const main = el("button", "main", tr(tray.length || keepTrusted ? "tn_closeOthers" : "tn_closeAll", { n: rest.length })); main.type = "button"; main.disabled = !rest.length;
   main.addEventListener("click", async () => {
-    const before = tabs.length, kept = tabs.filter(inTray);
+    const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl }) => ({ id, url, title, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
     await close(rest);
-    done = { kept, closedN: rest.length, before, after: before - rest.length };
+    done = { at: Date.now(), kept }; await saveDone();
     render(); renderFoot();
   });
   acts.append(main);
@@ -194,32 +199,68 @@ function render() {
   m.append(acts);
 }
 
+// The night is over: 4 o'clock has passed since the page was used.
+function isMorning() {
+  if (!done || !done.at) return false;
+  const d = new Date(done.at); d.setHours(4, 0, 0, 0);
+  if (d.getTime() <= done.at) d.setDate(d.getDate() + 1);
+  return Date.now() >= Math.max(d.getTime(), done.at + 3 * 3600 * 1000);
+}
+// Remembered with the page, so that it comes back the same after a reload or
+// a restart of the browser ("#done" in its address says so).
+function saveDone() {
+  try { history.replaceState(null, "", location.pathname + location.search + "#done"); } catch (_) {}
+  return chrome.storage.local.set({ [DONE_KEY]: done });
+}
+// Goes to a kept tab, or opens it again when it is no longer there.
+async function goTo(tb, active) {
+  const all = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }).catch(() => []);
+  const there = all.find((x) => x.id === tb.id && x.url === tb.url) || all.find((x) => x.url === tb.url) || all.find((x) => x.id === tb.id && hostFromUrl(x.url) === hostFromUrl(tb.url));
+  try {
+    if (!there) { if (/^https?:/i.test(tb.url)) await chrome.tabs.create({ url: tb.url, active }); return; }
+    if (active) { await chrome.tabs.update(there.id, { active: true }); await chrome.windows.update(there.windowId, { focused: true }); }
+  } catch (_) {}
+}
+
+let shownMorning = null;
 function renderDone(m) {
-  const d = el("div", "done");
-  const big = el("div", "big"); big.append(el("s", "", String(done.before)), document.createTextNode(String(done.after)));
-  d.append(glyphEl(), big);
-  // "Gute Nacht." is provisional: it does not fit when the page comes at noon or
-  // the next morning. A time-neutral line ("Feierabend.", "Schluss für heute.") is still open.
-  const h = el("h1", "", tr(DAYMODE ? "tn_dayDone" : "tn_doneTitle")); h.tabIndex = -1; d.append(h);
-  const k = done.kept.length, c = tr(done.closedN === 1 ? "tn_closed1" : "tn_closedN", { n: done.closedN });
-  const key = !k ? (DAYMODE ? "tn_dayNone" : "tn_doneNone") : DAYMODE ? (k === 1 ? "tn_dayKept1" : "tn_dayKeptN") : (k === 1 ? "tn_doneKept1" : "tn_doneKeptN");
-  d.append(el("p", "lead", tr(key, { c, k })));
+  const am = shownMorning = isMorning(), k = done.kept.length;
+  const d = el("div", "done"); d.append(glyphEl());
+  const h = el("h1", "", tr(am ? "tn_welcome" : DAYMODE ? "tn_dayDone" : "tn_doneTitle")); h.tabIndex = -1; d.append(h);
+  if (am) { if (k) d.append(el("p", "lead", tr("tn_doneTap"))); }
+  else if (k) d.append(el("p", "lead", tr(k === 1 ? "tn_tabs1" : "tn_tabsN", { k })));
+  else if (!DAYMODE) d.append(el("p", "lead", tr("tn_emptyMorning")));
   if (k) {
-    d.append(el("p", "note", tr("tn_doneTap")));
     const box = el("div", "tray"); box.style.setProperty("--n", Math.min(3, k));
     for (const tb of done.kept) {
-      const sl = el("button", "slot full"); sl.type = "button";
+      const sl = el("button", "slot full" + (tb.seen ? " seen" : "")); sl.type = "button"; sl.title = tb.title || "";
       const a = el("span", "arr"); a.append(icon("arrow"));
       sl.append(fav(tb), el("span", "t", tb.title || hostFromUrl(tb.url)), a);
-      // switch to that tab; this page has done its job and closes
-      sl.addEventListener("click", async () => { try { await chrome.tabs.update(tb.id, { active: true }); await chrome.windows.update(tb.windowId, { focused: true }); } catch (_) {} window.close(); });
+      // the page stays until every tab was visited, so the others stay in reach
+      sl.addEventListener("click", async () => {
+        tb.seen = true; sl.classList.add("seen"); await saveDone(); await goTo(tb, true);
+        if (done.kept.every((x) => x.seen)) finish();
+      });
       box.append(sl);
     }
     d.append(box);
+    if (k > 1) {
+      const all = el("button", "openall", tr("tn_openAll")); all.type = "button";
+      all.addEventListener("click", async () => {
+        for (const tb of done.kept.slice(1)) await goTo(tb, false);
+        await goTo(done.kept[0], true); finish();
+      });
+      d.append(all);
+    }
   }
   m.append(d);
   setTimeout(() => h.focus(), 0);
 }
+async function finish() { await chrome.storage.local.remove(DONE_KEY); window.close(); }
+// the page often stays there overnight
+function checkMorning() { if (done && shownMorning !== null && isMorning() !== shownMorning) { render(); renderFoot(); } }
+document.addEventListener("visibilitychange", checkMorning);
+setInterval(checkMorning, 60000);
 
 async function close(list) {
   if (!list.length) return;
@@ -243,15 +284,17 @@ async function renderFoot() {
   if (!n) return;
   f.replaceChildren(); f.title = tr("tn_undoHint");
   const cheers = tr("tn_cheers").split("|");
+  const am = done && isMorning();
   const cheer = done && n >= 3 ? cheers[n % cheers.length] + " " : "";
-  f.append(document.createTextNode(cheer + tr(n === 1 ? "tn_foot1" : "tn_footN", { n }) + " "));
-  const b = el("button", "", tr("tn_undo")); b.type = "button";
+  if (!am) f.append(document.createTextNode(cheer + tr(n === 1 ? "tn_foot1" : "tn_footN", { n }) + " "));
+  const b = el("button", "", tr(am ? "tn_undoAm" : "tn_undo")); b.type = "button";
   b.addEventListener("click", async () => {
     const g = await closedList();
     for (const it of (g && g.items) || []) {
       try { const u = new URL(it.url); if (u.protocol === "https:" || u.protocol === "http:") await chrome.tabs.create({ url: u.href, active: false }); } catch (_) {}
     }
     await chrome.storage.local.remove(CLOSED_KEY);
+    await chrome.storage.local.remove(DONE_KEY); try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
     done = null; tray = []; await refreshTabs(); render(); renderFoot();
   });
   f.append(b);
