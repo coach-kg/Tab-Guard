@@ -3,21 +3,23 @@ import { isAllowlisted, hostFromUrl, isSystemUrl } from "../src/allowlist.js";
 import { DEFAULT_CONFIG } from "../src/config.js";
 
 // Tab bedtime ("Tab-Feierabend") and, from the popup, "Tabs aufräumen".
-// Lists the open tabs; you put a few into the tray (for tomorrow, or to keep
-// open) and close the rest. Closed tabs are remembered (only here, in this
+// Lists the open tabs; you lift a few onto the shelf (for tomorrow, or to keep
+// open) and close the rest. Tap or drag a tab to keep it, swipe it aside to
+// close just this one. Closed tabs are remembered (only here, in this
 // browser) until the next tab bedtime, at most 7 days, so one press brings
 // them back. Private (incognito) tabs are never listed, closed or remembered.
 // Page content never goes in as HTML: titles and hosts are set as text.
-// No network: favicons are shown only when the browser hands them over as
-// data: URLs (Firefox); otherwise a coloured letter tile.
+// No network: site icons come from the browser itself (data: URLs in Firefox,
+// Chrome's own icon store through _favicon); otherwise a letter tile.
 
 const CLOSED_KEY = "tabNightClosed";
 const DONE_KEY = "tabNightDone";
+const VIEW_KEY = "tabNightView";
 const DAY = 86400000;
 const KEEP_CLOSED = 7 * DAY;
 // ?mode=day: opened from the popup to tidy up, any time of day, with no limit
 const DAYMODE = new URLSearchParams(location.search).get("mode") === "day";
-let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], tray = [], filter = "all", keepTrusted = false, done = null, glyphNow = "🍵";
+let LANG = "auto", cfg = {}, tn = {}, me = null, tabs = [], tray = [], filter = "all", keepTrusted = false, done = null, glyphNow = "cup", view = "list", hint = "";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -26,24 +28,50 @@ const norm = (u) => { try { const x = new URL(u); x.hash = ""; return x.href.rep
 
 // Lucide icons (ISC licence), only the few this page uses, built as SVG nodes
 const ICON = {
-  moon: ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],
-  plus: ["M5 12h14", "M12 5v14"],
+  up: ["m5 12 7-7 7 7", "M12 19V5"],
+  down: ["M12 5v14", "m19 12-7 7-7-7"],
   x: ["M18 6 6 18", "m6 6 12 12"],
-  arrow: ["M7 7h10v10", "M7 17 17 7"],
+  list: ["M4 6h16", "M4 12h16", "M4 18h16"],
+  cols: ["M4 6h6", "M4 12h6", "M4 18h6", "M14 6h6", "M14 12h6", "M14 18h6"],
+  boxes: ["M5 3h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z", "M5 14h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"],
 };
 const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...kids) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; }
 function icon(name) {
-  const s = document.createElementNS(SVG, "svg");
-  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) s.setAttribute(k, v);
-  for (const d of ICON[name]) { const p = document.createElementNS(SVG, "path"); p.setAttribute("d", d); s.append(p); }
-  return s;
+  const w = el("span", "ic"); w.setAttribute("aria-hidden", "true");
+  w.append(svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }, ...ICON[name].map((d) => svg("path", { d }))));
+  return w;
+}
+
+// The site's icon. Dark ones get a light plate, or they would vanish here.
+const iconCache = new Map();
+const OWN_ICONS = (chrome.runtime.getManifest().permissions || []).includes("favicon");
+const iconUrl = (u) => chrome.runtime.getURL("/_favicon/") + "?pageUrl=" + encodeURIComponent(u) + "&size=32";
+const dataUrl = async (u) => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };
+let blankIcon = null;
+async function loadIcon(tb) {
+  let src = /^data:image\//.test(tb.favIconUrl || "") ? tb.favIconUrl : null;
+  if (!src && OWN_ICONS) {
+    blankIcon ??= dataUrl(iconUrl("https://no-such-page.invalid/")).catch(() => "");
+    src = await dataUrl(iconUrl(tb.url));
+    if (src === await blankIcon) return null;
+  }
+  if (!src) return null;
+  const img = new Image(); img.src = src; await img.decode();
+  const c = document.createElement("canvas"); c.width = c.height = 16;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 16, 16);
+  const px = x.getImageData(0, 0, 16, 16).data; let light = 0, solid = 0;
+  for (let i = 0; i < px.length; i += 4) { const a = px[i + 3] / 255; solid += a; light += a * (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11); }
+  return { src, dark: !solid || light / solid < 70 };
 }
 function fav(tb) {
   const host = (hostFromUrl(tb.url) || "").replace(/^www\./, "");
   const f = el("span", "fav"); f.setAttribute("aria-hidden", "true");
-  if (/^data:image\//.test(tb.favIconUrl || "")) { const img = el("img"); img.src = tb.favIconUrl; img.alt = ""; f.style.background = "#1b2130"; f.append(img); return f; }
-  let h = 0; for (const c of host) h = (h * 31 + c.charCodeAt(0)) % 360;
-  f.style.background = `hsl(${h} 45% 38%)`; f.textContent = host.charAt(0) || "·";
+  const letter = () => { let h = 0; for (const c of host) h = (h * 31 + c.charCodeAt(0)) % 360; f.classList.add("letter"); f.style.setProperty("--c", `hsl(${h} 32% 42%)`); f.textContent = host.charAt(0); };
+  const show = (g) => { if (!g) return letter(); const img = el("img"); img.src = g.src; img.alt = ""; img.draggable = false; f.classList.toggle("dark", g.dark); f.append(img); };
+  const got = iconCache.get(tb.url);
+  if (got !== undefined) show(got);
+  else loadIcon(tb).catch(() => null).then((g) => { iconCache.set(tb.url, g); show(g); });
   return f;
 }
 
@@ -76,11 +104,25 @@ function glyph() {
   const phase = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * DAY)) % 1 + 1) % 1;
   const lit = (1 - Math.cos(2 * Math.PI * phase)) / 2;
   let h = 2166136261; for (const c of String(dayKey())) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return ((h >>> 0) % 1000) / 1000 < 0.2 + 0.7 * lit ? "🌙" : "🍵";
+  return ((h >>> 0) % 1000) / 1000 < 0.2 + 0.7 * lit ? "moon" : "cup";
 }
 function glyphEl() {
-  const g = el("div", "glyph", glyphNow); g.setAttribute("aria-hidden", "true");
-  if (glyphNow === "🍵") { const s = el("span", "steam"); s.append(el("i"), el("i"), el("i")); g.append(s); }
+  const g = el("div", "glyph"); g.setAttribute("aria-hidden", "true");
+  if (glyphNow === "moon") {
+    // tonight's real moon: its lit part between the edge and the terminator
+    const p = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * DAY)) % 1 + 1) % 1, k = Math.cos(2 * Math.PI * p), r = 24;
+    const lit = svg("path", { fill: "#efe6cf", d: `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}` });
+    if (p > .5) lit.setAttribute("transform", "scale(-1 1)");
+    g.append(svg("svg", { viewBox: "-32 -32 64 64" }, svg("circle", { r, fill: "rgba(239,230,207,.09)" }), lit));
+  } else {
+    const steam = svg("g", { class: "steam", fill: "none", stroke: "#efe9dc", "stroke-width": "2", "stroke-linecap": "round" }, svg("path", { d: "M24 20c-3-4 3-6 0-11" }), svg("path", { d: "M34 20c-3-4 3-6 0-11" }));
+    g.append(svg("svg", { viewBox: "0 0 64 64" }, steam,
+      svg("ellipse", { cx: 30, cy: 54, rx: 23, ry: 3.6, fill: "#8d8577" }),
+      svg("path", { d: "M47 32c9-2 11 11-4 13", fill: "none", stroke: "#cfc5b2", "stroke-width": "3.4", "stroke-linecap": "round" }),
+      svg("path", { d: "M11 29h38c0 15-7 24-19 24S11 44 11 29Z", fill: "#e9e0cf" }),
+      svg("path", { d: "M49 29c0 15-7 24-19 24-1.500 0-3-.15-4.300-.45C37 50 42 41 42 29Z", fill: "#cfc5b2" }),
+      svg("ellipse", { cx: 30, cy: 29, rx: 19, ry: 4.2, fill: "#f6f0e3" }), svg("ellipse", { cx: 30, cy: 29.4, rx: 16.400, ry: 3, fill: "#8f9f74" })));
+  }
   return g;
 }
 async function closedList() {
@@ -96,8 +138,9 @@ async function load() {
   document.documentElement.lang = resolve(LANG);
   document.title = tr(DAYMODE ? "tn_dayTitle" : "tn_title");
   document.body.classList.toggle("day", DAYMODE);
-  glyphNow = DAYMODE ? "🍵" : glyph();
-  if (glyphNow === "🌙") { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 30; i++) { const x = el("i"); x.style.left = (i * 37 % 100) + "%"; x.style.top = (i * 53 % 70) + "%"; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
+  glyphNow = DAYMODE ? "cup" : glyph();
+  view = (await chrome.storage.local.get(VIEW_KEY))[VIEW_KEY] || "list";
+  if (!DAYMODE) { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 26; i++) { const x = el("i"); x.style.left = (i * 37 % 100) + "%"; x.style.top = (i * 53 % 70) + "%"; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
   keepTrusted = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
   if (location.hash === "#done") {
@@ -112,91 +155,197 @@ async function refreshTabs() {
   const ids = new Set(tabs.map((tb) => tb.id)); tray = tray.filter((id) => ids.has(id));
 }
 
+// Draws the page again and lets every tab glide from where it was.
+let dragging = false, waiting = false;
 function render() {
-  const m = $("main"); m.replaceChildren();
+  if (dragging) { waiting = true; return; }
+  const was = new Map([...document.querySelectorAll("[data-id]")].map((n) => [n.dataset.id, n.getBoundingClientRect()]));
+  const rows = [...document.querySelectorAll(".list [data-id]")], at = rows.indexOf(document.activeElement?.closest?.("[data-id]"));
+  const m = $("main"); m.replaceChildren(); m.className = ""; $("acts").replaceChildren();
+  document.body.classList.toggle("night", !!done && !isMorning() && !DAYMODE);
+  document.body.classList.toggle("dawn", !!done && isMorning());
   if (done) return renderDone(m);
-  const max = maxKeep();
-  const hero = el("div", "hero"), ht = el("div");
-  ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
-  hero.append(glyphEl(), ht); m.append(hero);
-
-  const dd = duplicates(), oo = dormant();
-  const visible = tabs.filter((tb) => !tb.pinned);
-  const F = [["all", tr("tn_fAll"), visible.length], ["dup", tr("tn_fDup"), dd.length], ["old", tr("tn_fOld"), oo.length]];
-  if (filter !== "all" && !F.find((f) => f[0] === filter)[2]) filter = "all";
-  const fl = el("div", "filters"); fl.setAttribute("role", "group");
-  for (const [k, label, n] of F) {
-    if (k !== "all" && !n) continue;
-    const b = el("button", "fchip"); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
-    b.append(document.createTextNode(label), el("b", "", String(n)));
-    b.addEventListener("click", () => { filter = k; render(); });
-    fl.append(b);
+  renderPick(m);
+  if (at >= 0) { const now = document.querySelectorAll(".list [data-id] .row"); now[Math.min(at, now.length - 1)]?.focus({ preventScroll: true }); }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const n of document.querySelectorAll("[data-id]")) {
+    const a = was.get(n.dataset.id), b = n.getBoundingClientRect();
+    if (!a || b.top > innerHeight && a.top > innerHeight) continue;
+    const x = a.left - b.left, y = a.top - b.top;
+    if (Math.abs(x) + Math.abs(y) > 1) n.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
   }
-  m.append(fl);
+}
+
+const room = () => tray.length < maxKeep();
+function keep(tb) {
+  if (trusted(tb)) return render();
+  if (!room()) {
+    const n = maxKeep(); hint = n === 1 ? tr("tn_full1") : tr("tn_fullN", { n }); render();
+    document.querySelector(".shelf")?.classList.add("nudge");
+    clearTimeout(keep.t); keep.t = setTimeout(() => { hint = ""; render(); }, 3500);
+    return;
+  }
+  tray.push(tb.id); render();
+}
+function putBack(tb) { hint = ""; tray = tray.filter((id) => id !== tb.id); render(); }
+async function closeOne(tb, node, dir) {
+  if (node) { node.style.transition = "transform .25s ease-in, opacity .25s"; node.style.transform = `translateX(${dir * 70}%)`; node.style.opacity = "0"; }
+  await close([tb]); render(); renderFoot();
+}
+
+// A tab can be dragged onto the shelf (or off it) and swept aside to close it.
+// By touch, up and down scrolls the list; sideways sweeps.
+function handle(node, tb, kept) {
+  node.addEventListener("pointerdown", (e) => {
+    if (e.button || !e.isPrimary || e.target.closest(".x")) return;
+    const x0 = e.clientX, y0 = e.clientY; let on = false, dx = 0, dy = 0, over = false;
+    const shelf = document.querySelector(".shelf"), far = () => Math.abs(dx) > Math.min(150, node.offsetWidth * .4) && Math.abs(dx) > 1.4 * Math.abs(dy);
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      dx = ev.clientX - x0; dy = ev.clientY - y0;
+      if (!on) {
+        if (Math.hypot(dx, dy) < 8) return;
+        on = dragging = true; node.setPointerCapture(e.pointerId);
+        node.classList.add("lift"); document.body.classList.add("dragging");
+      }
+      const s = shelf?.getBoundingClientRect();
+      over = !!s && ev.clientY > s.top - 6 && ev.clientY < s.bottom + 6 && ev.clientX > s.left - 20 && ev.clientX < s.right + 20;
+      shelf?.classList.toggle("over", over && !kept && room());
+      node.classList.toggle("away", !over && (kept || far()));
+      node.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-3, Math.min(3, dx / 60))}deg)`;
+    };
+    const end = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      for (const [k, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) removeEventListener(k, f);
+      if (!on) return;
+      // the click that follows a drag is not a tap
+      const stop = (c) => { c.stopPropagation(); c.preventDefault(); }; addEventListener("click", stop, true); setTimeout(() => removeEventListener("click", stop, true), 0);
+      dragging = false; document.body.classList.remove("dragging"); shelf?.classList.remove("over");
+      const ok = ev.type === "pointerup";
+      if (ok && kept && (!over || far())) return putBack(tb);
+      if (ok && !kept && over) return keep(tb);
+      if (ok && !kept && far()) return void closeOne(tb, node, Math.sign(dx));
+      if (waiting) refreshTabs().then(render); else render();
+      waiting = false;
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  });
+  // two fingers sideways on a trackpad: decided once the movement has come to rest
+  let sum = 0, t = 0;
+  node.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) < 1.5 * Math.abs(e.deltaY) || dragging && !t) return;
+    e.preventDefault(); dragging = true; sum -= e.deltaX;
+    const w = node.offsetWidth, x = Math.max(-w * .6, Math.min(w * .6, sum)), far = Math.abs(x) > Math.min(150, w * .4);
+    node.style.transform = `translateX(${x}px)`; node.classList.toggle("away", far);
+    clearTimeout(t); t = setTimeout(() => { t = 0; sum = 0; dragging = false; if (!far) render(); else if (kept) putBack(tb); else closeOne(tb, node, Math.sign(x)); }, 160);
+  }, { passive: false });
+}
+
+function rowEl(tb, dup) {
+  const li = el("li", "item"); li.dataset.id = tb.id;
+  const r = el("button", "row"), host = (hostFromUrl(tb.url) || "").replace(/^www\./, ""), name = tb.title || host; r.type = "button"; r.title = name + "\n" + host;
+  r.append(fav(tb), el("span", "ttl", name));
+  if (dup) r.append(el("span", "tag", tr("tn_tagDup")));
+  if (trusted(tb)) r.append(el("span", "tag", tr("tn_tagTrusted")));
+  r.append(el("span", "host", host));
+  const can = maxKeep() > 0 && !trusted(tb);
+  if (can) { const i = icon("up"); if (!room()) i.style.visibility = "hidden"; r.append(i); }
+  r.disabled = !can;
+  r.addEventListener("click", () => keep(tb));
+  li.append(r);
+  if (!trusted(tb)) {
+    const x = el("button", "x"); x.type = "button"; x.title = tr("tn_x"); x.setAttribute("aria-label", tr("tn_x") + ": " + name); x.append(icon("x"));
+    x.addEventListener("click", () => closeOne(tb, li, 1)); li.append(x);
+    handle(li, tb, false);
+  }
+  return li;
+}
+
+// What belongs together: each tab group, and the loose tabs of each window.
+function boxes(list) {
+  const wins = [...new Set([me.windowId, ...tabs.map((x) => x.windowId)])], out = new Map();
+  for (const tb of list) {
+    const g = tb.groupId > -1 ? tb.groupId : 0, k = tb.windowId + "/" + g, w = wins.indexOf(tb.windowId);
+    if (!out.has(k)) out.set(k, { w, name: (w === 0 ? tr("tn_winHere") : tr("tn_win", { n: w + 1 })) + (g ? ", " + tr("tn_grp") : ""), list: [] });
+    out.get(k).list.push(tb);
+  }
+  return [...out.values()].sort((a, b) => a.w - b.w);
+}
+
+function renderPick(m) {
+  const max = maxKeep(), dd = duplicates(), oo = dormant(), open = tabs.filter((tb) => !tb.pinned);
+  const hero = el("div", "hero"), ht = el("div");
+  ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(!open.length ? "tn_none" : DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
+  hero.append(glyphEl(), ht); m.append(hero);
+  if (!open.length) return;
 
   if (max > 0) {
-    m.append(el("p", "traycap", DAYMODE ? tr("tn_trayDay", { k: tray.length }) : tr("tn_trayEve", { k: tray.length, n: max })));
-    // evening: every place shows; day: the filled ones plus one free
-    const slots = DAYMODE ? tray.length + 1 : max;
-    const box = el("div", "tray"); box.style.setProperty("--n", Math.min(slots, 3));
-    for (let i = 0; i < slots; i++) {
-      const tb = tabs.find((x) => x.id === tray[i]);
-      const sl = el("div", "slot" + (tb ? " full" : ""));
-      if (tb) {
-        const x = el("button", "x"); x.type = "button"; x.setAttribute("aria-label", tr("tn_putBack", { t: tb.title || "" })); x.append(icon("x"));
-        x.addEventListener("click", () => { tray = tray.filter((id) => id !== tb.id); render(); });
-        sl.append(fav(tb), el("span", "t", tb.title || hostFromUrl(tb.url)), x);
-      } else {
-        const ic = el("span", "ic"); ic.append(icon(DAYMODE ? "plus" : "moon"));
-        sl.append(ic, el("span", "t", tr(i === tray.length ? "tn_slotTap" : "tn_slotFree")));
-      }
-      box.append(sl);
+    const shelf = el("div", "shelf"); shelf.setAttribute("aria-live", "polite");
+    for (const id of tray) {
+      const tb = tabs.find((x) => x.id === id); if (!tb) continue;
+      const w = el("div", "item"); w.dataset.id = id;
+      const c = el("button", "card"); c.type = "button"; c.title = tb.title || ""; c.setAttribute("aria-label", tr("tn_putBack", { t: tb.title || "" }));
+      c.append(fav(tb), el("span", "ttl", tb.title || hostFromUrl(tb.url)), icon("down"));
+      c.addEventListener("click", () => putBack(tb));
+      w.append(c); handle(w, tb, true); shelf.append(w);
     }
-    m.append(box);
+    if (hint || !tray.length) shelf.append(el("p", "say", hint || (DAYMODE ? tr("tn_dropDay") : max === 1 ? tr("tn_drop1") : tr("tn_dropN", { n: max }))));
+    m.append(shelf);
   }
 
-  const opt = el("label", "opt"), oc = el("input"); oc.type = "checkbox"; oc.checked = keepTrusted;
-  oc.addEventListener("change", () => { keepTrusted = oc.checked; render(); });
-  opt.append(oc, el("span", "", tr("tn_keepTrusted"))); m.append(opt);
-
-  const dI = new Set(dd.map((x) => x.id)), oI = new Set(oo.map((x) => x.id));
-  const ul = el("ul");
-  for (const tb of visible.filter((x) => !inTray(x) && (filter === "all" || (filter === "dup" ? dI.has(x.id) : oI.has(x.id))))) {
-    const li = el("li"); li.dataset.id = tb.id;
-    const r = el("button", "row" + (trusted(tb) ? " kept" : "")); r.type = "button";
-    const host = hostFromUrl(tb.url) || "";
-    const txt = el("span", "txt"); txt.append(el("span", "ttl", tb.title || host), el("span", "host", host));
-    const tags = el("span", "tags");
-    if (dI.has(tb.id)) tags.append(el("span", "tag", tr("tn_tagDup")));
-    if (oI.has(tb.id)) tags.append(el("span", "tag", tr("tn_tagOld")));
-    if (trusted(tb)) tags.append(el("span", "tag", tr("tn_tagTrusted")));
-    r.append(fav(tb), txt, tags);
-    const full = tray.length >= max;
-    if (max > 0 && !trusted(tb) && !full) r.append(el("span", "add", tr(DAYMODE ? "tn_addDay" : "tn_addEve")));
-    r.disabled = max === 0 || full || trusted(tb);
-    r.addEventListener("click", () => { tray.push(tb.id); render(); });
-    li.append(r); ul.append(li);
+  // filters and views appear only when there is something to choose
+  const F = [["all", tr("tn_fAll"), 0], ["dup", tr("tn_fDup"), dd.length], ["old", tr("tn_fOld"), oo.length]].filter((f) => f[0] === "all" || f[2]);
+  if (!F.some((f) => f[0] === filter)) filter = "all";
+  const some = filter === "dup" ? dd : filter === "old" ? oo : null;
+  const list = open.filter((x) => !inTray(x) && (!some || some.includes(x)));
+  const units = boxes(open), V = [["list", "list"], ...(open.length > 5 ? [["cols", "cols"]] : []), ...(units.length > 1 ? [["boxes", "boxes"]] : [])];
+  const v = V.some((x) => x[0] === view) ? view : "list";
+  if (F.length > 1 || V.length > 1) {
+    const bar = el("div", "tools");
+    for (const [k, label, n] of F) {
+      if (F.length === 1) { bar.append(el("span", "", label)); continue; }
+      const b = el("button", "f", label + (n ? " " + n : "")); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
+      if (k === "dup") b.title = tr("tn_dupHint");
+      b.addEventListener("click", () => { filter = k; render(); }); bar.append(b);
+    }
+    if (V.length > 1) {
+      const g = el("div", "views" + (V.length === 2 && V[1][0] === "cols" ? " two" : "")); g.setAttribute("role", "group");
+      for (const [k] of V) {
+        const b = el("button", "v" + (k === "cols" ? " two" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(v === k));
+        b.title = tr("tn_v_" + k); b.setAttribute("aria-label", b.title); b.append(icon(k));
+        b.addEventListener("click", () => { view = k; chrome.storage.local.set({ [VIEW_KEY]: k }); render(); }); g.append(b);
+      }
+      bar.append(g);
+    }
+    m.append(bar);
   }
-  m.append(ul);
 
-  const rest = tabs.filter((tb) => !keeps(tb));
-  const acts = el("div", "acts");
-  const main = el("button", "main", tr(tray.length || keepTrusted ? "tn_closeOthers" : "tn_closeAll", { n: rest.length })); main.type = "button"; main.disabled = !rest.length;
-  main.addEventListener("click", async () => {
-    const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl }) => ({ id, url, title, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
-    await close(rest);
-    done = { at: Date.now(), kept }; await saveDone();
-    render(); renderFoot();
-  });
-  acts.append(main);
-  const two = el("div", "two");
-  if (dd.length) { const b = el("button", "", tr("tn_closeDup", { n: dd.length })); b.type = "button"; b.title = tr("tn_dupHint"); b.addEventListener("click", async () => { await close(duplicates()); render(); renderFoot(); }); two.append(b); }
-  if (oo.length) { const b = el("button", "", tr("tn_closeOld", { n: oo.length })); b.type = "button"; b.addEventListener("click", async () => { await close(dormant()); render(); renderFoot(); }); two.append(b); }
-  if (two.children.length) acts.append(two);
-  const later = el("button", "later", tr(DAYMODE ? "tn_dayLater" : "tn_later")); later.type = "button";
-  later.addEventListener("click", () => window.close());
-  acts.append(later);
-  m.append(acts);
+  const wrap = el("div", "list"), rows = (l, cls) => { const ul = el("ul", cls); for (const tb of l) ul.append(rowEl(tb, dd.includes(tb))); return ul; };
+  m.classList.toggle("wide", v !== "list");
+  if (v === "boxes") for (const u of boxes(list)) { const b = el("section", "box"); b.setAttribute("aria-label", u.name); b.append(el("span", "name", u.name), rows(u.list)); wrap.append(b); }
+  else wrap.append(rows(list, v === "cols" ? "cols" : ""));
+  m.append(wrap);
+
+  const acts = $("acts"), rest = some || tabs.filter((tb) => !keeps(tb)), n = rest.length, one = n === 1 ? "1" : "N";
+  if (tabs.some((tb) => !tb.pinned && isAllowlisted(hostFromUrl(tb.url), trustLists()))) {
+    const opt = el("label", "opt"), oc = el("input"); oc.type = "checkbox"; oc.checked = keepTrusted;
+    oc.addEventListener("change", () => { keepTrusted = oc.checked; if (keepTrusted) tray = tray.filter((id) => !trusted(tabs.find((x) => x.id === id) || {})); render(); });
+    opt.append(oc, el("span", "", tr("tn_keepTrusted"))); acts.append(opt);
+  }
+  if (n) {
+    const go = el("button", "main", some ? tr((filter === "dup" ? "tn_closeDup" : "tn_closeOld") + one, { n }) : n === open.length ? tr("tn_closeAll") : tr("tn_close" + one, { n })); go.type = "button";
+    go.addEventListener("click", async () => {
+      go.disabled = true;
+      if (some) { await close(some); filter = "all"; render(); renderFoot(); return; }
+      const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl }) => ({ id, url, title, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
+      await close(rest);
+      done = { at: Date.now(), kept }; await saveDone();
+      render(); renderFoot();
+    });
+    acts.append(go);
+  }
+  const later = el("button", "link", tr(DAYMODE ? "tn_dayLater" : "tn_later")); later.type = "button";
+  later.addEventListener("click", () => window.close()); acts.append(later);
 }
 
 // The night is over: 4 o'clock has passed since the page was used.
@@ -231,11 +380,10 @@ function renderDone(m) {
   else if (k) d.append(el("p", "lead", tr(k === 1 ? "tn_tabs1" : "tn_tabsN", { k })));
   else if (!DAYMODE) d.append(el("p", "lead", tr("tn_emptyMorning")));
   if (k) {
-    const box = el("div", "tray"); box.style.setProperty("--n", Math.min(3, k));
+    const box = el("div", "kept");
     for (const tb of done.kept) {
-      const sl = el("button", "slot full" + (tb.seen ? " seen" : "")); sl.type = "button"; sl.title = tb.title || "";
-      const a = el("span", "arr"); a.append(icon("arrow"));
-      sl.append(fav(tb), el("span", "t", tb.title || hostFromUrl(tb.url)), a);
+      const sl = el("button", "card" + (tb.seen ? " seen" : "")); sl.type = "button"; sl.title = tb.title || "";
+      sl.append(fav(tb), el("span", "ttl", tb.title || hostFromUrl(tb.url)));
       // the page stays until every tab was visited, so the others stay in reach
       sl.addEventListener("click", async () => {
         tb.seen = true; sl.classList.add("seen"); await saveDone(); await goTo(tb, true);
@@ -245,7 +393,7 @@ function renderDone(m) {
     }
     d.append(box);
     if (k > 1) {
-      const all = el("button", "openall", tr("tn_openAll")); all.type = "button";
+      const all = el("button", am ? "main" : "link", tr("tn_openAll")); all.type = "button";
       all.addEventListener("click", async () => {
         for (const tb of done.kept.slice(1)) await goTo(tb, false);
         await goTo(done.kept[0], true); finish();
@@ -265,7 +413,7 @@ setInterval(checkMorning, 60000);
 async function close(list) {
   if (!list.length) return;
   const ids = new Set(list.map((tb) => tb.id));
-  document.querySelectorAll("ul li").forEach((li) => { if (ids.has(+li.dataset.id)) li.classList.add("bye"); });
+  if (list.length > 1) document.querySelectorAll(".list [data-id]").forEach((n) => { if (ids.has(+n.dataset.id)) n.animate([{}, { opacity: 0, transform: "translateY(8px)" }], { duration: 260, fill: "forwards" }); });
   const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
   // a new evening starts a new list; within one evening, closing adds to it
   const fresh = got && got.day === dayKey() && Date.now() - (got.at || 0) < KEEP_CLOSED ? got.items : [];
@@ -280,7 +428,7 @@ async function close(list) {
 // the very bottom of the window: what was closed, and the way back
 async function renderFoot() {
   const got = await closedList(), n = got ? got.items.length : 0, f = $("foot");
-  f.hidden = !n; document.body.classList.toggle("hasfoot", !!n);
+  f.hidden = !n;
   if (!n) return;
   f.replaceChildren(); f.title = tr("tn_undoHint");
   const cheers = tr("tn_cheers").split("|");

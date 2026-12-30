@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.52.0
+- The tab page is redrawn, calmer: no boxes around every row, one warm colour for the one main button, and a quiet landscape that follows the hour (day, dusk, night, dawn).
+- Drag a tab onto the shelf to keep it, or tap it. Swipe a tab left or right, with the mouse, a finger or two fingers on the trackpad, to close just this one. Dragging a kept tab off the shelf puts it back.
+- Sites show their own icon, grey in the list and in colour once kept. Chrome reads them from the browser's own store (new permission “favicon”, without a new warning); nothing is loaded from the web.
+- Three views: one list, two columns, or by window and tab group with a line around what belongs together. Filters, views and the tick box for trusted sites appear only when there is something to choose.
+- The moon of the evening shows its real phase.
+
 ## 1.51.4
 - Tab bedtime, the page after closing: calmer, with only the greeting, the number of tabs and the tabs themselves. The next morning it says “Welcome” and leaves out what was only of use in the evening.
 - Opening one of your tabs no longer closes that page: the others stay in reach until you have visited all of them. “Open all” is new. The page also survives a reload or a restart of the browser, and opens a tab again if it is gone.

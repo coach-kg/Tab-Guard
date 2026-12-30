@@ -36,6 +36,7 @@ python3 - "$TMP/firefox/manifest.json" "$GECKO_ID" <<'PY'
 import json, sys
 path, gecko_id = sys.argv[1], sys.argv[2]
 m = json.load(open(path))
+m["permissions"] = [x for x in m["permissions"] if x != "favicon"]  # Chrome only; Firefox hands icons over itself
 m["background"] = {"scripts": ["background.js"], "type": "module"}
 # Firefox for Android: the Touch Grass link talks to 127.0.0.1 on the phone.
 # Optional, asked only when the link is switched on there.
