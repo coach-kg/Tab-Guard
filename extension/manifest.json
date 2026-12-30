@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.51.4",
+  "version": "1.52.0",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "assets/icon16.png",
@@ -24,7 +24,8 @@
     "storage",
     "tabs",
     "notifications",
-    "alarms"
+    "alarms",
+    "favicon"
   ],
   "optional_permissions": [
     "nativeMessaging"
