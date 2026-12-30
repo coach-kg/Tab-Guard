@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.51.4
+- Tab bedtime, the page after closing: calmer, with only the greeting, the number of tabs and the tabs themselves. The next morning it says “Welcome” and leaves out what was only of use in the evening.
+- Opening one of your tabs no longer closes that page: the others stay in reach until you have visited all of them. “Open all” is new. The page also survives a reload or a restart of the browser, and opens a tab again if it is gone.
+
 ## 1.51.3
 - Fixed: Shorts could keep playing behind Tab Guard’s block page, because YouTube starts a paused video again. Nothing plays behind it any more.
 - Fixed: a Short opened by a click inside YouTube was not blocked, only one opened directly.

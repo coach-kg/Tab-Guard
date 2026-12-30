@@ -76,11 +76,12 @@
   .acts .later { display: block; margin: 0 auto; font-weight: 400; font-size: 14.5px; color: var(--faint); background: none; border: 0; text-decoration: underline; min-height: 40px; padding: 0 8px; }
   .done { text-align: center; padding-top: 10px; }
   .done .glyph { display: inline-block; margin-bottom: 10px; }
-  .big { font-size: 64px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
-  .big s { color: #5a6070; text-decoration-thickness: 3px; margin-right: 14px; }
-  .done h1 { margin-top: 14px; }
-  .done .tray { margin-top: 18px; }
-  .note { font-size: 14px; color: var(--faint); margin: 10px 0 0; }
+  .done h1 { margin-top: 14px; outline: none; }
+  .done .tray { margin-top: 26px; }
+  .done .lead { font-size: 17px; }
+  .slot.seen { opacity: .5; }
+  .openall { font: inherit; font-size: 15px; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; margin-top: 14px; cursor: pointer; }
+  .openall:hover { color: var(--ink); }
   footer { position: sticky; bottom: 0; text-align: center; font-size: 13.5px; color: #8b93a7; background: #0b0e15; padding: 8px 16px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
   footer button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0 2px; min-height: 28px; }
   :is(button, input):focus-visible { outline: 2px solid #6f9dff; outline-offset: 2px; }
