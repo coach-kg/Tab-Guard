@@ -7,7 +7,9 @@ import { DEFAULT_CONFIG } from "../src/config.js";
 // open) and close the rest. Tap or drag a tab to keep it, swipe it aside to
 // close just this one. Closed tabs are remembered (only here, in this
 // browser) until the next tab bedtime, at most 7 days, so one press brings
-// them back. Private (incognito) tabs are never listed, closed or remembered.
+// them back. Private (incognito) tabs are left alone unless the setting asks for
+// them; then what was closed is remembered in memory only, never on disk, and
+// comes back in a private window only.
 // Page content never goes in as HTML: titles and hosts are set as text.
 // No network: site icons come from the browser itself (data: URLs in Firefox,
 // Chrome's own icon store through _favicon); otherwise a letter tile.
@@ -69,9 +71,9 @@ function fav(tb) {
   const f = el("span", "fav"); f.setAttribute("aria-hidden", "true");
   const letter = () => { let h = 0; for (const c of host) h = (h * 31 + c.charCodeAt(0)) % 360; f.classList.add("letter"); f.style.setProperty("--c", `hsl(${h} 32% 42%)`); f.textContent = host.charAt(0); };
   const show = (g) => { if (!g) return letter(); const img = el("img"); img.src = g.src; img.alt = ""; img.draggable = false; f.classList.toggle("dark", g.dark); f.append(img); };
-  const got = iconCache.get(tb.url);
+  const key = tb.url + (tb.favIconUrl ? " +" : ""), got = iconCache.get(key);
   if (got !== undefined) show(got);
-  else loadIcon(tb).catch(() => null).then((g) => { iconCache.set(tb.url, g); show(g); });
+  else loadIcon(tb).catch(() => null).then((g) => { iconCache.set(key, g); show(g); });
   return f;
 }
 
@@ -84,7 +86,7 @@ function duplicates() {
   // of each page one tab stays: the pinned, tray or trusted copy, else the most recently used
   const seen = new Set(), out = [];
   [...tabs].sort((a, b) => (keeps(b) - keeps(a)) || ((b.lastAccessed || 0) - (a.lastAccessed || 0))).forEach((tb) => {
-    const k = norm(tb.url); if (seen.has(k)) out.push(tb); else seen.add(k);
+    const k = (tb.incognito ? "p " : "") + norm(tb.url); if (seen.has(k)) out.push(tb); else seen.add(k);
   });
   return out.filter((tb) => !keeps(tb));
 }
@@ -111,23 +113,41 @@ function glyphEl() {
   if (glyphNow === "moon") {
     // tonight's real moon: its lit part between the edge and the terminator
     const p = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / (29.530588853 * DAY)) % 1 + 1) % 1, k = Math.cos(2 * Math.PI * p), r = 24;
-    const lit = svg("path", { fill: "#efe6cf", d: `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}` });
-    if (p > .5) lit.setAttribute("transform", "scale(-1 1)");
-    g.append(svg("svg", { viewBox: "-32 -32 64 64" }, svg("circle", { r, fill: "rgba(239,230,207,.09)" }), lit));
+    // the sea areas where they really lie, the shadow with a soft edge
+    const flip = p > .5 ? "scale(-1 1)" : "", grown = 1 - Math.abs(2 * p - 1);
+    const seas = (fill, opacity) => svg("g", { fill, opacity, filter: "url(#msoft2)" }, ...[[-7, -9, 7, 5.8], [3.8, -8.6, 4.6, 4.2], [8.4, -2, 5.8, 4.6], [16.4, -6.6, 2.5, 2], [-14.4, -1.5, 4.8, 8.6], [-9, 2, 4.5, 4], [-5, 9.2, 5, 3.6], [-12.4, 9.4, 2.7, 2.4], [13.2, 3.4, 2.8, 4.2], [9, 6.6, 2.2, 2]].map(([cx, cy, rx, ry]) => svg("ellipse", { cx, cy, rx, ry })));
+    const stop = (offset, c, o = 1) => svg("stop", { offset, "stop-color": c, "stop-opacity": o });
+    g.append(svg("svg", { viewBox: "-32 -32 64 64" },
+      svg("defs", {},
+        svg("radialGradient", { id: "mglow" }, stop(.5, "#f3e6c0", .07 + .17 * grown), stop(.72, "#f3e6c0", .02 + .05 * grown), stop(1, "#f3e6c0", 0)),
+        svg("radialGradient", { id: "mface", cx: .4, cy: .36, r: .7 }, stop(0, "#fbf5e6"), stop(.7, "#ece0c5"), stop(1, "#cbbd9d")),
+        svg("filter", { id: "msoft", x: "-20%", y: "-20%", width: "140%", height: "140%" }, svg("feGaussianBlur", { stdDeviation: .9 })),
+        svg("filter", { id: "msoft2" }, svg("feGaussianBlur", { stdDeviation: .45 })),
+        svg("mask", { id: "mlit" }, svg("path", { fill: "#fff", filter: "url(#msoft)", transform: flip, d: `M0 ${-r - 3}A${r + 3} ${r + 3} 0 0 1 0 ${r + 3}L0 ${r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}Z` })),
+        svg("clipPath", { id: "mdisc" }, svg("circle", { r }))),
+      svg("circle", { r: 46, fill: "url(#mglow)" }),
+      svg("g", { "clip-path": "url(#mdisc)" },
+        svg("circle", { r, fill: "#292b3a" }), seas("#212331", 1),
+        svg("g", { mask: "url(#mlit)" }, svg("circle", { r, fill: "url(#mface)" }), seas("#a89a80", .42),
+          svg("circle", { cx: -2.5, cy: 17, r: 1.5, fill: "#fffaf0" }), svg("circle", { cx: -13, cy: -3.5, r: 1.1, fill: "#fffaf0" })))));
   } else {
-    const steam = svg("g", { class: "steam", fill: "none", stroke: "#efe9dc", "stroke-width": "2", "stroke-linecap": "round" }, svg("path", { d: "M24 20c-3-4 3-6 0-11" }), svg("path", { d: "M34 20c-3-4 3-6 0-11" }));
+    // a tea bowl on a wooden saucer, all seen from the same height
+    const oval = (cy, rx, ry, fill, cx = 32) => svg("ellipse", { cx, cy, rx, ry, fill });
+    const steam = svg("g", { class: "steam", fill: "none", stroke: "#efe9dc", "stroke-width": "2", "stroke-linecap": "round" }, svg("path", { d: "M27 17c-3-4 3-6 0-11" }), svg("path", { d: "M37 17c-3-4 3-6 0-11" }));
     g.append(svg("svg", { viewBox: "0 0 64 64" }, steam,
-      svg("ellipse", { cx: 30, cy: 54, rx: 23, ry: 3.6, fill: "#8d8577" }),
-      svg("path", { d: "M47 32c9-2 11 11-4 13", fill: "none", stroke: "#cfc5b2", "stroke-width": "3.4", "stroke-linecap": "round" }),
-      svg("path", { d: "M11 29h38c0 15-7 24-19 24S11 44 11 29Z", fill: "#e9e0cf" }),
-      svg("path", { d: "M49 29c0 15-7 24-19 24-1.500 0-3-.15-4.300-.45C37 50 42 41 42 29Z", fill: "#cfc5b2" }),
-      svg("ellipse", { cx: 30, cy: 29, rx: 19, ry: 4.2, fill: "#f6f0e3" }), svg("ellipse", { cx: 30, cy: 29.4, rx: 16.400, ry: 3, fill: "#8f9f74" })));
+      oval(52.2, 26, 7.6, "#6d4f3a"), oval(50.2, 26, 7.6, "#a57e5e"), oval(50.4, 19, 5.3, "#8f6a4c"), oval(51.4, 13, 3.6, "#74553d", 34),
+      svg("path", { d: "M12.5 26C12.5 38 18 46.5 23.5 49.5A8.5 2.5 0 0 0 40.5 49.5C46 46.5 51.5 38 51.5 26Z", fill: "#ece4d5" }),
+      svg("path", { d: "M51.5 26C51.5 38 46 46.5 40.5 49.5A8.5 2.5 0 0 1 34 51.93C40 47 43.5 39 43.5 30Z", fill: "#d2c7b4" }),
+      oval(26, 19.5, 5.7, "#f8f3e9"), oval(26.3, 17.6, 4.7, "#c9bda7"), oval(27.2, 16.2, 3.8, "#93ab62")));
   }
   return g;
 }
+// What was closed: normal tabs on this computer, private ones only in memory.
+const mem = chrome.storage.session;
 async function closedList() {
-  const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
-  return got && Array.isArray(got.items) && Date.now() - (got.at || 0) < KEEP_CLOSED ? got : null;
+  const ok = (g) => g && Array.isArray(g.items) && g.items.length && Date.now() - (g.at || 0) < KEEP_CLOSED ? g : null;
+  const a = ok((await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY]), b = ok((await mem.get(CLOSED_KEY))[CLOSED_KEY]);
+  return a || b ? { items: [...(a?.items || []), ...(b?.items || []).map((x) => ({ ...x, incognito: true }))] } : null;
 }
 
 async function load() {
@@ -140,18 +160,19 @@ async function load() {
   document.body.classList.toggle("day", DAYMODE);
   glyphNow = DAYMODE ? "cup" : glyph();
   view = (await chrome.storage.local.get(VIEW_KEY))[VIEW_KEY] || "list";
-  if (!DAYMODE) { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 26; i++) { const x = el("i"); x.style.left = (i * 37 % 100) + "%"; x.style.top = (i * 53 % 70) + "%"; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
+  if (!DAYMODE) { const st = $("stars"); st.replaceChildren(); for (let i = 0; i < 26; i++) { const x = el("i"); const rnd = (n) => { const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }; if (i % 4) { x.style.left = (i % 2 ? 100 - rnd(1) * 17 : rnd(1) * 17) + "%"; x.style.top = rnd(2) * 62 + "%"; } else { x.style.left = 18 + rnd(1) * 64 + "%"; x.style.top = 1 + rnd(2) * 5 + "%"; } x.style.scale = .6 + rnd(3) * .7; x.style.animationDelay = (i % 7) * .4 + "s"; st.append(x); } }
   keepTrusted = !!tn.keepTrusted;
   me = await chrome.tabs.getCurrent();
   if (location.hash === "#done") {
-    const g = (await chrome.storage.local.get(DONE_KEY))[DONE_KEY];
+    const g = (await mem.get(DONE_KEY))[DONE_KEY] || (await chrome.storage.local.get(DONE_KEY))[DONE_KEY];
     if (g && Array.isArray(g.kept)) done = g;
   }
   await refreshTabs();
   render(); renderFoot();
 }
 async function refreshTabs() {
-  tabs = (await chrome.tabs.query({})).filter((tb) => me && tb.id !== me.id && !tb.incognito && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
+  // a tab that is just being opened has its address in pendingUrl
+  tabs = (await chrome.tabs.query({})).map((tb) => (tb.url && tb.url !== "about:blank" ? tb : { ...tb, url: tb.pendingUrl || "" })).filter((tb) => me && tb.id !== me.id && (!tb.incognito || tn.showPrivate) && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
   const ids = new Set(tabs.map((tb) => tb.id)); tray = tray.filter((id) => ids.has(id));
 }
 
@@ -246,6 +267,7 @@ function rowEl(tb, dup) {
   const r = el("button", "row"), host = (hostFromUrl(tb.url) || "").replace(/^www\./, ""), name = tb.title || host; r.type = "button"; r.title = name + "\n" + host;
   r.append(fav(tb), el("span", "ttl", name));
   if (dup) r.append(el("span", "tag", tr("tn_tagDup")));
+  if (tb.incognito) r.append(el("span", "tag", tr("tn_tagPrivate")));
   if (trusted(tb)) r.append(el("span", "tag", tr("tn_tagTrusted")));
   r.append(el("span", "host", host));
   const can = maxKeep() > 0 && !trusted(tb);
@@ -266,7 +288,7 @@ function boxes(list) {
   const wins = [...new Set([me.windowId, ...tabs.map((x) => x.windowId)])], out = new Map();
   for (const tb of list) {
     const g = tb.groupId > -1 ? tb.groupId : 0, k = tb.windowId + "/" + g, w = wins.indexOf(tb.windowId);
-    if (!out.has(k)) out.set(k, { w, name: (w === 0 ? tr("tn_winHere") : tr("tn_win", { n: w + 1 })) + (g ? ", " + tr("tn_grp") : ""), list: [] });
+    if (!out.has(k)) out.set(k, { w, name: (tb.incognito ? tr("tn_winPrivate") : w === 0 ? tr("tn_winHere") : tr("tn_win", { n: w + 1 })) + (g ? ", " + tr("tn_grp") : ""), list: [] });
     out.get(k).list.push(tb);
   }
   return [...out.values()].sort((a, b) => a.w - b.w);
@@ -337,7 +359,7 @@ function renderPick(m) {
     go.addEventListener("click", async () => {
       go.disabled = true;
       if (some) { await close(some); filter = "all"; render(); renderFoot(); return; }
-      const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl }) => ({ id, url, title, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
+      const kept = tabs.filter(inTray).map(({ id, url, title, favIconUrl, incognito }) => ({ id, url, title, incognito, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
       await close(rest);
       done = { at: Date.now(), kept }; await saveDone();
       render(); renderFoot();
@@ -359,16 +381,26 @@ function isMorning() {
 // a restart of the browser ("#done" in its address says so).
 function saveDone() {
   try { history.replaceState(null, "", location.pathname + location.search + "#done"); } catch (_) {}
-  return chrome.storage.local.set({ [DONE_KEY]: done });
+  return Promise.all([mem.set({ [DONE_KEY]: done }), chrome.storage.local.set({ [DONE_KEY]: { ...done, kept: done.kept.filter((x) => !x.incognito) } })]);
 }
 // Goes to a kept tab, or opens it again when it is no longer there.
 async function goTo(tb, active) {
-  const all = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }).catch(() => []);
+  const all = (await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }).catch(() => [])).filter((x) => x.incognito === !!tb.incognito);
   const there = all.find((x) => x.id === tb.id && x.url === tb.url) || all.find((x) => x.url === tb.url) || all.find((x) => x.id === tb.id && hostFromUrl(x.url) === hostFromUrl(tb.url));
   try {
-    if (!there) { if (/^https?:/i.test(tb.url)) await chrome.tabs.create({ url: tb.url, active }); return; }
+    if (!there) return void await openAgain([tb], active);
     if (active) { await chrome.tabs.update(there.id, { active: true }); await chrome.windows.update(there.windowId, { focused: true }); }
   } catch (_) {}
+}
+// Opens closed tabs again. A private one only ever in a private window.
+async function openAgain(items, active) {
+  const good = items.filter((x) => { try { return /^https?:$/.test(new URL(x.url).protocol); } catch (_) { return false; } });
+  for (const it of good.filter((x) => !x.incognito)) await chrome.tabs.create({ url: it.url, active }).catch(() => {});
+  const secret = good.filter((x) => x.incognito).map((x) => x.url); if (!secret.length) return;
+  const win = (await chrome.windows.getAll()).find((w) => w.incognito && w.type === "normal");
+  if (win) for (const url of secret) await chrome.tabs.create({ url, active, windowId: win.id }).catch(() => {});
+  else await chrome.windows.create({ url: secret, incognito: true, focused: active }).catch(() => {});
+  if (!active) await chrome.windows.update(me.windowId, { focused: true }).catch(() => {});
 }
 
 let shownMorning = null;
@@ -404,7 +436,8 @@ function renderDone(m) {
   m.append(d);
   setTimeout(() => h.focus(), 0);
 }
-async function finish() { await chrome.storage.local.remove(DONE_KEY); window.close(); }
+const forget = (k) => Promise.all([mem.remove(k), chrome.storage.local.remove(k)]);
+async function finish() { await forget(DONE_KEY); window.close(); }
 // the page often stays there overnight
 function checkMorning() { if (done && shownMorning !== null && isMorning() !== shownMorning) { render(); renderFoot(); } }
 document.addEventListener("visibilitychange", checkMorning);
@@ -414,11 +447,14 @@ async function close(list) {
   if (!list.length) return;
   const ids = new Set(list.map((tb) => tb.id));
   if (list.length > 1) document.querySelectorAll(".list [data-id]").forEach((n) => { if (ids.has(+n.dataset.id)) n.animate([{}, { opacity: 0, transform: "translateY(8px)" }], { duration: 260, fill: "forwards" }); });
-  const got = (await chrome.storage.local.get(CLOSED_KEY))[CLOSED_KEY];
   // a new evening starts a new list; within one evening, closing adds to it
-  const fresh = got && got.day === dayKey() && Date.now() - (got.at || 0) < KEEP_CLOSED ? got.items : [];
-  const items = [...fresh, ...list.filter((tb) => !tb.incognito).map((tb) => ({ url: tb.url, title: tb.title || "" }))].slice(-300);
-  await chrome.storage.local.set({ [CLOSED_KEY]: { day: dayKey(), at: Date.now(), items } });
+  for (const [store, some] of [[chrome.storage.local, list.filter((tb) => !tb.incognito)], [mem, list.filter((tb) => tb.incognito)]]) {
+    if (!some.length) continue;
+    const got = (await store.get(CLOSED_KEY))[CLOSED_KEY];
+    const fresh = got && got.day === dayKey() && Date.now() - (got.at || 0) < KEEP_CLOSED ? got.items : [];
+    const items = [...fresh, ...some.map((tb) => ({ url: tb.url, title: tb.title || "" }))].slice(-300);
+    await store.set({ [CLOSED_KEY]: { day: dayKey(), at: Date.now(), items } });
+  }
   await new Promise((r) => setTimeout(r, 280));
   try { await chrome.tabs.remove([...ids]); } catch (_) {}
   tabs = tabs.filter((tb) => !ids.has(tb.id));
@@ -437,19 +473,26 @@ async function renderFoot() {
   if (!am) f.append(document.createTextNode(cheer + tr(n === 1 ? "tn_foot1" : "tn_footN", { n }) + " "));
   const b = el("button", "", tr(am ? "tn_undoAm" : "tn_undo")); b.type = "button";
   b.addEventListener("click", async () => {
+    b.disabled = true;
     const g = await closedList();
-    for (const it of (g && g.items) || []) {
-      try { const u = new URL(it.url); if (u.protocol === "https:" || u.protocol === "http:") await chrome.tabs.create({ url: u.href, active: false }); } catch (_) {}
-    }
-    await chrome.storage.local.remove(CLOSED_KEY);
-    await chrome.storage.local.remove(DONE_KEY); try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
-    done = null; tray = []; await refreshTabs(); render(); renderFoot();
+    await Promise.all([forget(CLOSED_KEY), forget(DONE_KEY)]);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    // what you kept stays kept, and what comes back stands in the list again
+    if (done) { tray = done.kept.map((x) => x.id); done = null; }
+    await openAgain((g && g.items) || [], false);
+    await refreshTabs(); render(); renderFoot();
   });
   f.append(b);
 }
 
-// a tab opened elsewhere while the page is up: show it too
-chrome.tabs.onCreated.addListener(() => setTimeout(async () => { if (!done) { await refreshTabs(); render(); } }, 300));
-chrome.tabs.onRemoved.addListener(() => setTimeout(async () => { if (!done) { await refreshTabs(); render(); } }, 300));
+// Tabs opened, closed or still loading while the page is up: the list follows.
+let soon = 0;
+const look = (list) => JSON.stringify(list.map((x) => [x.id, x.url, x.title, !!x.favIconUrl, x.pinned, x.windowId, x.groupId]));
+function follow() {
+  clearTimeout(soon);
+  soon = setTimeout(async () => { if (done) return; const was = look(tabs); await refreshTabs(); if (look(tabs) !== was) render(); }, 250);
+}
+chrome.tabs.onCreated.addListener(follow); chrome.tabs.onRemoved.addListener(follow);
+chrome.tabs.onUpdated.addListener((id, c) => { if (c.url || c.title || c.favIconUrl || c.status === "complete" || "pinned" in c) follow(); });
 
 load();
