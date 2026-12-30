@@ -156,7 +156,7 @@ export const DEFAULT_CONFIG = {
       { key: "vb_defOutside" },
     ],
   },
-  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
+  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false, showPrivate: false },
 
   // Waiting room: these sites open only after a short wait with one question,
   // then stay free for a while. Also during a pause.

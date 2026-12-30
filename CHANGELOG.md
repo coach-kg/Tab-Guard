@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.52.1
+- Fixed: bringing tabs back now shows them in the list at once, also while they are still loading, and what you had kept stays kept.
+- Private tabs can be shown on the tab page too (new setting, off by default; the browser must allow Tab Guard in private windows). They come back in a private window only, and their addresses are kept in memory, never on disk.
+- A tea bowl on a wooden saucer, a moon with its real seas and a soft shadow line, scattered stars that stay clear of the text, and headlines in Atkinson Hyperlegible Next.
+- New design log with pictures of every version: docs/design.
+
 ## 1.52.0
 - The tab page is redrawn, calmer: no boxes around every row, one warm colour for the one main button, and a quiet landscape that follows the hour (day, dusk, night, dawn).
 - Drag a tab onto the shelf to keep it, or tap it. Swipe a tab left or right, with the mouse, a finger or two fingers on the trackpad, to close just this one. Dragging a kept tab off the shelf puts it back.

@@ -32,7 +32,7 @@ const DEFAULTS = {
   searchChurn: { enabled: true, count: 6, seconds: 60 },
   waitRoom: { enabled: true, hosts: [], seconds: 20, openMinutes: 15 },
   lateNight: { enabled: true, start: "23:00", end: "05:00" },
-  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false },
+  tabNight: { enabled: false, time: "22:00", maxKeep: 3, keepTrusted: false, dormantDays: 3, popupButton: false, showPrivate: false },
   videoBrake: { hideRecs: false, hideEnd: false, noAutoplay: false, instead: false, skip: false, autoSkip: false, outro: false, check: false, door: false, quota: 0,
     items: [{ key: "vb_defRead" }, { label: "Project Gutenberg", url: "https://www.gutenberg.org/" }, { label: "ARTE Mediathek", url: "https://www.arte.tv/de/" }, { key: "vb_defOutside" }] },
   disableFrictionSeconds: 30,
@@ -52,7 +52,7 @@ async function load() {
   { const tn = { ...DEFAULTS.tabNight, ...(c.tabNight || {}) };
     $("tnOn").checked = !!tn.enabled; $("tnTime").value = tn.time || "22:00";
     { const k = Number.isFinite(+tn.maxKeep) ? +tn.maxKeep : 3; $("tnKeep").value = String([0, 1, 2, 3, 5, 10].reduce((a, b) => Math.abs(b - k) < Math.abs(a - k) ? b : a)); }
-    $("tnTrusted").checked = !!tn.keepTrusted; $("tnPopup").checked = !!tn.popupButton; $("tnDormant").value = String(+tn.dormantDays || 3); }
+    $("tnTrusted").checked = !!tn.keepTrusted; $("tnPopup").checked = !!tn.popupButton; $("tnPrivate").checked = !!tn.showPrivate; $("tnDormant").value = String(+tn.dormantDays || 3); }
 
   { const vb = { ...DEFAULTS.videoBrake, ...(c.videoBrake || {}) };
     for (const [id, k] of VB_SW) $(id).checked = !!vb[k];
@@ -241,7 +241,7 @@ async function save() {
   c.lateNight = { enabled: $("lnOn").checked, start: $("lnStart").value, end: $("lnEnd").value || "05:00" };
   c.tabNight = { enabled: $("tnOn").checked, time: $("tnTime").value || "22:00",
     maxKeep: Math.max(0, Math.min(10, Number.isFinite(+$("tnKeep").value) ? Math.round(+$("tnKeep").value) : 3)),
-    keepTrusted: $("tnTrusted").checked, popupButton: $("tnPopup").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
+    keepTrusted: $("tnTrusted").checked, popupButton: $("tnPopup").checked, showPrivate: $("tnPrivate").checked, dormantDays: Math.max(1, Math.min(30, Math.round(+$("tnDormant").value || 3))) };
   c.videoBrake = { ...Object.fromEntries(VB_SW.map(([id, k]) => [k, $(id).checked])), quota: +$("vbQuota").value || 0,
     items: $("vbItems").value.split("\n").map((l) => { const [label, url] = l.split(/\s*(?:⇒|=>)\s*/).map((x) => (x || "").trim()); if (!label) return null; return url ? { label, url: /^https?:/i.test(url) ? url : "https://" + url } : { label }; }).filter(Boolean) };
   c.waitRoom = { enabled: $("wrOn").checked, seconds: Math.max(5, Math.min(300, Math.round(+$("wrSec").value || 20))),
@@ -345,7 +345,7 @@ async function submitGate() {
 }
 
 // on/off state labels next to toggles
-const TOGGLES = ["detours", "adultRemote", "tnOn", "tnTrusted", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
+const TOGGLES = ["detours", "adultRemote", "tnOn", "tnTrusted", "tnPrivate", "tnPopup", "vbRecs", "vbEnd", "vbAuto", "vbInstead", "vbSkip", "vbAutoSkip", "vbOutro", "vbCheck", "vbDoor", "wrOn", "adultBypass", "sfPrePlay", "sfSwipe", "adultSafe", "pvSwap", "exOn", "exGrey", "adultSearch", "adultGrey", "pvOn", "pvGifs", "pvAll", "adultDetect", "proxyOn", "escOn", "dwellOn", "churnOn", "lnOn", "lockReset", "autoBlock", "adult", "intentOn", "srcOn", "sfOn", "sfPortrait", "sfBlockUrls", "fbAll", "fbLinks", "revealOn", "pgOn"];
 
 // ---- export / import --------------------------------------------------------
 async function exportSettings() {
@@ -414,6 +414,9 @@ $("importBtn")?.addEventListener("click", () => $("importFile").click());
 $("importFile")?.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importSettings(f); e.target.value = ""; });
 try { $("verLabel").textContent = "v" + chrome.runtime.getManifest().version; } catch (_) {}
 $("save").addEventListener("click", save);
+// private tabs need the browser's own permission as well
+async function privateNote() { const n = $("tnPrivateNote"); if (!n) return; let ok = true; try { ok = await chrome.extension.isAllowedIncognitoAccess(); } catch (_) {} n.hidden = ok || !$("tnPrivate").checked; }
+$("tnPrivate").addEventListener("change", privateNote); addEventListener("focus", privateNote); setTimeout(privateNote, 600);
 $("tnOpen")?.addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("pages/tabnight.html?try=1") }));
 $("saveM")?.addEventListener("click", save);
 $("jump")?.addEventListener("change", () => { const t = document.getElementById($("jump").value); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });

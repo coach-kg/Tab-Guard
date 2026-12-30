@@ -1302,7 +1302,7 @@ async function tabNightBreak(windowId, tabUrl) {
     const day = tabNightDay();
     if (!day) return;
     if ((await chrome.storage.local.get(TAB_NIGHT_KEY))[TAB_NIGHT_KEY] === day) return;
-    // only an incognito window: the page opens in a normal one (it never lists private tabs)
+    // only an incognito window: the page opens in a normal one 
     let win = windowId;
     try { const w = win != null ? await chrome.windows.get(win) : null; if (!w || w.incognito) win = undefined; } catch (_) { win = undefined; }
     const opts = { url: chrome.runtime.getURL(TAB_NIGHT_PAGE), active: true };

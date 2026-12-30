@@ -5,6 +5,10 @@
 // blocks (the old wording is in the git history and docs/texts-before-1.41.md).
 
 const en = {
+  tn_tagPrivate: "private",
+  tn_winPrivate: "Private window",
+  o_l_tnPrivate: "Show private tabs too",
+  o_n_tnPrivate: "Your browser still has to allow this: open its extensions page, choose Tab Guard and allow private windows.",
   tn_lead: "What do you still need tomorrow?",
   tn_dayLead: "What should stay open?",
   tn_none: "No other tab is open.",
@@ -600,6 +604,10 @@ const en = {
 };
 
 const de = {
+  tn_tagPrivate: "privat",
+  tn_winPrivate: "Privates Fenster",
+  o_l_tnPrivate: "Private Tabs auch zeigen",
+  o_n_tnPrivate: "Dein Browser muss das noch erlauben: Öffne die Erweiterungsseite, wähle Tab Guard und erlaube private Fenster.",
   tn_lead: "Was brauchst du morgen noch?",
   tn_dayLead: "Was soll geöffnet bleiben?",
   tn_none: "Es ist kein anderer Tab geöffnet.",
@@ -1195,6 +1203,10 @@ const de = {
 };
 
 const fr = {
+  tn_tagPrivate: "privé",
+  tn_winPrivate: "Fenêtre privée",
+  o_l_tnPrivate: "Montrer aussi les onglets privés",
+  o_n_tnPrivate: "Ton navigateur doit encore l’autoriser : ouvre la page des extensions, choisis Tab Guard et autorise les fenêtres privées.",
   tn_lead: "De quoi as-tu encore besoin demain ?",
   tn_dayLead: "Qu’est-ce qui doit rester ouvert ?",
   tn_none: "Aucun autre onglet n’est ouvert.",
@@ -1790,6 +1802,10 @@ const fr = {
 };
 
 const es = {
+  tn_tagPrivate: "privada",
+  tn_winPrivate: "Ventana privada",
+  o_l_tnPrivate: "Mostrar también las pestañas privadas",
+  o_n_tnPrivate: "Tu navegador aún debe permitirlo: abre la página de extensiones, elige Tab Guard y permite las ventanas privadas.",
   tn_lead: "¿Qué necesitas todavía mañana?",
   tn_dayLead: "¿Qué debe quedar abierto?",
   tn_none: "No hay ninguna otra pestaña abierta.",
@@ -2385,6 +2401,10 @@ const es = {
 };
 
 const ro = {
+  tn_tagPrivate: "privat",
+  tn_winPrivate: "Fereastră privată",
+  o_l_tnPrivate: "Arată și filele private",
+  o_n_tnPrivate: "Browserul trebuie să permită asta: deschide pagina extensiilor, alege Tab Guard și permite ferestrele private.",
   tn_lead: "De ce mai ai nevoie mâine?",
   tn_dayLead: "Ce rămâne deschis?",
   tn_none: "Nu este deschisă nicio altă filă.",
