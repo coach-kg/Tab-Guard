@@ -5,7 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab Guard</title>
 <link rel="stylesheet" href="../assets/fonts.css">
-<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
+<style>
+  /* the settings have their own, warmer tones */
+  :root {
+    color-scheme: dark;
+    --bg: #15161f;
+    --panel: #1d1e29;
+    --panel-2: #14151d;
+    --line: rgba(255,250,240,.07);
+    --line-2: rgba(255,250,240,.15);
+    --ink: #efece6;
+    --muted: #b4b1b5;
+    --faint: #a19ea6;
+    --accent: #ecd3a0;      /* the one light: only for what leads on */
+    --on-accent: #2a2114;
+    --tea: #a3b877;         /* switched on */
+    --ok: #a3b877;
+    --warn: #e3b778;
+    --bad: #e79a8b;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .head { font-weight: 700; letter-spacing: -.02em; }
+h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
   body { max-width: 940px; margin: 0 auto; padding: 40px 22px 80px; font-size: 15.5px; line-height: 1.5; }
   header { margin-bottom: 20px; }
 

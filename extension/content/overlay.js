@@ -33,70 +33,60 @@ export function showIntervention(opts, onResult) {
   (document.documentElement).appendChild(host);
   const root = host.attachShadow({ mode: "open" });
 
-  const calm = globalThis.TGCalm;
+  const accent = opts.late ? "#8b5cf6" : "#3b82f6";
   setHTML(root, `
-    <style>${calm.css()}
-      .ring { width: 150px; height: 150px; margin: 0 auto 20px; position: relative; display: grid; place-items: center; }
-      .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; }
-      .track { stroke: rgba(255,250,240,.1); } .prog { stroke: #e6decf; stroke-linecap: round; }
-      .breath { position: relative; font-size: 16px; color: #b4b1b5; }
-      .c p { margin-bottom: 18px; }
-      input { width: 100%; font: inherit; text-align: center; min-height: 52px; padding: 0 40px; border: 0; border-radius: 18px; background: rgba(255,250,240,.08); color: #efece6; }
-      input::placeholder { color: #a19ea6; }
-      .btns { margin-top: 22px; } .quiet.ok:disabled { color: #a3b877; opacity: 1; }
-      .late { color: #b4b1b5; font-size: 15px; margin-bottom: 14px; }
-      .sources { margin: 18px 0 0; } .sources .lbl { font-size: 15px; color: #a19ea6; margin-bottom: 8px; }
-      .src { display: inline-block; margin: 3px; padding: 9px 16px; font-size: 15px; background: rgba(255,250,240,.08); border-radius: 20px; cursor: pointer; } .src:hover { background: rgba(255,250,240,.15); }
-      .iw { position: relative; } .iw .tick { position: absolute; right: 16px; top: 14px; color: #a3b877; opacity: 0; transition: opacity .4s; pointer-events: none; } .iw.ok .tick { opacity: .9; }
+    <style>
+      :host { all: initial; }
+      .wrap { position: fixed; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: 16px 0; box-sizing: border-box;
+        background: rgba(10,12,18,.72); backdrop-filter: blur(14px);
+        font: 16px/1.5 ${globalThis.TGUi.FAMILY}; color: #f4f6fb; overflow-y: auto; }
+      ${globalThis.TGUi.DIAL_CSS} .dial { width: 164px; height: 164px; margin-bottom: 10px; }
+      .card { width: min(92vw, 460px); box-sizing: border-box; text-align: center; padding: 22px 28px 24px;
+        background: #12151f; border: 1px solid #232838; border-radius: 22px;
+        box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+      h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+      .sub { margin: 0 0 12px; font-size: 15.5px; color: #aeb6c8; text-wrap: pretty; }
+      .reason { font: 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: #8b93a7; margin-bottom: 16px; }
+      input { width: 100%; box-sizing: border-box; font-family: inherit; padding: 12px 14px; margin-bottom: 16px;
+        background: #0d1017; border: 1px solid #2a3042; border-radius: 12px; color: #f4f6fb; font-size: 15px; }
+      input::placeholder { color: #8b93a7; } input:focus { outline: none; border-color: #6f9dff; }
+      .btns { display: flex; flex-direction: column; gap: 8px; }
+      button { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600;
+        cursor: pointer; font-family: inherit; }
+      .close { background: ${accent}; color: white; }
+      .break { background: #1b2130; color: #cdd4e4; }
+      .continue { background: transparent; color: #aeb6c8; border: 1px solid #2a3042; }
+      .continue:disabled { color: #8b93a7; cursor: default; } .continue.ok:disabled { color: #6fbf8a; }
+      .late { color: #c4b5fd; font-size: 14px; margin-bottom: 10px; }
+      .sources { margin: 4px 0 14px; }
+      .sources .lbl { font-size: 14px; color: #8b93a7; margin-bottom: 8px; }
+      .src { display: inline-block; margin: 3px; padding: 7px 12px; font-size: 13px; color: #cdd4e4;
+        background: #171c28; border: 1px solid #2a3042; border-radius: 999px; cursor: pointer; }
+      .src:hover { border-color: ${accent}; color: #fff; }
+      .iw { position: relative; }
+      .iw input { padding-right: 38px; }
+      .iw .tick { position: absolute; right: 14px; top: 12px; font-size: 15px; line-height: 1.4; color: #6fbf8a; opacity: 0; transition: opacity .4s; pointer-events: none; }
+      .iw.ok .tick { opacity: .9; }
     </style>
-    <div class="w">${calm.land()}
-      <div class="c">
+    <div class="wrap">
+      <div class="card">
         ${opts.late ? `<div class="late">${tr("ov_late")}</div>` : ''}
-        <div class="ring">
-          <svg width="128" height="128" viewBox="0 0 128 128">
-            <circle class="track" cx="64" cy="64" r="58" fill="none" stroke-width="4"/>
-            <circle class="prog" cx="64" cy="64" r="58" fill="none" stroke-width="4"
-              stroke-dasharray="364.4" stroke-dashoffset="0"/>
-          </svg>
-          <div class="breath">${tr("ov_breathe")}</div>
-        </div>
-        <h1 id="q">${opts.mode === "pause" ? tr("ov_pauseTitle") : escapeHtml(opts.question || tr("ov_question"))}</h1>
-        <p>${escapeHtml(opts.reason || tr(opts.mode === "pause" ? "ov_pauseSub" : "ov_intentSub"))}</p>
-        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" aria-labelledby="q" placeholder="${escapeHtml(tr("wr_ph"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ''}
+        <div id="dial"></div>
+        <h1>${opts.mode === "pause" ? tr("ov_pauseTitle") : tr("ov_oneMoment")}</h1>
+        <p class="sub">${opts.mode === "pause" ? tr("ov_pauseSub") : tr("ov_intentSub")}</p>
+        <div class="reason">${escapeHtml(opts.reason || "")}</div>
+        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" placeholder="${escapeHtml(opts.question || tr("ov_question"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ''}
         ${sourcesHtml(opts.betterSources, tr("ov_sources"))}
         <div class="btns">
-          <button class="main" id="close">${tr("ov_close")}</button>
-          <button class="quiet" id="break">${tr("ov_break")}</button>
-          <button class="quiet" id="continue" disabled>${tr("ov_continue")}</button>
+          <button class="close" id="close">${tr("ov_close")}</button>
+          <button class="break" id="break">${tr("ov_break")}</button>
+          <button class="continue" id="continue" disabled>${tr("ov_continue")}</button>
         </div>
       </div>
     </div>`);
 
-  // Breathing animation: the outline fills on the inhale, holds full, empties
-  // on the exhale — looping, so you can actually see the cadence and follow it.
-  const C = 364.4;                    // circle circumference (r = 58)
-  const IN = 4000, HOLD = 2000, OUT = 6000; // ms per phase (4-2-6, calming)
-  const CYCLE = IN + HOLD + OUT;
-  const prog = root.querySelector(".prog");
-  const svg = root.querySelector(".ring svg");
-  const breath = root.querySelector(".breath");
-  prog.style.strokeDashoffset = String(C); // start empty
-  const labels = { in: tr("ov_in"), hold: tr("ov_hold"), out: tr("ov_out") };
-  let breatheRaf = null;
-  const start = performance.now();
-  function frame(now) {
-    const pos = (now - start) % CYCLE;
-    let p, phase; // p = fill 0..1
-    if (pos < IN) { p = pos / IN; phase = "in"; }
-    else if (pos < IN + HOLD) { p = 1; phase = "hold"; }
-    else { p = 1 - (pos - IN - HOLD) / OUT; phase = "out"; }
-    prog.style.strokeDashoffset = String(C * (1 - p));
-    const scale = 0.82 + 0.18 * p;                 // gentle grow/shrink
-    svg.style.transform = `rotate(-90deg) scale(${scale.toFixed(3)})`;
-    breath.textContent = labels[phase];
-    breatheRaf = requestAnimationFrame(frame);
-  }
-  breatheRaf = requestAnimationFrame(frame);
+  const ui = globalThis.TGUi; ui.font();
+  const stopDial = ui.dial(root.querySelector("#dial"), { in: tr("wr_in"), hold: tr("wr_hold"), out: tr("wr_out") });
 
   // "Continue anyway" stays locked until the breath finishes + friction delay
   const cont = root.querySelector("#continue");
@@ -136,7 +126,7 @@ export function showIntervention(opts, onResult) {
   }
 
   function finish(action) {
-    if (breatheRaf) cancelAnimationFrame(breatheRaf); clearInterval(tick);
+    stopDial(); clearInterval(tick);
     removeIntervention();
     onResult(action);
   }

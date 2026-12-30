@@ -20,6 +20,7 @@ function closeSoon(ms) {
   const cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
   const st = await msg({ type: "EXIT_STATUS" });
+  document.getElementById("ico").replaceChildren(document.importNode(new DOMParser().parseFromString(globalThis.TGUi.icon("wait"), "text/html").body.firstChild, true));
   const halve = st.resetMode !== "full";
   document.title = "Tab Guard, " + t(LANG, kind === "pause" ? "pauseP" : (halve ? "resetHalve" : "resetPressure")).replace(/…$/, "");
   $("title").textContent = t(LANG, kind === "pause" ? "ex_titlePause" : (halve ? "ex_titleHalve" : "ex_titleReset"));
@@ -30,7 +31,7 @@ function closeSoon(ms) {
   if (!p || p.kind !== kind) {
     // nothing waiting: this page only continues a wait started in the popup
     $("title").textContent = t(LANG, "ex_noWait");
-    document.querySelector(".bar").style.visibility = "hidden";
+    document.querySelector(".bar").style.display = "none";
     $("cancel").textContent = t(LANG, "ex_close");
     $("cancel").onclick = () => closeSoon(0);
     return;
@@ -52,6 +53,7 @@ function closeSoon(ms) {
     const now = Date.now();
     const frac = Math.min(1, Math.max(0, (now - start) / total));
     $("fill").style.width = (frac * 100).toFixed(1) + "%";
+    $("pct").textContent = Math.floor(frac * 100) + " %";
     const left = Math.max(0, Math.ceil((p.readyAt - now) / 1000));
     $("left").textContent = t(LANG, "ex_left", { s: left });
     if (frac >= 1) {

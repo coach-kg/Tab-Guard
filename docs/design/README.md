@@ -9,13 +9,14 @@ How the look of Tab Guard changes, with pictures from the running code (example 
 3. **Shown when needed.** A filter with one choice, a tick box without effect, a number that tells nothing: left out. Details such as a window's name appear on hover.
 4. **Space first, then tone, then a line.** Space groups. If that is not enough, a slightly lighter surface does. A line is the last resort, and there are no boxes inside boxes.
 5. **Colour means chosen.** Site icons are grey in the list and get their colour back when a tab is kept.
-6. **The surroundings carry the mood, the controls stay quiet.** The landscape follows the hour: day, dusk, night, dawn. It never moves and never competes with text.
+6. **Each place keeps its own mood.** The landscape that follows the hour belongs to the tab page alone, where the day ends. Everything else is Tab Guard’s dark look: near-black blue, thin line icons, numbers and small notes in mono.
 7. **Things glide from where they were.** A tab moves to its new place, so the eye does not have to search. Nothing blinks, and with reduced motion nothing moves.
 8. **Undo instead of asking.** No “Are you sure?”. What was closed can be brought back in one press.
 9. **Soft, but readable.** Warm off-white on dusk instead of white on black. Even the faintest text keeps a contrast of 4.5 to 1.
-10. **One typeface.** Atkinson Hyperlegible everywhere. Headlines use the regular cut with a hair more stroke; size and space make the hierarchy, not heavy weights.
-11. **Words say what happens.** “Close 8 tabs” instead of “Close all others (8)”.
-12. **One small thing with care.** A tea bowl that steams, or the moon in its real phase. One per screen is enough.
+10. **One typeface.** Atkinson Hyperlegible everywhere, also in pauses shown on websites. Headlines are bold; only the tab page uses a lighter cut.
+11. **It was your decision.** “Blocked by you”, “just as you set it up”: a block should remind you of a choice, never feel like losing control. The emergency way stays in plain sight.
+12. **Words say what happens.** “Close 8 tabs” instead of “Close all others (8)”.
+13. **One small thing with care.** A tea bowl that steams, the moon in its real phase, a dial that breathes with you. One per screen is enough.
 
 ## The tab page
 
@@ -95,6 +96,19 @@ The rules above, carried over from the tab page to everything else. Block pages 
 The popup before, and now in four situations. The lit button is the one that helps right then:
 
 ![](app/1.53.0-popup.webp)
+
+### 1.53.1, 30 December 2026
+A step back: the landscape did not suit the rest of the app. The dark look with blue light and mono numbers returns, the pause is a pop-up again, and the softer, longer questions are back. What stays from 1.53.0: the settings, line icons, one lit button, and a popup that starts with the site.
+
+| | 1.53.0 | 1.53.1 |
+|---|---|---|
+| Blocked site | ![](app/1.53.0-blocked.webp) | ![](app/1.53.1-blocked.webp) |
+| Cooldown | ![](app/1.53.0-cooldown.webp) | ![](app/1.53.1-cooldown.webp) |
+| Waiting room | ![](app/1.53.0-waitroom.webp) | ![](app/1.53.1-waitroom.webp) |
+| Pause on a website | ![](app/1.53.0-pause.webp) | ![](app/1.53.1-pause.webp) |
+| Introduction | ![](app/1.53.0-welcome.webp) | ![](app/1.53.1-welcome.webp) |
+
+![](app/1.53.1-popup.webp)
 
 ## Next
 

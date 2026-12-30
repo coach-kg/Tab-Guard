@@ -24,25 +24,29 @@ async function boot() {
   const L = info.lang || "auto";
   const site = host.replace(/^www\./, "");
   document.title = t(L, "wr_tab", { host: site });
-  $("title").textContent = t(L, "wr_title", { host: site });
-  $("why").setAttribute("aria-label", $("title").textContent);
+  const title = $("title");
+  // two ways of saying it, taking turns at random
+  title.textContent = t(L, Math.random() < 0.5 ? "wr_title" : "wr_title2", { host: "\u0000" });
+  // the host in bold, inside the translated sentence
+  const [a, b] = title.textContent.split("\u0000");
+  const strong = document.createElement("b"); strong.className = "host"; strong.textContent = site;
+  title.replaceChildren(document.createTextNode(a || ""), strong, document.createTextNode(b || ""));
+  $("sub").textContent = t(L, "wr_sub");
+  $("q").textContent = t(L, "wr_q");
   $("why").placeholder = t(L, "wr_ph");
   $("back").textContent = t(L, "wr_back");
   $("note").textContent = t(L, "wr_note", { host: site, m: info.openMinutes });
 
   const end = Date.now() + (info.leftMs ?? info.seconds * 1000);
   const open = $("open");
-  let phase = 0;
-  const cues = [t(L, "wr_in"), t(L, "wr_out")];
   const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    $("count").textContent = left > 0 ? String(left) : "✓";
     open.textContent = left > 0 ? t(L, "wr_openIn", { s: left }) : t(L, "wr_open");
-    open.disabled = left > 0; $("note").hidden = left > 0; $("cue").style.visibility = left > 0 ? "" : "hidden";
+    open.disabled = left > 0;
     return left;
   };
-  const cue = () => { $("cue").textContent = cues[phase % 2]; phase++; };
-  cue(); setInterval(cue, 4000);
+  $("dialcss").textContent = globalThis.TGUi.DIAL_CSS;
+  globalThis.TGUi.dial($("dial"), { in: t(L, "wr_in"), hold: t(L, "wr_hold"), out: t(L, "wr_out") }, "#b69bff");
   tick();
   const iv = setInterval(() => { if (tick() <= 0) clearInterval(iv); }, 250);
 

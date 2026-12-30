@@ -133,22 +133,22 @@
   }
   const CSS = `
     *{box-sizing:border-box} .w{position:absolute;inset:0;display:flex;align-items:safe center;justify-content:center;overflow-y:auto;padding:16px;
-      background:rgba(20,21,30,.95);backdrop-filter:blur(6px);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#efece6}
-    .b{width:min(480px,100%);text-align:center} h2{font-size:23px;font-weight:500;margin:0 0 6px;line-height:1.25} p{margin:2px 0 12px;color:#b4b1b5;font-size:15px}
+      background:rgba(8,10,15,.9);backdrop-filter:blur(6px);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1f4fa}
+    .b{width:min(480px,100%);text-align:center} h2{font-size:21px;margin:0 0 6px;line-height:1.25} p{margin:2px 0 12px;color:#a4adc0;font-size:15px}
     .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-    button{font:inherit;font-weight:700;border-radius:22px;padding:10px 20px;min-height:44px;cursor:pointer;border:0;background:rgba(255,250,240,.09);color:#efece6}
-    button:hover{background:rgba(255,250,240,.15)} button.gold,button.gold:hover{background:#ecd3a0;border-color:#ecd3a0;color:#2a2114} button.ghost{background:transparent;color:#b4b1b5}
-    button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #efece6;outline-offset:2px} input:focus-visible{outline:1.5px solid rgba(255,250,240,.35);outline-offset:0}
-    input{width:100%;font:inherit;font-size:16px;color:#efece6;background:#14151d;border:0;border-radius:14px;padding:11px 14px;text-align:center;margin-top:8px}
+    button{font:inherit;font-weight:700;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #2a3042;background:#12151f;color:#f1f4fa}
+    button:hover{border-color:#6f9dff} button.gold{background:#f5c66e;border-color:#f5c66e;color:#231a07} button.ghost{background:transparent;color:#a4adc0}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #6f9dff;outline-offset:2px}
+    input{width:100%;font:inherit;font-size:16px;color:#f1f4fa;background:#0d1017;border:1px solid #2a3042;border-radius:10px;padding:9px 12px;text-align:center;margin-top:8px}
     ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;text-align:left}
-    li{padding:9px 12px;border-radius:12px;background:rgba(255,250,240,.07);font-size:15px}
-    li a{color:#efece6;text-decoration:none} li a:hover{text-decoration:underline} li a::after{content:" ↗";color:#a19ea6}
-    .lbl{font-size:14px;color:#a19ea6;margin:0 0 4px} .small{font-size:13px;color:#a19ea6;margin-top:10px}
+    li{padding:9px 12px;border:1px solid #2a3042;border-radius:12px;background:#12151fd9;font-size:15px}
+    li a{color:#f1f4fa;text-decoration:none} li a:hover{text-decoration:underline} li a::after{content:" ↗";color:#8b93a7}
+    .lbl{font-size:14px;color:#8b93a7;margin:0 0 4px} .small{font-size:13px;color:#8b93a7;margin-top:10px}
     .foot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:8px}
-    .foot button{background:none;border:0;color:#a19ea6;font-weight:400;font-size:14px;min-height:36px;padding:0 4px}
+    .foot button{background:none;border:0;color:#8b93a7;text-decoration:underline;font-weight:400;font-size:14px;min-height:36px;padding:0 4px}
     .foot button[disabled]{text-decoration:none;cursor:default}
     .foot form{display:flex;gap:6px;width:100%} .foot input{margin:0;text-align:left}
-    .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:transparent;color:#a19ea6;font-size:16px;padding:0}
+    .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:transparent;color:#8b93a7;font-size:16px;padding:0}
     .x:hover{color:#fff;background:#ffffff14}`;
   function show(build) {
     const r = overlay(); if (!r) return null;

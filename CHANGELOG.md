@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.53.1
+- Tab Guard's dark look is back on the block pages, pauses, popup and introduction. The landscape belongs to the tab page alone.
+- Texts speak of your decision again: “just as you set it up”, “You put … on your blocklist”. The softer, longer questions are back, and the emergency way is in plain sight.
+- The pause on websites is a pop-up again, with a new breathing dial: its marks rise as you breathe in, hold, and sink as you breathe out.
+- Pauses on websites use Atkinson too, and headlines are bold again.
+
 ## 1.53.0
 - The whole app now has the calm look of the tab page: block pages, waiting room, pauses on websites, popup, introduction and settings. One question, one lit button, and a landscape that follows the hour.
 - Block pages and pauses light up the way out. Why a site is blocked and how to undo it is behind “More”.

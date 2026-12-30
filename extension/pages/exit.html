@@ -2,29 +2,40 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab Guard</title>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/calm.css">
-<script src="../src/calm.js"></script>
-<style>
-  .bar { height: 6px; border-radius: 99px; background: rgba(255,250,240,.1); overflow: hidden; margin: 26px 0 10px; }
-  .fill { height: 100%; width: 0; border-radius: 99px; background: #d9d3c6; transition: width .25s linear; }
-  .flavor:empty, #left:empty { display: none; }
-  .flavor { min-height: 3em; margin: 26px auto 26px !important; max-width: 400px; transition: opacity .5s; }
+<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font: 16px/1.6 "Atkinson", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1a2233, #0b0e15); color: #e8ebf2; }
+  .card { text-align: center; width: min(520px, calc(100vw - 32px)); padding: 32px 0; }
+  .ico { height: 40px; margin-bottom: 14px; }
+  h1 { font-size: 27px; margin: 0 0 26px; letter-spacing: -.01em; }
+  .bar { height: 14px; border-radius: 99px; background: #1b2131; overflow: hidden; border: 1px solid #2a3042; }
+  .fill { height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #6f9dff, #8b5cf6); transition: width .25s linear; }
+  .meta { display: flex; justify-content: space-between; margin-top: 8px; font: 13.5px var(--mono); color: #8b93a7; }
+  .flavor { min-height: 3.4em; margin: 26px auto 0; max-width: 440px; color: #9aa3b6; transition: opacity .5s; }
+  .row { margin-top: 26px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button { font: 600 15px "Atkinson", system-ui, sans-serif; padding: 11px 22px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #2a3042; background: transparent; color: #9aa3b6; }
+  button.go { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
 </style>
+<script src="../src/ui.js"></script>
 </head>
-<body class="calm">
-<div class="land" data-calm="land" aria-hidden="true"></div>
-  <main class="card">
-    <div class="glyph" data-calm="cup"></div>
-    <h1 class="head" id="title"></h1>
+<body>
+  <div class="card">
+    <div class="ico" id="ico"></div>
+    <h1 id="title"></h1>
     <div class="bar"><div class="fill" id="fill"></div></div>
-    <p class="small" id="left"></p>
+    <div class="meta"><span id="left"></span><span id="pct"></span></div>
     <p class="flavor" id="flavor"></p>
-    <button class="main" id="cancel" type="button"></button>
-    <button class="quiet" id="go" type="button" style="display:none"></button>
-  </main>
+    <div class="row">
+      <button class="go" id="go" style="display:none"></button>
+      <button id="cancel"></button>
+    </div>
+  </div>
   <script src="exit.js" type="module"></script>
 </body>
 </html>

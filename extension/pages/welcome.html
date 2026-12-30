@@ -8,7 +8,7 @@
 <style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
   body { margin: 0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center;
     padding: clamp(20px, 6vh, 64px) 16px 40px; font-size: 15.5px; line-height: 1.55;
-    background: radial-gradient(1200px 600px at 50% -10%, #20262b, var(--bg) 70%); }
+    background: radial-gradient(1200px 600px at 50% -10%, #1a2233, var(--bg) 70%); }
   .wrap { width: min(100%, 640px); }
   .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
   .brand { font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
@@ -37,7 +37,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { font: inherit; font-size: 13.5px; padding: 7px 12px; border-radius: 99px; cursor: pointer;
     border: 1px solid var(--line-2); background: var(--panel-2); color: var(--muted); }
-  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: rgba(236,211,160,.14); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: rgba(111,157,255,.14); }
   .chip[aria-pressed="true"]::before { content: "✓ "; color: var(--accent); }
   .add { display: flex; gap: 8px; margin-top: 10px; }
   .add input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 10px;
@@ -47,43 +47,27 @@
   .row label { font-weight: 700; }
   .sw { position: relative; width: 46px; height: 26px; flex: 0 0 auto; }
   .sw input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
-  .sw span { position: absolute; inset: 0; background: rgba(255,250,240,.1); border: 1.5px solid transparent; border-radius: 99px; transition: .18s; }
-  .sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #a19ea6; border-radius: 50%; transition: .18s; }
-  .sw input:checked + span { background: rgba(236,211,160,.28); border-color: var(--accent); }
+  .sw span { position: absolute; inset: 0; background: #1a1f2c; border: 1.5px solid #3a4256; border-radius: 99px; transition: .18s; }
+  .sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #8b93a7; border-radius: 50%; transition: .18s; }
+  .sw input:checked + span { background: rgba(111,157,255,.28); border-color: var(--accent); }
   .sw input:checked + span::after { transform: translateX(20px); background: var(--accent); }
   /* own chevron in the accent colour with room on the right, like the settings page */
   select { font: inherit; font-size: 14px; padding: 7px 38px 7px 12px; border-radius: 10px; border: 1px solid var(--line-2); color: var(--ink);
     -webkit-appearance: none; appearance: none; cursor: pointer;
-    background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a19ea6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 14px 14px; }
+    background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f9dff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 14px 14px; }
   .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
   .btn { font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none; text-align: center; }
-  .primary { background: var(--accent); color: #2a2114; }
+  .primary { background: var(--accent); color: #06122e; }
   .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line-2); }
   .ghost[hidden] { visibility: hidden; display: inline-block; }
   .small { color: var(--faint); font-size: 13px; margin-top: 14px; }
   .later { color: var(--faint); font-size: 13px; margin: 6px 0 0; }
   @media (max-width: 480px) { .nav { flex-direction: column-reverse; } .nav .btn { width: 100%; } .ghost[hidden] { display: none; } }
-
-  /* ---- 1.53: calmer ---- */
-  body { background: var(--h3); font-size: 16.5px; }
-  .land { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--s1), var(--s2) 46%, var(--s3) 88%); }
-  .land svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 30%; min-height: 180px; }
-  h1 { font-size: clamp(27px, 5vw, 36px); } .lead { font-size: 18px; }
-  .item, .card { border: 0; background: rgba(255,250,240,.055); border-radius: 20px; } .item { padding: 18px 20px; } .card { padding: 20px 22px; }
-  .item .ic, .card h2 .ic { color: var(--faint); } .ic svg { width: 21px; height: 21px; display: block; margin-top: 1px; }
-  .item span:not(.ic), .card p { font-size: 15.5px; } .small, .later { font-size: 15px; }
-  .chip, .add input, select { border-color: transparent; background-color: rgba(255,250,240,.07); } .chip { font-size: 15px; min-height: 40px; padding: 7px 15px; }
-  .chip[aria-pressed="true"] { border-color: transparent; background: rgba(163,184,119,.2); } .chip[aria-pressed="true"]::before { color: var(--tea); }
-  .dots i.on { background: var(--ink); } .dots i { background: rgba(255,250,240,.14); }
-  .btn { border-radius: 25px; min-height: 48px; } .ghost { border-color: transparent; font-weight: 400; } .add .ghost { background: rgba(255,250,240,.07); }
-  .sw span { border: 0; } .sw span::after { top: 4px; left: 4px; background: #d9d3c6; }
-  .sw input:checked + span { background: var(--tea); } .sw input:checked + span::after { background: #14151d; }
-  .sw input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .item .ic, .card h2 .ic { color: var(--accent); } .ic svg { width: 21px; height: 21px; display: block; margin-top: 1px; }
+  .item span:not(.ic), .card p { font-size: 15px; }
 </style>
-<script src="../src/calm.js"></script>
 </head>
 <body>
-  <div class="land" data-calm="land" aria-hidden="true"></div>
   <div class="wrap">
     <div class="top">
       <div class="brand"><img src="../assets/icon128.png" alt=""> Tab Guard</div>
@@ -94,7 +78,7 @@
     </div>
 
     <section class="step" data-step="0">
-      <h1 class="head" data-i18n="w_h1">Browse on purpose, not on autopilot.</h1>
+      <h1 data-i18n="w_h1">Browse on purpose, not on autopilot.</h1>
       <p class="lead" data-i18n="w_lead"></p>
       <div class="items">
         <div class="item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg></span><div><b data-i18n="w_i1t"></b><span data-i18n="w_i1"></span></div></div>
@@ -105,7 +89,7 @@
     </section>
 
     <section class="step" data-step="1">
-      <h1 class="head" data-i18n="w_h2"></h1>
+      <h1 data-i18n="w_h2"></h1>
       <p class="lead" data-i18n="w_lead2"></p>
       <div class="card">
         <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/><path d="m18 15-2-2"/><path d="m15 18-2-2"/></svg></span><span data-i18n="o_h_trusted"></span></h2>
@@ -121,7 +105,7 @@
     </section>
 
     <section class="step" data-step="2">
-      <h1 class="head" data-i18n="w_h3"></h1>
+      <h1 data-i18n="w_h3"></h1>
       <p class="lead" data-i18n="w_lead3"></p>
       <div class="card">
         <div class="row"><h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span data-i18n="o_h_jug"></span></h2><label class="sw"><input type="checkbox" id="adult"><span></span></label></div>
@@ -138,7 +122,7 @@
     </section>
 
     <section class="step" data-step="3">
-      <h1 class="head" data-i18n="w_h4"></h1>
+      <h1 data-i18n="w_h4"></h1>
       <p class="lead" data-i18n="w_lead4"></p>
       <div class="card">
         <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span data-i18n="o_h_lock"></span></h2>

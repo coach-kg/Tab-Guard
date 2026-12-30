@@ -35,15 +35,12 @@ async function boot() {
   const cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
   const $ = (id) => document.getElementById(id), h1 = document.querySelector("h1");
-  $("nudge").textContent = t(LANG, Math.random() < 0.5 ? "cd_nudgeQ1" : "cd_nudgeQ2");
-  // the why and the way to undo it wait behind one quiet word
-  $("moreBtn").textContent = t(LANG, "cd_more");
-  $("moreBtn").addEventListener("click", () => { const open = $("box").hidden; $("box").hidden = !open; $("moreBtn").setAttribute("aria-expanded", String(open)); });
-
+  const say = (text) => { const el = $("lead"); el.replaceChildren(); text.split(host || "\u0000").forEach((part, i) => { if (i) { const b = document.createElement("b"); b.className = "host"; b.textContent = host; el.append(b); } el.append(part); }); };
+  $("nudge").textContent = t(LANG, "cd_nudge") + " " + t(LANG, Math.random() < 0.5 ? "cd_nudgeQ1" : "cd_nudgeQ2");
   const adultish = reason === "adult" || reason === "unfiltered" || reason === "proxy" || reason === "remote";
   const hard = adultish || reason === "temp" || reason === "blocked" || reason === "import";
+  setHTML($("ico"), globalThis.TGUi.icon(reason === "proxy" || reason === "remote" ? "detour" : adultish ? "shield" : hard ? "ban" : "wait"));
   if (hard) {
-    globalThis.TGCalm.put($("glyph"), globalThis.TGCalm.stones());
     const until = +params.get("until") || 0;
     // a temporary block runs out by itself: then the way on appears here
     if (reason === "temp" && until && target) {
@@ -60,16 +57,16 @@ async function boot() {
     $("timer").hidden = true;
     // opened by way of a translator, an archive or another front end
     const via = params.get("via");
-    $("lead").textContent = (via ? t(LANG, "cd_via", { host, via }) + " " : "") + t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy", remote: "cd_reasonRemote" }[reason] || "cd_reasonBlock", { host: host || t(LANG, "cd_thisSite") });
+    say((via ? t(LANG, "cd_via", { host, via }) + " " : "") + t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy", remote: "cd_reasonRemote" }[reason] || "cd_reasonBlock", { host: host || t(LANG, "cd_thisSite") }));
     // how to undo it, only where that is possible, and said as it is
     const locked = !!(cfg.lock && cfg.lock.enabled);
     const hintKey = reason === "proxy" ? "cd_hintProxy" : (reason === "unfiltered" || reason === "temp") ? "" : locked ? "cd_hintLock" : "cd_hintNoLock";
-    if (hintKey) { $("hint").textContent = t(LANG, hintKey); $("more").hidden = false; }
+    if (hintKey) $("hint").textContent = t(LANG, hintKey);
   } else {
     h1.textContent = t(LANG, "cd_cooldown");
-    $("lead").textContent = (host || t(LANG, "cd_thisSite")) + t(LANG, "cd_lead");
+    say((host || t(LANG, "cd_thisSite")) + t(LANG, "cd_lead"));
     const why = reason === "escalated" ? "cd_escalated" : reason === "locked" ? "cd_lockedReason" : "";
-    if (why) { $("reason").textContent = t(LANG, why); $("more").hidden = false; }
+    if (why) $("reason").textContent = t(LANG, why);
     tick(); setInterval(tick, 1000);
   }
 
@@ -100,7 +97,7 @@ async function offerWaysOut() {
   brk.addEventListener("click", startBreak);
   const lt = await lastTab();
   // the light falls on the way out, never on the way back in
-  if (!lt) { brk.className = "main"; return; }
+  if (!lt) { brk.className = "go"; return; }
   back.textContent = t(LANG, "cd_back");
   back.hidden = false;
   back.addEventListener("click", async () => {
@@ -111,7 +108,7 @@ async function offerWaysOut() {
 const BREAK_MS = 5 * 60 * 1000;
 function startBreak() {
   const card = document.querySelector(".card");
-  setHTML(card, `<div class="glyph">${globalThis.TGCalm.cup()}</div><h1 class="head" id="bt"></h1><p id="bs"></p><div class="timer" id="bm"></div>`);
+  setHTML(card, `<div class="ico">${globalThis.TGUi.icon("pause")}</div><h1 id="bt"></h1><p id="bs"></p><div class="timer" id="bm"></div>`);
   card.querySelector("#bt").textContent = t(LANG, "br_title");
   document.title = t(LANG, "br_title") + ", Tab Guard";
   const end = Date.now() + BREAK_MS;
@@ -175,12 +172,11 @@ async function emergencyOffer() {
   if (!box || !host || !target || reason === "adult" || reason === "unfiltered" || reason === "proxy" || reason === "temp") return;
   const st = await send({ type: "EMERGENCY_STATUS", host });
   if (!st.available) { box.replaceChildren(); return; }
-  document.getElementById("more").hidden = false;
-  setHTML(box, `<button class="quiet" id="emLink"></button>`);
+  setHTML(box, `<button id="emLink"></button>`);
   const link = box.querySelector("#emLink");
   link.textContent = t(LANG, "em_link");
   link.addEventListener("click", () => {
-    setHTML(box, `<div class="emp"><b></b><p></p><button class="emh" id="emHold"><i></i><span></span></button><button class="quiet" id="emCancel"></button></div>`);
+    setHTML(box, `<div class="emp"><b></b><p></p><button class="emh" id="emHold"><i></i><span></span></button><button id="emCancel"></button></div>`);
     box.querySelector("b").textContent = t(LANG, "em_title");
     box.querySelector("p").textContent = t(LANG, "em_text");
     box.querySelector("#emHold span").textContent = t(LANG, "em_hold");

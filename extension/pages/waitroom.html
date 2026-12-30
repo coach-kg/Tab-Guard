@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab Guard</title>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/calm.css">
-<script src="../src/calm.js"></script>
+<link rel="stylesheet" href="../assets/page.css">
+<script src="../src/ui.js"></script>
 <style>
-  .breath { position: relative; width: 150px; height: 150px; margin: 0 auto -6px; display: grid; place-items: center; }
-  .breath i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(243,230,192,.34), rgba(243,230,192,.1) 52%, transparent 70%); animation: breathe 8s ease-in-out infinite; }
-  .breath b { position: relative; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 36%, #fbf5e6, #ece0c5 70%, #cbbd9d); color: #3a3122; font-size: 30px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  @keyframes breathe { 0%, 100% { transform: scale(.66); opacity: .5; } 50% { transform: scale(1.12); opacity: 1; } }
-  .cue { min-height: 24px; margin: 0 0 22px !important; }
-  input { width: 100%; font: inherit; text-align: center; min-height: 54px; padding: 0 18px; margin: 16px 0 24px; border-radius: 18px; border: 0; background: rgba(255,250,240,.08); color: var(--ink); }
-  .calm input:focus-visible { outline: 1.5px solid rgba(255,250,240,.32); outline-offset: 0; }
-  input::placeholder { color: var(--faint); }
-  #note { margin-top: 2px; }
+  body.pg { background: radial-gradient(1100px 620px at 50% -12%, #2a2140, #0d0b14 70%) fixed; }
+  #dial { margin-bottom: 18px; }
+  .sub { margin-bottom: 22px !important; }
+  label { display: block; text-align: left; font-weight: 700; font-size: 15.5px; margin-bottom: 8px; }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; color: var(--ink); background: #14111d; border: 1px solid #3a2f52; }
+  .pg input:focus-visible { outline: none; border-color: #b69bff; } input::placeholder { color: #8c86a3; }
+  .row { display: flex; gap: 10px; margin: 14px 0; } .row button { flex: 1 1 0; }
+  .pg .row button { background: transparent; border-color: #3a2f52; } .pg #open:not(:disabled) { background: #b69bff; border-color: #b69bff; color: #1a1030; } .pg #open { font-variant-numeric: tabular-nums; }
+  @media (max-width: 420px) { .row { flex-direction: column; } }
 </style>
+<style id="dialcss"></style>
 </head>
-<body class="calm">
-<div class="land" data-calm="land" aria-hidden="true"></div>
+<body class="pg">
   <main class="card">
-    <div class="breath" aria-hidden="true"><i></i><b id="count">20</b></div>
-    <p class="cue" id="cue"></p>
-    <h1 class="head" id="title"></h1>
+    <div id="dial" aria-hidden="true"></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <label for="why" id="q"></label>
     <input id="why" type="text" autocomplete="off" spellcheck="false" maxlength="140">
-    <button class="main" type="button" id="back"></button>
-    <button class="quiet" type="button" id="open" disabled></button>
-    <p class="small" id="note" hidden></p>
+    <div class="row"><button type="button" id="back"></button><button type="button" id="open" disabled></button></div>
+    <p class="note" id="note"></p>
   </main>
   <script src="waitroom.js" type="module"></script>
 </body>

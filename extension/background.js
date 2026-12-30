@@ -877,6 +877,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const isWatched = watched(host, url);
 
     switch (msg.type) {
+      // the typeface for pauses shown on websites (our own file, nothing loaded)
+      case "UI_FONT": {
+        const b = new Uint8Array(await (await fetch(chrome.runtime.getURL(`assets/fonts/atkinson-${msg.weight === "700" ? 700 : 400}.woff2`))).arrayBuffer());
+        let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+        return sendResponse({ b64: btoa(s) });
+      }
       case "SCROLL_SAMPLE": {
         if (tabId == null || !cfg.enabled) return sendResponse({});
         const score = scroll.update(tabId, msg.sample);
