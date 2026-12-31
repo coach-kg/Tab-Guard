@@ -5,7 +5,7 @@
 // Friction, not a hard wall: to bypass you must let the breath finish, and the
 // dismiss button only unlocks after disableFrictionSeconds.
 
-import { t } from "../assets/i18n.js";
+import { t, typo } from "../assets/i18n.js";
 
 // Builds DOM from the extension's own markup templates (no page content goes in
 // unescaped). DOMParser never runs scripts; the nodes are moved into place.
@@ -33,60 +33,61 @@ export function showIntervention(opts, onResult) {
   (document.documentElement).appendChild(host);
   const root = host.attachShadow({ mode: "open" });
 
-  const accent = opts.late ? "#8b5cf6" : "#3b82f6";
+  // Two looks: "calm" (warm, with the landscape of the hour) and "dark"
+  const calm = opts.look !== "dark", ui = globalThis.TGUi, scene = globalThis.TGCalm; ui.font();
   setHTML(root, `
     <style>
-      :host { all: initial; }
-      .wrap { position: fixed; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: 16px 0; box-sizing: border-box;
-        background: rgba(10,12,18,.72); backdrop-filter: blur(14px);
-        font: 16px/1.5 ${globalThis.TGUi.FAMILY}; color: #f4f6fb; overflow-y: auto; }
-      ${globalThis.TGUi.DIAL_CSS} .dial { width: 164px; height: 164px; margin-bottom: 10px; }
-      .card { width: min(92vw, 460px); box-sizing: border-box; text-align: center; padding: 22px 28px 24px;
-        background: #12151f; border: 1px solid #232838; border-radius: 22px;
-        box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-      h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-      .sub { margin: 0 0 12px; font-size: 15.5px; color: #aeb6c8; text-wrap: pretty; }
-      .reason { font: 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: #8b93a7; margin-bottom: 16px; }
-      input { width: 100%; box-sizing: border-box; font-family: inherit; padding: 12px 14px; margin-bottom: 16px;
-        background: #0d1017; border: 1px solid #2a3042; border-radius: 12px; color: #f4f6fb; font-size: 15px; }
-      input::placeholder { color: #8b93a7; } input:focus { outline: none; border-color: #6f9dff; }
-      .btns { display: flex; flex-direction: column; gap: 8px; }
-      button { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600;
-        cursor: pointer; font-family: inherit; }
-      .close { background: ${accent}; color: white; }
-      .break { background: #1b2130; color: #cdd4e4; }
-      .continue { background: transparent; color: #aeb6c8; border: 1px solid #2a3042; }
-      .continue:disabled { color: #8b93a7; cursor: default; } .continue.ok:disabled { color: #6fbf8a; }
-      .late { color: #c4b5fd; font-size: 14px; margin-bottom: 10px; }
-      .sources { margin: 4px 0 14px; }
-      .sources .lbl { font-size: 14px; color: #8b93a7; margin-bottom: 8px; }
-      .src { display: inline-block; margin: 3px; padding: 7px 12px; font-size: 13px; color: #cdd4e4;
-        background: #171c28; border: 1px solid #2a3042; border-radius: 999px; cursor: pointer; }
-      .src:hover { border-color: ${accent}; color: #fff; }
-      .iw { position: relative; }
-      .iw input { padding-right: 38px; }
-      .iw .tick { position: absolute; right: 14px; top: 12px; font-size: 15px; line-height: 1.4; color: #6fbf8a; opacity: 0; transition: opacity .4s; pointer-events: none; }
-      .iw.ok .tick { opacity: .9; }
+      :host { all: initial; } * { box-sizing: border-box; }
+      .wrap { position: fixed; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: 16px;
+        background: rgba(12,13,19,.62); backdrop-filter: blur(16px); overflow-y: auto; animation: in .4s ease;
+        font: 16.5px/1.5 ${ui.FAMILY}; }
+      @keyframes in { from { opacity: 0; } }
+      .card { position: relative; overflow: hidden; width: min(100%, 440px); margin: auto; text-align: center; padding: 20px 34px 22px; border-radius: 28px;
+        color: var(--ink); background: var(--ground); box-shadow: 0 24px 70px rgba(0,0,0,.38); color-scheme: dark; }
+      .calm { ${scene.vars()}; --ink: #efece6; --soft: #bfbbbe; --faint: #aba7ae; --field: rgba(255,250,240,.085); --main: #ecd3a0; --main-h: #f5e2bb; --on: #2a2114; --ok: #b3c78a;
+        --ground: linear-gradient(var(--s1), var(--s2) 48%, var(--s3) 94%); }
+      .dark { --ink: #eef1f8; --soft: #b3bbcd; --faint: #98a1b6; --field: rgba(200,215,255,.07); --main: #8fb0ff; --main-h: #a9c2ff; --on: #0e1730; --ok: #86cfa0;
+        --ground: linear-gradient(#1a1f2e, #11141e 70%); }
+      .land { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; pointer-events: none; } .land svg { display: block; width: 100%; height: 100%; }
+      .in { position: relative; }
+      ${ui.BREATH_CSS} .breath { --size: 158px; margin-bottom: 14px; color: var(--soft); }
+      h1 { margin: 0 0 8px; font-size: 27px; font-weight: 400; -webkit-text-stroke: .012em currentColor; letter-spacing: -.012em; line-height: 1.2; text-wrap: balance; }
+      .dark h1 { font-size: 25px; font-weight: 700; -webkit-text-stroke: 0; letter-spacing: -.02em; }
+      p { margin: 0; color: var(--soft); text-wrap: balance; } .reason { margin-top: 6px; font-size: 14.5px; color: var(--faint); }
+      .iw { position: relative; margin-top: 20px; }
+      input { width: 100%; min-height: 50px; padding: 0 40px; text-align: center; font: inherit; color: var(--ink); background: var(--field); border: 0; border-radius: 17px; }
+      input::placeholder { color: var(--faint); } input:focus { outline: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent); }
+      .iw .tick { position: absolute; right: 16px; top: 13px; line-height: 1.5; color: var(--ok); opacity: 0; transition: opacity .4s; pointer-events: none; } .iw.ok .tick { opacity: 1; }
+      .sources { margin-top: 16px; } .sources .lbl { font-size: 14.5px; color: var(--faint); margin-bottom: 6px; }
+      button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .src { margin: 3px; min-height: 38px; padding: 6px 15px; font-size: 15px; background: var(--field); border-radius: 19px; } .src:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+      .btns { margin-top: 22px; display: grid; justify-items: center; gap: 2px; }
+      .close { min-width: min(100%, 260px); min-height: 50px; padding: 0 28px; margin-bottom: 4px; border-radius: 25px; font-weight: 700; color: var(--on); background: var(--main); } .close:hover { background: var(--main-h); }
+      .quiet { min-height: 42px; padding: 0 14px; font-size: 15.5px; color: var(--soft); font-variant-numeric: tabular-nums; } .quiet:hover:not(:disabled) { color: var(--ink); } .quiet:disabled { cursor: default; color: var(--faint); } .quiet.ok:disabled { color: var(--ok); }
+      @media (max-height: 700px) { .breath { --size: 104px; --disc-size: 42px; margin-bottom: 8px; } .card { padding-top: 12px; padding-bottom: 12px; } .iw { margin-top: 14px; } .btns { margin-top: 14px; } }
+      @media (max-width: 420px) { .card { padding-left: 20px; padding-right: 20px; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
     <div class="wrap">
-      <div class="card">
-        ${opts.late ? `<div class="late">${tr("ov_late")}</div>` : ''}
-        <div id="dial"></div>
-        <h1>${opts.mode === "pause" ? tr("ov_pauseTitle") : tr("ov_oneMoment")}</h1>
-        <p class="sub">${opts.mode === "pause" ? tr("ov_pauseSub") : tr("ov_intentSub")}</p>
-        <div class="reason">${escapeHtml(opts.reason || "")}</div>
-        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" placeholder="${escapeHtml(opts.question || tr("ov_question"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ''}
+      <div class="card ${calm ? "calm" : "dark"}" role="dialog" aria-modal="true" aria-labelledby="q">
+        ${calm ? `<div class="land">${scene.hills()}</div>` : ""}
+        <div class="in">
+        <div id="breath" class="${calm ? "" : "blue"}" aria-hidden="true"></div>
+        <h1 id="q">${opts.mode === "pause" ? tr("ov_pauseTitle") : tr("ov_oneMoment")}</h1>
+        <p>${opts.mode === "pause" ? tr("ov_pauseSub") : tr("ov_intentSub")}</p>
+        ${opts.reason ? `<p class="reason">${escapeHtml(typo(opts.reason))}</p>` : ""}
+        ${opts.late ? `<p class="reason">${tr("ov_late")}</p>` : ""}
+        ${opts.mode === "intention" ? `<div class="iw" id="iw"><input id="intent" placeholder="${escapeHtml(opts.question || tr("ov_question"))}" autocomplete="off"/><span class="tick" aria-hidden="true">✓</span></div>` : ""}
         ${sourcesHtml(opts.betterSources, tr("ov_sources"))}
         <div class="btns">
           <button class="close" id="close">${tr("ov_close")}</button>
-          <button class="break" id="break">${tr("ov_break")}</button>
-          <button class="continue" id="continue" disabled>${tr("ov_continue")}</button>
+          <button class="quiet" id="break">${tr("ov_break")}</button>
+          <button class="quiet" id="continue" disabled>${tr("ov_continue")}</button>
+        </div>
         </div>
       </div>
     </div>`);
-
-  const ui = globalThis.TGUi; ui.font();
-  const stopDial = ui.dial(root.querySelector("#dial"), { in: tr("wr_in"), hold: tr("wr_hold"), out: tr("wr_out") });
+  const air = ui.breath(root.querySelector("#breath"), { in: tr("wr_in"), hold: tr("wr_hold"), out: tr("wr_out") });
 
   // "Continue anyway" stays locked until the breath finishes + friction delay
   const cont = root.querySelector("#continue");
@@ -126,7 +127,7 @@ export function showIntervention(opts, onResult) {
   }
 
   function finish(action) {
-    stopDial(); clearInterval(tick);
+    air.stop(); clearInterval(tick);
     removeIntervention();
     onResult(action);
   }
@@ -170,7 +171,7 @@ export function intentLooksClear(text) {
 function sourcesHtml(sources, label) {
   if (!Array.isArray(sources) || !sources.length) return "";
   const chips = sources.filter(s => s && s.url).slice(0, 6).map(s =>
-    `<span class="src" data-url="${escapeHtml(s.url)}">${escapeHtml(s.label || s.url)}</span>`).join("");
+    `<button type="button" class="src" data-url="${escapeHtml(s.url)}">${escapeHtml(s.label || s.url)}</button>`).join("");
   if (!chips) return "";
   return `<div class="sources"><div class="lbl">${escapeHtml(label || "Or go somewhere better:")}</div>${chips}</div>`;
 }

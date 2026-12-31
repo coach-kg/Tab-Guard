@@ -16,7 +16,7 @@ How the look of Tab Guard changes, with pictures from the running code (example 
 10. **One typeface.** Atkinson Hyperlegible everywhere, also in pauses shown on websites. Headlines are bold; only the tab page uses a lighter cut.
 11. **It was your decision.** “Blocked by you”, “just as you set it up”: a block should remind you of a choice, never feel like losing control. The emergency way stays in plain sight.
 12. **Words say what happens.** “Close 8 tabs” instead of “Close all others (8)”.
-13. **One small thing with care.** A tea bowl that steams, the moon in its real phase, a dial that breathes with you. One per screen is enough.
+13. **One small thing with care.** A tea bowl that steams, the moon in its real phase, a light that breathes with you. One per screen is enough.
 
 ## The tab page
 
@@ -114,6 +114,17 @@ A step back: the landscape did not suit the rest of the app. The dark look with 
 The popup returns to its calm version from 1.53.0, now with a small spiral in front of the scroll intensity. Block pages and pauses keep the dark look.
 
 ![](app/1.53.2-popup.webp)
+
+### 1.54.0, 31 December 2026
+The breathing dial looked like a car dashboard, so a soft light takes its place. The pause comes in two looks, and the waiting room and introduction are calm again. Block pages stay dark.
+
+| Pause, calm | Pause, dark |
+|---|---|
+| ![](app/1.54.0-pause-calm.webp) | ![](app/1.54.0-pause-dark.webp) |
+
+| Waiting room | Introduction | Tab page with private tabs |
+|---|---|---|
+| ![](app/1.54.0-waitroom.webp) | ![](app/1.54.0-welcome.webp) | ![](app/1.54.0-tabs.webp) |
 
 ## Next
 

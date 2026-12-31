@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.54.0
+- The pause on websites is redrawn, in two looks to choose from in the settings: calm with the landscape of the hour, or dark and plain.
+- Breathing is now a soft light that opens and closes, instead of a dial with marks.
+- The waiting room has its moon and landscape back, and the introduction its calm look.
+- Tab page: “Include private tabs” sits right on the page. If the browser doesn't allow private windows yet, it says how.
+- Steam and stars keep moving when you switch filters or views.
+- Lines break better in all five languages: short texts are balanced, a new sentence no longer leaves its first word alone at the end of a line, and numbers stay with their unit.
+- The popup says more clearly when and why the protection can't be loosened.
+
 ## 1.53.2
 - The popup has its calm look back: warm tones, one lit button, and the landscape that follows the hour. A small spiral marks the scroll intensity.
 

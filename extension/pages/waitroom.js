@@ -27,9 +27,9 @@ async function boot() {
   const title = $("title");
   // two ways of saying it, taking turns at random
   title.textContent = t(L, Math.random() < 0.5 ? "wr_title" : "wr_title2", { host: "\u0000" });
-  // the host in bold, inside the translated sentence
+  // the host, set as text inside the translated sentence
   const [a, b] = title.textContent.split("\u0000");
-  const strong = document.createElement("b"); strong.className = "host"; strong.textContent = site;
+  const strong = document.createElement("span"); strong.textContent = site;
   title.replaceChildren(document.createTextNode(a || ""), strong, document.createTextNode(b || ""));
   $("sub").textContent = t(L, "wr_sub");
   $("q").textContent = t(L, "wr_q");
@@ -39,14 +39,15 @@ async function boot() {
 
   const end = Date.now() + (info.leftMs ?? info.seconds * 1000);
   const open = $("open");
+  $("breathcss").textContent = globalThis.TGUi.BREATH_CSS;
+  const { disc } = globalThis.TGUi.breath($("breath"), { in: t(L, "wr_in"), hold: t(L, "wr_hold"), out: t(L, "wr_out") }, { number: true });
   const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    disc.textContent = left > 0 ? String(left) : "✓";
     open.textContent = left > 0 ? t(L, "wr_openIn", { s: left }) : t(L, "wr_open");
     open.disabled = left > 0;
     return left;
   };
-  $("dialcss").textContent = globalThis.TGUi.DIAL_CSS;
-  globalThis.TGUi.dial($("dial"), { in: t(L, "wr_in"), hold: t(L, "wr_hold"), out: t(L, "wr_out") }, "#b69bff");
   tick();
   const iv = setInterval(() => { if (tick() <= 0) clearInterval(iv); }, 250);
 

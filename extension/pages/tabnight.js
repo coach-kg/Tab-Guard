@@ -141,12 +141,20 @@ async function load() {
   await refreshTabs();
   render(); renderFoot();
 }
+let privN = 0, privOk = true;   // private tabs open, and whether the browser lets us see them
 async function refreshTabs() {
   // a tab that is just being opened has its address in pendingUrl
   // an installed app (PWA) or a pop-up window is no tab: never listed or closed
   const wins = new Set((await chrome.windows.getAll()).filter((w) => w.type === "normal").map((w) => w.id));
-  tabs = (await chrome.tabs.query({})).filter((tb) => wins.has(tb.windowId)).map((tb) => (tb.url && tb.url !== "about:blank" ? tb : { ...tb, url: tb.pendingUrl || "" })).filter((tb) => me && tb.id !== me.id && (!tb.incognito || tn.showPrivate) && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
+  const every = await chrome.tabs.query({}); privN = every.filter((tb) => tb.incognito && /^https?:/.test(tb.url || tb.pendingUrl || "")).length;
+  try { privOk = await chrome.extension.isAllowedIncognitoAccess(); } catch (_) {}
+  tabs = every.filter((tb) => wins.has(tb.windowId)).map((tb) => (tb.url && tb.url !== "about:blank" ? tb : { ...tb, url: tb.pendingUrl || "" })).filter((tb) => me && tb.id !== me.id && (!tb.incognito || tn.showPrivate) && !isSystemUrl(tb.url || "") && /^https?:/.test(tb.url || ""));
   const ids = new Set(tabs.map((tb) => tb.id)); tray = tray.filter((id) => ids.has(id));
+}
+
+// Steam and stars go on where they were, however often the page is drawn again.
+function onBeat() {
+  for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations === Infinity) a.startTime = 0;
 }
 
 // Draws the page again and lets every tab glide from where it was.
@@ -155,11 +163,14 @@ function render() {
   if (dragging) { waiting = true; return; }
   const was = new Map([...document.querySelectorAll("[data-id]")].map((n) => [n.dataset.id, n.getBoundingClientRect()]));
   const rows = [...document.querySelectorAll(".list [data-id]")], at = rows.indexOf(document.activeElement?.closest?.("[data-id]"));
+  const tool = document.activeElement?.dataset?.tool, ended = !!document.querySelector(".fin");
   const m = $("main"); m.replaceChildren(); m.className = ""; $("acts").replaceChildren();
   document.body.classList.toggle("night", !!done && !isMorning() && !DAYMODE);
   document.body.classList.toggle("dawn", !!done && isMorning());
-  if (done) return renderDone(m);
-  renderPick(m);
+  if (done) { renderDone(m); return onBeat(); }
+  renderPick(m); onBeat();
+  if (ended) { const f = document.querySelector(".fin"); if (f) f.style.animation = "none"; }
+  if (tool) document.querySelector(`[data-tool="${tool}"]`)?.focus({ preventScroll: true });
   if (at >= 0) { const now = document.querySelectorAll(".list [data-id] .row"); now[Math.min(at, now.length - 1)]?.focus({ preventScroll: true }); }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const n of document.querySelectorAll("[data-id]")) {
@@ -267,10 +278,32 @@ function boxes(list) {
   return [...out.values()].sort((a, b) => a.w - b.w);
 }
 
+function tickBox(label, on, change) {
+  const opt = el("label", "opt"), oc = el("input"); oc.type = "checkbox"; oc.checked = on; oc.dataset.tool = "t-" + label;
+  oc.addEventListener("change", () => change(oc.checked));
+  opt.append(oc, el("span", "", label)); return opt;
+}
+// "Include private tabs": only when some are open, or when the browser hasn't
+// allowed us to look. Then two sentences say how, with the way there.
+function privateOpt(opts) {
+  if (privOk && !privN) return;
+  opts.append(tickBox(tr("tn_private"), !!tn.showPrivate, async (on) => {
+    const c = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
+    c.tabNight = { ...(c.tabNight || {}), showPrivate: on }; tn.showPrivate = on;
+    await chrome.storage.local.set({ tabguardConfig: c });
+    await refreshTabs(); render();
+  }));
+  if (privOk || !tn.showPrivate) return;
+  const note = el("p", "phint", tr("tn_privHint") + " "); opts.append(note);
+  if (!/^chrome-extension:$/.test(location.protocol)) return;   // Firefox lets no add-on open that page
+  const go = el("button", "link", tr("tn_privOpen")); go.type = "button";
+  go.addEventListener("click", () => chrome.tabs.create({ url: "chrome://extensions/?id=" + chrome.runtime.id }).catch(() => {}));
+  note.append(go);
+}
 const keptList = () => tabs.filter(inTray).map(({ id, url, title, favIconUrl, incognito }) => ({ id, url, title, incognito, favIconUrl: /^data:/.test(favIconUrl || "") && favIconUrl.length < 20000 ? favIconUrl : "" }));
 function renderPick(m) {
   const max = maxKeep(), dd = duplicates(), oo = dormant(), open = tabs.filter((tb) => !tb.pinned), over = open.every(inTray);
-  const hero = el("div", "hero"), ht = el("div");
+  const hero = el("div", "hero"), ht = el("div"); hero.dataset.id = "hero";
   ht.append(el("h1", "", tr(DAYMODE ? "tn_dayTitle" : "tn_title")), el("p", "lead", tr(!open.length ? "tn_none" : over ? "tn_sorted" : DAYMODE ? "tn_dayLead" : max === 0 ? "tn_lead0" : "tn_lead")));
   hero.append(glyphEl(), ht); m.append(hero);
   // nothing left to decide: one clear end instead of leftovers
@@ -282,7 +315,7 @@ function renderPick(m) {
     });
     m.append(fin);
   };
-  if (!open.length) return end();
+  if (!open.length) { const o = el("div", "opts"); $("acts").append(o); end(); return privateOpt(o); }
 
   if (max > 0) {
     const shelf = el("div", "shelf"); shelf.setAttribute("aria-live", "polite");
@@ -311,14 +344,14 @@ function renderPick(m) {
     const bar = el("div", "tools");
     for (const [k, label, n] of F) {
       if (F.length === 1) { bar.append(el("span", "", label)); continue; }
-      const b = el("button", "f", label + (n ? " " + n : "")); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
+      const b = el("button", "f", label + (n ? " " + n : "")); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k)); b.dataset.tool = "f-" + k;
       if (k === "dup") b.title = tr("tn_dupHint");
       b.addEventListener("click", () => { filter = k; render(); }); bar.append(b);
     }
     if (V.length > 1) {
       const g = el("div", "views" + (V.length === 2 && V[1][0] === "cols" ? " two" : "")); g.setAttribute("role", "group");
       for (const [k] of V) {
-        const b = el("button", "v" + (k === "cols" ? " two" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(v === k));
+        const b = el("button", "v" + (k === "cols" ? " two" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(v === k)); b.dataset.tool = "v-" + k;
         b.title = tr("tn_v_" + k); b.setAttribute("aria-label", b.title); b.append(icon(k));
         b.addEventListener("click", () => { view = k; chrome.storage.local.set({ [VIEW_KEY]: k }); render(); }); g.append(b);
       }
@@ -334,11 +367,11 @@ function renderPick(m) {
   m.append(wrap);
 
   const acts = $("acts"), rest = some || tabs.filter((tb) => !keeps(tb)), n = rest.length, one = n === 1 ? "1" : "N";
+  const opts = el("div", "opts"); acts.append(opts);
   if (tabs.some((tb) => !tb.pinned && isAllowlisted(hostFromUrl(tb.url), trustLists()))) {
-    const opt = el("label", "opt"), oc = el("input"); oc.type = "checkbox"; oc.checked = keepTrusted;
-    oc.addEventListener("change", () => { keepTrusted = oc.checked; if (keepTrusted) tray = tray.filter((id) => !trusted(tabs.find((x) => x.id === id) || {})); render(); });
-    opt.append(oc, el("span", "", tr("tn_keepTrusted"))); acts.append(opt);
+    opts.append(tickBox(tr("tn_keepTrusted"), keepTrusted, (on) => { keepTrusted = on; if (on) tray = tray.filter((id) => !trusted(tabs.find((x) => x.id === id) || {})); render(); }));
   }
+  privateOpt(opts);
   if (n) {
     const go = el("button", "main", some ? tr((filter === "dup" ? "tn_closeDup" : "tn_closeOld") + one, { n }) : n === open.length ? tr("tn_closeAll") : tr("tn_close" + one, { n })); go.type = "button";
     go.addEventListener("click", async () => {

@@ -97,6 +97,7 @@ async function load() {
   $("pgHosts").value = (pg.hosts || []).join("\n");
   $("redirects").value = (c.redirects || []).map(r => `${r.from} ⇒ ${r.to}`).join("\n");
   const intent = c.intention || DEFAULTS.intention;
+  $("intentLook").value = intent.look === "dark" ? "dark" : "calm";
   $("intentOn").checked = intent.enabled !== false;
   $("intentQ").value = intent.question || "";
   $("srcOn").checked = !!intent.sourcesEnabled;
@@ -215,6 +216,7 @@ async function save() {
     return from && to ? { from, to } : null;
   }).filter(Boolean);
   c.intention = {
+    look: $("intentLook").value,
     enabled: $("intentOn").checked,
     question: $("intentQ").value.trim(),
     sourcesEnabled: $("srcOn").checked,

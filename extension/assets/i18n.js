@@ -5,6 +5,12 @@
 // blocks (the old wording is in the git history and docs/texts-before-1.41.md).
 
 const en = {
+  tn_privOpen: "Open the extensions page",
+  tn_privHint: "Your browser has to allow this once. Switch private windows on in the extensions page, then open “Tidy up tabs” again.",
+  tn_private: "Include private tabs",
+  o_look_dark: "Dark and plain",
+  o_look_calm: "Calm, with a landscape",
+  o_l_look: "Look of the pause",
   ov_oneMoment: "One moment",
   wr_q: "What do you want to do there?",
   wr_sub: "Take one breath. Then decide whether you still want to go.",
@@ -16,7 +22,7 @@ const en = {
   pp_min: "{m} min",
   tn_tagPrivate: "private",
   tn_winPrivate: "Private window",
-  o_l_tnPrivate: "Show private tabs too",
+  o_l_tnPrivate: "Include private tabs",
   o_n_tnPrivate: "Your browser still has to allow this: open its extensions page, choose Tab Guard and allow private windows.",
   tn_lead: "What do you still need tomorrow?",
   tn_dayLead: "What should stay open?",
@@ -343,7 +349,7 @@ const en = {
   o_n_sfSwipe: "Swipe feed = at least three screen-high tiles that snap into place while scrolling, mostly with vertical videos or pictures. The page is covered like a /shorts/ page. Can misfire on some sites (especially on mobile), hence off by default.",
   pg_row: "feed",
   pg_s_active: "active",
-  ex_noteGrey: "Pausing and resetting work again once you leave this page.",
+  ex_noteGrey: "While the page is grey or blurred, you can’t loosen the protection here. On a trusted site you can.",
   ex_noteBudget: "No pauses left for today.",
   o_h_essential: "Never blocked",
   o_n_essential: "Crisis help, emergency services, poison control, pharmacies and public health sites are never blocked, slowed or greyed out. No rule can block them: not the blocklist, not the content filter, not an imported list. This includes all government addresses (for example .gov, gov.uk, bund.de, gob.es, gov.ro).",
@@ -605,6 +611,12 @@ const en = {
 };
 
 const de = {
+  tn_privOpen: "Erweiterungsseite öffnen",
+  tn_privHint: "Dein Browser muss das einmal erlauben. Schalte private Fenster auf der Erweiterungsseite ein und öffne „Tabs aufräumen“ danach neu.",
+  tn_private: "Private Tabs einbeziehen",
+  o_look_dark: "Dunkel und schlicht",
+  o_look_calm: "Ruhig, mit Landschaft",
+  o_l_look: "Aussehen der Atempause",
   ov_oneMoment: "Einen Moment",
   wr_q: "Was willst du dort machen?",
   wr_sub: "Atme einmal durch. Dann entscheide, ob du noch hinwillst.",
@@ -616,7 +628,7 @@ const de = {
   pp_min: "{m} Min.",
   tn_tagPrivate: "privat",
   tn_winPrivate: "Privates Fenster",
-  o_l_tnPrivate: "Private Tabs auch zeigen",
+  o_l_tnPrivate: "Private Tabs einbeziehen",
   o_n_tnPrivate: "Dein Browser muss das noch erlauben: Öffne die Erweiterungsseite, wähle Tab Guard und erlaube private Fenster.",
   tn_lead: "Was brauchst du morgen noch?",
   tn_dayLead: "Was soll geöffnet bleiben?",
@@ -943,7 +955,7 @@ const de = {
   o_n_sfSwipe: "Gemeint sind Feeds, in denen mindestens drei bildschirmhohe Kacheln beim Scrollen einrasten, meist mit Hochkant-Videos oder -Bildern. Die Seite wird dann abgedeckt wie eine /shorts/-Seite. Manchmal liegt das daneben, vor allem am Handy. Darum ist es am Anfang ausgeschaltet.",
   pg_row: "Feed",
   pg_s_active: "aktiv",
-  ex_noteGrey: "Pausieren und Zurücksetzen sind wieder möglich, sobald du diese Seite verlässt.",
+  ex_noteGrey: "Solange die Seite grau oder unscharf ist, kannst du den Schutz hier nicht lockern. Auf einer vertrauten Seite geht es.",
   ex_noteBudget: "Für heute sind keine Pausen mehr übrig.",
   o_h_essential: "Nie gesperrt",
   o_n_essential: "Hilfe in Krisen, Notrufe, Giftnotruf, Apotheken und öffentliche Gesundheitsseiten werden nie gesperrt, gebremst oder ausgegraut. Daran ändern auch die Sperrliste, der Jugendschutz und importierte Listen nichts. Dazu gehören alle Behörden-Adressen (z. B. .gov, bund.de, gv.at, gob.es, gov.ro).",
@@ -1205,6 +1217,12 @@ const de = {
 };
 
 const fr = {
+  tn_privOpen: "Ouvrir la page des extensions",
+  tn_privHint: "Ton navigateur doit l’autoriser une fois. Active les fenêtres privées sur la page des extensions, puis rouvre « Ranger les onglets ».",
+  tn_private: "Inclure les onglets privés",
+  o_look_dark: "Sombre et sobre",
+  o_look_calm: "Calme, avec paysage",
+  o_l_look: "Apparence de la pause",
   ov_oneMoment: "Un instant",
   wr_q: "Que veux-tu y faire ?",
   wr_sub: "Respire un coup. Puis décide si tu veux toujours y aller.",
@@ -1216,7 +1234,7 @@ const fr = {
   pp_min: "{m} min",
   tn_tagPrivate: "privé",
   tn_winPrivate: "Fenêtre privée",
-  o_l_tnPrivate: "Montrer aussi les onglets privés",
+  o_l_tnPrivate: "Inclure les onglets privés",
   o_n_tnPrivate: "Ton navigateur doit encore l’autoriser : ouvre la page des extensions, choisis Tab Guard et autorise les fenêtres privées.",
   tn_lead: "De quoi as-tu encore besoin demain ?",
   tn_dayLead: "Qu’est-ce qui doit rester ouvert ?",
@@ -1543,7 +1561,7 @@ const fr = {
   o_n_sfSwipe: "Fil à balayer = au moins trois tuiles hautes comme l’écran qui s’enclenchent au défilement, surtout avec des vidéos ou images verticales. La page est couverte comme une page /shorts/. Peut se tromper sur certains sites (surtout sur mobile), donc désactivé par défaut.",
   pg_row: "fil",
   pg_s_active: "actif",
-  ex_noteGrey: "Pause et réinitialisation redeviennent possibles dès que tu quittes cette page.",
+  ex_noteGrey: "Tant que la page est grise ou floue, tu ne peux pas assouplir la protection ici. Sur un site de confiance, c’est possible.",
   ex_noteBudget: "Plus de pauses pour aujourd’hui.",
   o_h_essential: "Jamais bloqués",
   o_n_essential: "L’aide en cas de crise, les urgences, les centres antipoison, les pharmacies et les sites de santé publique ne sont jamais bloqués, ralentis ni grisés — aucune règle ne peut les bloquer, ni la liste de blocage, ni le filtre, ni une liste importée. Cela inclut toutes les adresses gouvernementales (p. ex. .gov, gouv.fr, bund.de, gob.es, gov.ro).",
@@ -1805,6 +1823,12 @@ const fr = {
 };
 
 const es = {
+  tn_privOpen: "Abrir la página de extensiones",
+  tn_privHint: "Tu navegador debe permitirlo una vez. Activa las ventanas privadas en la página de extensiones y vuelve a abrir «Ordenar pestañas».",
+  tn_private: "Incluir pestañas privadas",
+  o_look_dark: "Oscuro y sencillo",
+  o_look_calm: "Tranquilo, con paisaje",
+  o_l_look: "Aspecto de la pausa",
   ov_oneMoment: "Un momento",
   wr_q: "¿Qué quieres hacer allí?",
   wr_sub: "Respira una vez. Luego decide si aún quieres ir.",
@@ -1816,7 +1840,7 @@ const es = {
   pp_min: "{m} min",
   tn_tagPrivate: "privada",
   tn_winPrivate: "Ventana privada",
-  o_l_tnPrivate: "Mostrar también las pestañas privadas",
+  o_l_tnPrivate: "Incluir pestañas privadas",
   o_n_tnPrivate: "Tu navegador aún debe permitirlo: abre la página de extensiones, elige Tab Guard y permite las ventanas privadas.",
   tn_lead: "¿Qué necesitas todavía mañana?",
   tn_dayLead: "¿Qué debe quedar abierto?",
@@ -2143,7 +2167,7 @@ const es = {
   o_n_sfSwipe: "Feed de deslizar = al menos tres mosaicos de la altura de la pantalla que encajan al desplazarse, sobre todo con vídeos o imágenes verticales. La página se cubre como una página /shorts/. Puede fallar en algunos sitios (sobre todo en móvil), por eso viene desactivado.",
   pg_row: "feed",
   pg_s_active: "activo",
-  ex_noteGrey: "Pausar y reiniciar vuelven a funcionar en cuanto salgas de esta página.",
+  ex_noteGrey: "Mientras la página esté gris o borrosa, aquí no puedes aflojar la protección. En un sitio de confianza sí.",
   ex_noteBudget: "Hoy no quedan pausas.",
   o_h_essential: "Nunca bloqueados",
   o_n_essential: "La ayuda en crisis, los servicios de emergencia, la información toxicológica, las farmacias y los sitios de salud pública nunca se bloquean, frenan ni atenúan — ninguna regla puede bloquearlos, ni la lista de bloqueo, ni el filtro, ni una lista importada. Incluye todas las direcciones gubernamentales (p. ej. .gov, gob.es, gob.mx, bund.de, gov.ro).",
@@ -2405,6 +2429,12 @@ const es = {
 };
 
 const ro = {
+  tn_privOpen: "Deschide pagina extensiilor",
+  tn_privHint: "Browserul trebuie să permită asta o dată. Activează ferestrele private în pagina extensiilor, apoi redeschide „Fă ordine în file”.",
+  tn_private: "Include filele private",
+  o_look_dark: "Întunecat și simplu",
+  o_look_calm: "Calm, cu peisaj",
+  o_l_look: "Aspectul pauzei",
   ov_oneMoment: "O clipă",
   wr_q: "Ce vrei să faci acolo?",
   wr_sub: "Respiră o dată. Apoi hotărăște dacă mai vrei să intri.",
@@ -2416,7 +2446,7 @@ const ro = {
   pp_min: "{m} min",
   tn_tagPrivate: "privat",
   tn_winPrivate: "Fereastră privată",
-  o_l_tnPrivate: "Arată și filele private",
+  o_l_tnPrivate: "Include filele private",
   o_n_tnPrivate: "Browserul trebuie să permită asta: deschide pagina extensiilor, alege Tab Guard și permite ferestrele private.",
   tn_lead: "De ce mai ai nevoie mâine?",
   tn_dayLead: "Ce rămâne deschis?",
@@ -2743,7 +2773,7 @@ const ro = {
   o_n_sfSwipe: "Feed de glisat = cel puțin trei plăci înalte cât ecranul care se fixează la derulare, mai ales cu videoclipuri sau imagini verticale. Pagina e acoperită ca o pagină /shorts/. Poate greși pe unele site-uri (mai ales pe mobil), de aceea e oprit implicit.",
   pg_row: "feed",
   pg_s_active: "activ",
-  ex_noteGrey: "Pauza și resetarea funcționează din nou după ce părăsești pagina.",
+  ex_noteGrey: "Cât timp pagina e gri sau neclară, nu poți slăbi protecția aici. Pe un site de încredere poți.",
   ex_noteBudget: "Nu mai sunt pauze pentru azi.",
   o_h_essential: "Niciodată blocate",
   o_n_essential: "Ajutorul în criză, serviciile de urgență, centrele antiotrăvire, farmaciile și site-urile de sănătate publică nu sunt niciodată blocate, încetinite sau estompate — nicio regulă nu le poate bloca, nici lista de blocare, nici filtrul, nici o listă importată. Include toate adresele guvernamentale (de ex. .gov, gov.ro, bund.de, gob.es).",
@@ -3022,7 +3052,19 @@ export function t(lang, key, vars) {
   let s = (L[key] != null ? L[key] : en[key]);
   if (s == null) return key;
   if (vars) for (const k in vars) s = s.replace(new RegExp(`\\{${k}\\}`, "g"), vars[k]);
-  return s;
+  return typo(s);
+}
+
+// Where a line must not break: after the first word of a new sentence, between a
+// number and its unit, inside "z. B." and our names, before French ? ! : ;
+const NB = "\u00a0";
+export function typo(s) {
+  return String(s)
+    .replace(/\b(Tab|Touch) (Guard|Grass)\b/g, "$1" + NB + "$2")
+    .replace(/\b(z\. B\.|d\. h\.|p\. ex\.|p\. ej\.|de ex\.|e\.g\.) ?/g, (m) => m.trim().replace(/ /g, NB) + (m.endsWith(" ") ? NB : ""))
+    .replace(/(\p{L}{3,}["“”»’)]*[.!?…]["“”»)]*) ([„“«¿¡(]*\p{Lu}[^\s]*) (?=[^\s]+)/gu, (m, end, first) => (/^(Min|Sek|bzw|usw|max|min|etc)\./i.test(end) || first.length > 14 ? m : end + " " + first + NB))
+    .replace(/(\d) (?=\p{L}{1,8}(?!\p{L}))/gu, "$1" + NB)
+    .replace(/ (?=[?!:;»](\s|$))/g, NB).replace(/« /g, "«" + NB);
 }
 
 export function apply(root, lang) {
@@ -3031,4 +3073,4 @@ export function apply(root, lang) {
   root.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(L, el.getAttribute("data-i18n-ph"))); });
 }
 
-if (typeof window !== "undefined") window.TGI18N = { MESSAGES, SUPPORTED, resolve, t, apply };
+if (typeof window !== "undefined") window.TGI18N = { MESSAGES, SUPPORTED, resolve, t, typo, apply };

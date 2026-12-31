@@ -33,7 +33,7 @@
   .steam path + path { animation-delay: 1.7s; }
   @keyframes st { 0% { transform: translateY(4px); opacity: 0; } 45% { opacity: .55; } 100% { transform: translateY(-5px); opacity: 0; } }
   h1 { font-size: clamp(28px, 5vw, 36px); font-weight: 400; -webkit-text-stroke: .02em currentColor; line-height: 1.15; letter-spacing: -.012em; margin: 0; outline: none; text-wrap: balance; }
-  .lead { color: var(--muted); margin: 5px 0 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+  .lead { color: var(--muted); margin: 5px 0 0; font-size: 17px; line-height: 1.45; text-wrap: balance; }
 
   /* where kept tabs lie; stays in reach while the list scrolls */
   .shelf { position: sticky; top: 12px; z-index: 5; border-radius: 20px; padding: 8px; min-height: 68px; margin-bottom: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center;
@@ -89,7 +89,7 @@
   .box .name { position: absolute; top: -9px; left: 18px; padding: 0 8px; font-size: 13px; line-height: 18px; color: var(--muted); background: var(--s2); border-radius: 6px; opacity: 0; transition: opacity .35s; pointer-events: none; }
   .box:is(:hover, :focus-within) .name { opacity: 1; }
 
-  .bar { position: sticky; bottom: 0; z-index: 4; padding: 26px 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: linear-gradient(transparent, var(--h3) 34%); }
+  .bar { position: sticky; bottom: 0; z-index: 4; padding: 26px 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: linear-gradient(transparent, var(--h3) 26px); }
   .bar:not(:has(.main)) { background: none; }
   .main { background: var(--lamp); color: #2a2114; font-size: 17px; font-weight: 700; min-height: 52px; min-width: min(300px, 100%); padding: 0 30px; border-radius: 26px; transition: background-color .2s; }
   .main:hover { background: #f5e2bb; }
@@ -97,6 +97,9 @@
   @keyframes fin { from { opacity: 0; transform: translateY(6px); } }
   .link { color: var(--muted); font-size: 15px; min-height: 42px; padding: 0 10px; }
   .link:hover, footer button:hover { color: var(--ink); }
+  .opts { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 26px; max-width: 600px; } .opts:empty { display: none; }
+  .phint button { font-size: inherit; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+  .phint { margin: 0 0 8px; max-width: 520px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
   .opt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; min-height: 44px; cursor: pointer; }
   .opt input { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--faint); border-radius: 6px; background: center / 76% no-repeat; cursor: pointer; }
   .opt input:checked { background-color: var(--ink); border-color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c29' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }

@@ -5,7 +5,7 @@ body.pg { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align
 .pg .card { width: min(100%, 460px); text-align: center; }
 .pg .ico { height: 40px; margin-bottom: 16px; }
 .pg h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.22; margin: 0 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
-.pg p { margin: 0; color: #aeb6c8; text-wrap: pretty; }
+.pg p { margin: 0; color: #aeb6c8; text-wrap: balance; }
 .pg b.host, .pg .host { color: #c4b5fd; font-weight: 700; }
 .pg button, .pg a.btn { font: inherit; font-size: 15px; font-weight: 700; min-height: 46px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--line-2); background: #141a26; color: #dbe3f4; cursor: pointer; text-decoration: none; }
 .pg button:hover:not(:disabled), .pg a.btn:hover { border-color: var(--accent); }

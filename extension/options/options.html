@@ -354,6 +354,8 @@ h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
   .save button, .mbar button { transition: background-color .25s, color .25s; }
   body:not(.dirty) :is(.save button, .mbar #saveM) { background: #2a2b36; color: var(--muted); font-weight: 400; }
 </style>
+<script src="../src/calm.js"></script>
+<script src="../src/ui.js"></script>
 </head>
 <body>
   <header>
@@ -487,6 +489,7 @@ h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
     <p class="note" data-i18n="o_n_intention">The pause that asks what you're here for.</p>
     <div class="field"><label data-i18n="o_l_intentShow">Show the intention prompt</label><span class="in"><span class="state" id="intentOnS">on</span><label class="sw"><input type="checkbox" id="intentOn" checked><span></span></label></span></div>
     <div class="field" data-dep="intentOn"><label data-i18n="o_l_question">Question</label><span class="in" style="min-width:280px"><input type="text" id="intentQ" data-i18n-ph="ov_question" placeholder="What are you here for?" style="width:280px;text-align:left;font-family:inherit"></span></div>
+    <div class="field"><label data-i18n="o_l_look">Look of the pause</label><span class="in"><select id="intentLook"><option value="calm" data-i18n="o_look_calm">Calm</option><option value="dark" data-i18n="o_look_dark">Dark</option></select></span></div>
     <div class="field"><label data-i18n="o_l_continueUnlock">'Continue anyway' unlocks after (sec)</label><span class="in"><input type="number" id="friction" min="0"></span></div>
     <div class="field"><label data-i18n="o_l_offerSources">Offer better sources</label><span class="in"><span class="state" id="srcOnS">off</span><label class="sw"><input type="checkbox" id="srcOn"><span></span></label></span></div>
     <div class="field" data-dep="srcOn"><label data-i18n="o_l_sourcesAfter">…only after (active min)</label><span class="in"><input type="number" id="srcAfter" min="0" step="1"></span></div>

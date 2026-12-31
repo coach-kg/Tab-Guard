@@ -3,28 +3,9 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/warm.css">
 <script src="../src/calm.js"></script>
 <style>
-  /* the popup shares the warm tones of the tab page and the settings */
-  :root {
-    color-scheme: dark;
-    --bg: #15161f;
-    --panel: #1d1e29;
-    --panel-2: #14151d;
-    --line: rgba(255,250,240,.07);
-    --line-2: rgba(255,250,240,.15);
-    --ink: #efece6;
-    --muted: #b4b1b5;
-    --faint: #a19ea6;
-    --accent: #ecd3a0;      /* the one light: only for what leads on */
-    --on-accent: #2a2114;
-    --tea: #a3b877;         /* switched on */
-    --ok: #a3b877;
-    --warn: #e3b778;
-    --bad: #e79a8b;
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  }
-  .head { font-weight: 400; -webkit-text-stroke: .012em currentColor; letter-spacing: -.012em; line-height: 1.18; text-wrap: balance; }
   body { width: 316px; margin: 0 auto; background: var(--h3); font-size: 15px; line-height: 1.4; }
   @media (max-width: 315px) and (pointer: coarse) { body { width: auto; } }
   .land { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(var(--s1), var(--s2) 55%, var(--s3)); }
@@ -67,7 +48,7 @@
   .actions > button.quiet + button.quiet { margin-top: -7px; }
   button:disabled { opacity: .55; cursor: default; }
   .bseg { grid-template-columns: 1fr 1.35fr 1fr; } .bchoice { gap: 7px; } .bq { font-size: 14px; color: var(--muted); }
-  .foot { margin: 6px 0 0; font-size: 13.5px; color: var(--faint); text-align: center; }
+  .foot { margin: 6px 0 0; font-size: 13.5px; color: var(--faint); text-align: center; text-wrap: balance; }
 </style>
 </head>
 <body>

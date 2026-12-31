@@ -1,4 +1,5 @@
-// The tea bowl and the moon of the tab page, and the landscape behind the popup.
+// The tea bowl and the moon of the tab page, and the landscape that
+// follows the hour (popup, introduction, waiting room, calm pause).
 (() => {
   const SKY = {
     dawn:  ["#1c1f2c", "#37303f", "#5a4348", "#352c38", "#29242f", "#1b1a24"],
@@ -37,8 +38,8 @@
   }
 
   const put = (el, html) => el.replaceChildren(...new DOMParser().parseFromString("<!doctype html><body>" + html, "text/html").body.childNodes);
-  globalThis.TGCalm = { cup: () => CUP, moon, put };
+  globalThis.TGCalm = { cup: () => CUP, moon, put, vars, hills: () => HILLS };
 
-  // <div data-calm="land"> fills itself, in the colours of the hour
-  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll('[data-calm="land"]').forEach((el) => { document.documentElement.style.cssText += ";" + vars(); put(el, HILLS); }));
+  // on our own pages <div data-calm="land"> fills itself, in the colours of the hour
+  if (/^(chrome|moz)-extension:$/.test(location.protocol)) document.addEventListener("DOMContentLoaded", () => document.querySelectorAll('[data-calm="land"]').forEach((el) => { document.documentElement.style.cssText += ";" + vars(); put(el, HILLS); }));
 })();

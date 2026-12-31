@@ -648,7 +648,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
     const p = pausePending.get(tabId);
     pausePending.delete(tabId);
     const late = inLateNight(cfg);
-    send(tabId, { type: "SHOW_INTERVENTION", mode: "pause", host: p.host,
+    send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, mode: "pause", host: p.host,
       reason: i18nT(cfg.language, "rs_tabs", { n: p.count, host: p.host, s: cfg.window1.seconds }),
       breathSeconds: late ? cfg.breathSeconds * 2 : cfg.breathSeconds,
       disableFrictionSeconds: cfg.disableFrictionSeconds, late, lang: cfg.language,
@@ -896,7 +896,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (score >= scoreGate && sessions.sessionMinutes(tabId) >= minGate && !recentlyIntervened(tabId)) {
           markIntervened(tabId);
           bump("scroll");
-          send(tabId, { type: "SHOW_INTERVENTION", mode: cfg.intention?.enabled ? "intention" : "pause", host,
+          send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, mode: cfg.intention?.enabled ? "intention" : "pause", host,
             reason: i18nT(cfg.language, "rs_scroll", { host }),
             breathSeconds: late ? cfg.breathSeconds * 2 : cfg.breathSeconds,
             disableFrictionSeconds: cfg.disableFrictionSeconds, late,
@@ -1011,7 +1011,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const q = String(msg.q || "").toLowerCase();
         if (searchPaused.get(tabId) === q) return sendResponse({});
         searchPaused.set(tabId, q);
-        send(tabId, { type: "SHOW_INTERVENTION", mode: "pause", host,
+        send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, mode: "pause", host,
           reason: i18nT(cfg.language, "rs_search"),
           breathSeconds: cfg.breathSeconds, disableFrictionSeconds: cfg.disableFrictionSeconds,
           late: inLateNight(cfg), lang: cfg.language, betterSources: sourcesFor(Infinity) });

@@ -128,7 +128,7 @@ const PREVIEWS = {
   // the real breathing pause with the intention question
   s_o_h_intention({ lang, end }) {
     const q = document.getElementById("intentQ");
-    showIntervention({ mode: "intention", lang, breathSeconds: 3, disableFrictionSeconds: 0,
+    showIntervention({ mode: "intention", look: document.getElementById("intentLook")?.value, lang, breathSeconds: 3, disableFrictionSeconds: 0,
       host: "example.com", reason: t(lang, "rs_scroll", { host: "example.com" }),
       question: q && q.value.trim() ? q.value.trim() : undefined, betterSources: [] }, () => end());
     lowerOverlay();

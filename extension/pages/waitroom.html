@@ -5,30 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tab Guard</title>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/page.css">
+<link rel="stylesheet" href="../assets/warm.css">
+<script src="../src/calm.js"></script>
 <script src="../src/ui.js"></script>
 <style>
-  body.pg { background: radial-gradient(1100px 620px at 50% -12%, #2a2140, #0d0b14 70%) fixed; }
-  #dial { margin-bottom: 18px; }
-  .sub { margin-bottom: 22px !important; }
-  label { display: block; text-align: left; font-weight: 700; font-size: 15.5px; margin-bottom: 8px; }
-  input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; color: var(--ink); background: #14111d; border: 1px solid #3a2f52; }
-  .pg input:focus-visible { outline: none; border-color: #b69bff; } input::placeholder { color: #8c86a3; }
-  .row { display: flex; gap: 10px; margin: 14px 0; } .row button { flex: 1 1 0; }
-  .pg .row button { background: transparent; border-color: #3a2f52; } .pg #open:not(:disabled) { background: #b69bff; border-color: #b69bff; color: #1a1030; } .pg #open { font-variant-numeric: tabular-nums; }
-  @media (max-width: 420px) { .row { flex-direction: column; } }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: safe center; justify-content: center; padding: 28px 18px 9vh; font-size: 17px; line-height: 1.5; background: var(--h3, #101118); }
+  .land { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--s1), var(--s2) 46%, var(--s3) 88%); }
+  .land svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; min-height: 200px; }
+  .card { width: min(100%, 460px); text-align: center; }
+  #breath { --size: 176px; --disc-size: 84px; color: var(--muted); margin-bottom: 18px; } #breath .orb { margin-bottom: -10px; }
+  h1 { font-size: clamp(27px, 5vw, 34px); margin: 0 0 8px; overflow-wrap: anywhere; }
+  p { margin: 0; color: var(--muted); text-wrap: balance; }
+  label { display: block; margin: 26px 0 10px; }
+  input { width: 100%; font: inherit; text-align: center; min-height: 54px; padding: 0 18px; border-radius: 18px; border: 0; background: rgba(255,250,240,.08); color: var(--ink); }
+  input::placeholder { color: var(--faint); } input:focus-visible { outline: 1.5px solid rgba(255,250,240,.32); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #back { display: block; margin: 24px auto 4px; min-width: min(290px, 100%); min-height: 52px; padding: 0 30px; border-radius: 26px; background: var(--accent); color: var(--on-accent); font-weight: 700; } #back:hover { background: #f5e2bb; }
+  #open { min-height: 44px; padding: 0 14px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; } #open:not(:disabled) { color: var(--ink); } #open:disabled { cursor: default; }
+  #note { font-size: 15px; color: var(--faint); }
 </style>
-<style id="dialcss"></style>
+<style id="breathcss"></style>
 </head>
-<body class="pg">
+<body>
+<div class="land" data-calm="land" aria-hidden="true"></div>
   <main class="card">
-    <div id="dial" aria-hidden="true"></div>
-    <h1 id="title"></h1>
-    <p class="sub" id="sub"></p>
+    <div id="breath" aria-hidden="true"></div>
+    <h1 class="head" id="title"></h1>
+    <p id="sub"></p>
     <label for="why" id="q"></label>
     <input id="why" type="text" autocomplete="off" spellcheck="false" maxlength="140">
-    <div class="row"><button type="button" id="back"></button><button type="button" id="open" disabled></button></div>
-    <p class="note" id="note"></p>
+    <button type="button" id="back"></button>
+    <button type="button" id="open" disabled></button>
+    <p id="note"></p>
   </main>
   <script src="waitroom.js" type="module"></script>
 </body>

@@ -1,5 +1,5 @@
-// Shared by the pauses on websites and by Tab Guard's own pages: the breathing
-// dial, a few line icons, and the app's typeface for covers on websites.
+// Shared by the pauses on websites and by Tab Guard's own pages: the breath,
+// a few line icons, and the app's typeface for covers on websites.
 (() => {
   const SVG = "http://www.w3.org/2000/svg";
   // Lucide icons (ISC licence)
@@ -12,49 +12,36 @@
   };
   const icon = (name) => `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#6f9dff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 
-  // The breathing dial. Sixty marks light up from the bottom like water rising
-  // while you breathe in, stay lit for the hold, and sink as you breathe out.
-  // The dial widens and narrows with it, slow at both ends like a real breath.
-  const IN = 4000, HOLD = 2000, OUT = 6000, N = 60;
-  const DIAL_CSS = `.dial{position:relative;width:190px;height:190px;margin:0 auto}.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    .dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
-    .dial .say{font-size:17px;color:#dbe3f4;transition:opacity .35s}.dial .num{font:14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#8b93a7;font-variant-numeric:tabular-nums}`;
-  function dial(box, labels, color = "#6f9dff") {
-    const make = (tag, at) => { const e = document.createElementNS(SVG, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
-    const s = make("svg", { viewBox: "-100 -100 200 200", "aria-hidden": "true" }), g = make("g", {});
-    const id = "tgd" + Math.random().toString(36).slice(2, 8);
-    const defs = make("defs", {}), rg = make("radialGradient", { id });
-    rg.append(make("stop", { offset: 0, "stop-color": color, "stop-opacity": .34 }), make("stop", { offset: .6, "stop-color": "#7f7cf8", "stop-opacity": .12 }), make("stop", { offset: 1, "stop-color": "#8b5cf6", "stop-opacity": 0 }));
-    defs.append(rg);
-    const glow = make("circle", { r: 78, fill: `url(#${id})` }), marks = [];
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * 2 * Math.PI + Math.PI / 2, five = i % 5 === 0, r1 = five ? 76 : 80, r2 = 88;   // 0 = bottom
-      const l = make("line", { x1: Math.cos(a) * r1, y1: Math.sin(a) * r1, x2: Math.cos(a) * r2, y2: Math.sin(a) * r2, stroke: color, "stroke-width": five ? 2.4 : 1.8, "stroke-linecap": "round" });
-      marks.push([l, Math.min(i, N - i) / (N / 2)]); g.append(l);
-    }
-    s.append(defs, glow, g);
-    const mid = document.createElement("div"), say = document.createElement("div"), num = document.createElement("div");
-    mid.className = "mid"; say.className = "say"; num.className = "num"; mid.append(say, num);
-    box.classList.add("dial"); box.replaceChildren(s, mid);
+  // The breath: a small round light whose glow opens while you breathe in, rests,
+  // and closes as you breathe out. Three veils follow one another a little late,
+  // so it moves like light in mist. Used with a word below, or a number inside.
+  const IN = 4000, HOLD = 2000, OUT = 6000, ALL = IN + HOLD + OUT;
+  const BREATH_CSS = `.breath{--halo:243,230,192;--disc:radial-gradient(circle at 40% 36%,#fbf5e6,#ece0c5 70%,#cbbd9d);text-align:center}
+    .breath.blue{--halo:128,162,255;--disc:radial-gradient(circle at 40% 36%,#dfe8ff,#a9c0ff 62%,#7f9bf0)}
+    .breath .orb{height:var(--size,150px);display:grid;place-items:center}.breath .orb>*{grid-area:1/1;border-radius:50%}
+    .breath i{width:var(--size,150px);height:var(--size,150px);background:radial-gradient(circle,rgba(var(--halo),.42),rgba(var(--halo),.13) 46%,transparent 70%)}
+    .breath b{position:relative;z-index:1;width:var(--disc-size,56px);height:var(--disc-size,56px);background:var(--disc);display:grid;place-items:center;color:#3a3122;font-size:30px;font-weight:400;font-variant-numeric:tabular-nums}
+    .breath .say{min-height:1.5em;transition:opacity .45s}`;
+  function breath(box, labels, { number = false } = {}) {
+    const orb = document.createElement("div"), disc = document.createElement("b"), say = document.createElement("div");
+    const veils = [0, 1, 2].map(() => document.createElement("i"));
+    orb.className = "orb"; say.className = "say"; orb.append(...veils, disc); box.classList.add("breath"); box.replaceChildren(orb, say);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches, ease = (x) => .5 - Math.cos(Math.PI * x) / 2;
+    const open = (ms) => { const p = (ms % ALL + ALL) % ALL; return ms < 0 ? 0 : p < IN ? ease(p / IN) : p < IN + HOLD ? 1 : ease(1 - (p - IN - HOLD) / OUT); };
     const t0 = performance.now(); let raf = 0, last = "";
     const frame = (now) => {
-      const pos = Math.max(0, now - t0) % (IN + HOLD + OUT);
-      const phase = pos < IN ? "in" : pos < IN + HOLD ? "hold" : "out";
-      const f = phase === "in" ? ease(pos / IN) : phase === "hold" ? 1 : ease(1 - (pos - IN - HOLD) / OUT);
+      const ms = Math.max(0, now - t0), p = ms % ALL, phase = p < IN ? "in" : p < IN + HOLD ? "hold" : "out";
       if (phase !== last) {
         const set = () => { say.textContent = labels[phase]; say.style.opacity = 1; };
-        if (last && !still) { say.style.opacity = 0; setTimeout(set, 220); } else set();
+        if (last && !still) { say.style.opacity = 0; setTimeout(set, 420); } else set();
         last = phase;
       }
-      num.textContent = String(Math.ceil((phase === "in" ? IN - pos : phase === "hold" ? IN + HOLD - pos : IN + HOLD + OUT - pos) / 1000));
-      const v = still ? .6 : f, k = still ? 1 : .86 + .16 * f;
-      g.setAttribute("transform", `scale(${k.toFixed(4)})`); glow.setAttribute("transform", `scale(${(k * (.75 + .3 * v)).toFixed(4)})`); glow.setAttribute("opacity", (.35 + .65 * v).toFixed(3));
-      for (const [l, d] of marks) l.setAttribute("opacity", (.14 + .86 * Math.max(0, Math.min(1, (v * 1.16 - d) / .16))).toFixed(3));
+      veils.forEach((v, i) => { const f = still ? .6 : open(ms - i * 260); v.style.transform = `scale(${(.5 + f * (.34 + .17 * i)).toFixed(4)})`; v.style.opacity = ((.3 + .7 * f) * (1 - .24 * i)).toFixed(3); });
+      if (!number && !still) disc.style.transform = `scale(${(.84 + .2 * open(ms)).toFixed(4)})`;
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return { disc, stop: () => cancelAnimationFrame(raf) };
   }
 
   // Websites don't know our typeface; it is handed over by the extension itself.
@@ -69,5 +56,5 @@
     } catch (_) {}
   }
   const FAMILY = '"Tab Guard Atkinson",system-ui,-apple-system,"Segoe UI",sans-serif';
-  globalThis.TGUi = { icon, dial, DIAL_CSS, font, FAMILY };
+  globalThis.TGUi = { icon, breath, BREATH_CSS, font, FAMILY };
 })();
