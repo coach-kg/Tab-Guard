@@ -1,4 +1,5 @@
 import { t } from "../assets/i18n.js";
+import { moonClock, MOON_CSS } from "../src/breath.js";
 
 // The waiting room: a short, timed wait with one question before a site on
 // the waiting-room list opens. The background times the wait; this page only
@@ -39,8 +40,8 @@ async function boot() {
 
   const end = Date.now() + (info.leftMs ?? info.seconds * 1000);
   const open = $("open");
-  $("breathcss").textContent = globalThis.TGUi.BREATH_CSS;
-  const { disc } = globalThis.TGUi.breath($("breath"), { in: t(L, "wr_in"), hold: t(L, "wr_hold"), out: t(L, "wr_out") }, { number: true });
+  $("breathcss").textContent = MOON_CSS;
+  const { disc } = moonClock($("breath"), { say: info.say || "first", labels: { in: t(L, "wr_in"), hold: t(L, "wr_hold"), out: t(L, "wr_out") } });
   const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     disc.textContent = left > 0 ? String(left) : "✓";

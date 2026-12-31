@@ -55,6 +55,9 @@ export const DEFAULT_CONFIG = {
   // sources to jump to instead.
   intention: {
     enabled: true,
+    look: "calm",        // "calm" (warm) or "dark" (blue)
+    breath: ["tea"],     // pictures of the breath; several take turns (src/breath.js)
+    say: "first",        // words below: "none", "first" breath only, "always"
     question: "", // empty → use the localized default ("What are you here for?")
     // "Better sources" are OFF by default and only appear deeper into a
     // session, so they don't invite fresh novelty-seeking right away.

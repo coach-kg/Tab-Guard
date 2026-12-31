@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.55.0
+- Eight breathing pictures for the pause, live in the settings. Tick one or more; several take turns. Tea is the default: its scent rises as you breathe in, and you blow the steam aside as you breathe out.
+- The words below (“breathe in”, “hold”, “breathe out”) show for the first breath only. In the settings you can have them always or never. Nothing moves when they go.
+- The warm pause has a plain background without the landscape. Plants and tea keep their natural colours in the dark blue look.
+
 ## 1.54.0
 - The pause on websites is redrawn, in two looks to choose from in the settings: calm with the landscape of the hour, or dark and plain.
 - Breathing is now a soft light that opens and closes, instead of a dial with marks.

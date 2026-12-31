@@ -6,6 +6,7 @@
 // dismiss button only unlocks after disableFrictionSeconds.
 
 import { t, typo } from "../assets/i18n.js";
+import { breath, pick, BREATH_CSS } from "../src/breath.js";
 
 // Builds DOM from the extension's own markup templates (no page content goes in
 // unescaped). DOMParser never runs scripts; the nodes are moved into place.
@@ -33,8 +34,8 @@ export function showIntervention(opts, onResult) {
   (document.documentElement).appendChild(host);
   const root = host.attachShadow({ mode: "open" });
 
-  // Two looks: "calm" (warm, with the landscape of the hour) and "dark"
-  const calm = opts.look !== "dark", ui = globalThis.TGUi, scene = globalThis.TGCalm; ui.font();
+  // Two looks: "calm" (warm) and "dark" (blue)
+  const calm = opts.look !== "dark", ui = globalThis.TGUi; ui.font();
   setHTML(root, `
     <style>
       :host { all: initial; } * { box-sizing: border-box; }
@@ -44,13 +45,12 @@ export function showIntervention(opts, onResult) {
       @keyframes in { from { opacity: 0; } }
       .card { position: relative; overflow: hidden; width: min(100%, 440px); margin: auto; text-align: center; padding: 20px 34px 22px; border-radius: 28px;
         color: var(--ink); background: var(--ground); box-shadow: 0 24px 70px rgba(0,0,0,.38); color-scheme: dark; }
-      .calm { ${scene.vars()}; --ink: #efece6; --soft: #bfbbbe; --faint: #aba7ae; --field: rgba(255,250,240,.085); --main: #ecd3a0; --main-h: #f5e2bb; --on: #2a2114; --ok: #b3c78a;
-        --ground: linear-gradient(var(--s1), var(--s2) 48%, var(--s3) 94%); }
+      .calm { --ink: #efece6; --soft: #bfbbbe; --faint: #aba7ae; --field: rgba(255,250,240,.085); --main: #ecd3a0; --main-h: #f5e2bb; --on: #2a2114; --ok: #b3c78a;
+        --ground: linear-gradient(#24222c, #18171f 72%); }
       .dark { --ink: #eef1f8; --soft: #b3bbcd; --faint: #98a1b6; --field: rgba(200,215,255,.07); --main: #8fb0ff; --main-h: #a9c2ff; --on: #0e1730; --ok: #86cfa0;
         --ground: linear-gradient(#1a1f2e, #11141e 70%); }
-      .land { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; pointer-events: none; } .land svg { display: block; width: 100%; height: 100%; }
       .in { position: relative; }
-      ${ui.BREATH_CSS} .breath { --size: 158px; margin-bottom: 14px; color: var(--soft); }
+      ${BREATH_CSS} .breath { margin: -20px -34px 10px; color: var(--soft); } .art { height: 218px; }
       h1 { margin: 0 0 8px; font-size: 27px; font-weight: 400; -webkit-text-stroke: .012em currentColor; letter-spacing: -.012em; line-height: 1.2; text-wrap: balance; }
       .dark h1 { font-size: 25px; font-weight: 700; -webkit-text-stroke: 0; letter-spacing: -.02em; }
       p { margin: 0; color: var(--soft); text-wrap: balance; } .reason { margin-top: 6px; font-size: 14.5px; color: var(--faint); }
@@ -64,15 +64,14 @@ export function showIntervention(opts, onResult) {
       .btns { margin-top: 22px; display: grid; justify-items: center; gap: 2px; }
       .close { min-width: min(100%, 260px); min-height: 50px; padding: 0 28px; margin-bottom: 4px; border-radius: 25px; font-weight: 700; color: var(--on); background: var(--main); } .close:hover { background: var(--main-h); }
       .quiet { min-height: 42px; padding: 0 14px; font-size: 15.5px; color: var(--soft); font-variant-numeric: tabular-nums; } .quiet:hover:not(:disabled) { color: var(--ink); } .quiet:disabled { cursor: default; color: var(--faint); } .quiet.ok:disabled { color: var(--ok); }
-      @media (max-height: 700px) { .breath { --size: 104px; --disc-size: 42px; margin-bottom: 8px; } .card { padding-top: 12px; padding-bottom: 12px; } .iw { margin-top: 14px; } .btns { margin-top: 14px; } }
-      @media (max-width: 420px) { .card { padding-left: 20px; padding-right: 20px; } }
+      @media (max-height: 700px) { .breath { margin: -12px -34px 4px; } .art { height: 150px; } .card { padding-top: 12px; padding-bottom: 12px; } .iw { margin-top: 14px; } .btns { margin-top: 14px; } }
+      @media (max-width: 420px) { .card { padding-left: 20px; padding-right: 20px; } .breath { margin-left: -20px; margin-right: -20px; } }
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
     <div class="wrap">
       <div class="card ${calm ? "calm" : "dark"}" role="dialog" aria-modal="true" aria-labelledby="q">
-        ${calm ? `<div class="land">${scene.hills()}</div>` : ""}
         <div class="in">
-        <div id="breath" class="${calm ? "" : "blue"}" aria-hidden="true"></div>
+        <div id="breath" aria-hidden="true"></div>
         <h1 id="q">${opts.mode === "pause" ? tr("ov_pauseTitle") : tr("ov_oneMoment")}</h1>
         <p>${opts.mode === "pause" ? tr("ov_pauseSub") : tr("ov_intentSub")}</p>
         ${opts.reason ? `<p class="reason">${escapeHtml(typo(opts.reason))}</p>` : ""}
@@ -87,7 +86,7 @@ export function showIntervention(opts, onResult) {
         </div>
       </div>
     </div>`);
-  const air = ui.breath(root.querySelector("#breath"), { in: tr("wr_in"), hold: tr("wr_hold"), out: tr("wr_out") });
+  const air = breath(root.querySelector("#breath"), { kind: pick(opts.breath), look: opts.look, say: opts.say || "first", labels: { in: tr("wr_in"), hold: tr("wr_hold"), out: tr("wr_out") } });
 
   // "Continue anyway" stays locked until the breath finishes + friction delay
   const cont = root.querySelector("#continue");

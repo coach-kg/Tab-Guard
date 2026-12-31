@@ -126,6 +126,13 @@ The breathing dial looked like a car dashboard, so a soft light takes its place.
 |---|---|---|
 | ![](app/1.54.0-waitroom.webp) | ![](app/1.54.0-welcome.webp) | ![](app/1.54.0-tabs.webp) |
 
+### 1.55.0, 31 December 2026
+The picture itself now says when to breathe, so the words can go after the first breath. Tea is the default, seven others can be chosen. The landscape left the pause: one picture is enough.
+
+| Tea, warm | Dandelion, dark blue | Settings |
+|---|---|---|
+| ![](app/1.55.0-pause-tea.webp) | ![](app/1.55.0-pause-dandelion.webp) | ![](app/1.55.0-settings.webp) |
+
 ## Next
 
 Ideas, not decided yet:

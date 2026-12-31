@@ -17,6 +17,10 @@ function setHTML(el, html) {
   el.replaceChildren(...doc.body.childNodes);
 }
 
+// the pause as it is set on the page right now, saved or not
+const look = () => ({ look: document.getElementById("intentLook")?.value, say: document.getElementById("breathSay")?.value,
+  breath: [...document.querySelectorAll("#breathKinds input:checked")].map((x) => x.value) });
+
 const SECONDS = 5;
 let active = null;                       // { end(), timer } of the running preview
 
@@ -128,7 +132,7 @@ const PREVIEWS = {
   // the real breathing pause with the intention question
   s_o_h_intention({ lang, end }) {
     const q = document.getElementById("intentQ");
-    showIntervention({ mode: "intention", look: document.getElementById("intentLook")?.value, lang, breathSeconds: 3, disableFrictionSeconds: 0,
+    showIntervention({ mode: "intention", ...look(), lang, breathSeconds: 3, disableFrictionSeconds: 0,
       host: "example.com", reason: t(lang, "rs_scroll", { host: "example.com" }),
       question: q && q.value.trim() ? q.value.trim() : undefined, betterSources: [] }, () => end());
     lowerOverlay();
@@ -136,7 +140,7 @@ const PREVIEWS = {
   // the real tab-burst pause
   s_o_h_breaker({ lang, end }) {
     const n = val("w1c", 4), s = val("w1s", 90);
-    showIntervention({ mode: "pause", lang, breathSeconds: 3, disableFrictionSeconds: 0,
+    showIntervention({ mode: "pause", ...look(), lang, breathSeconds: 3, disableFrictionSeconds: 0,
       host: "example.com", reason: t(lang, "rs_tabs", { n, host: "example.com", s }), betterSources: [] }, () => end());
     lowerOverlay();
   },

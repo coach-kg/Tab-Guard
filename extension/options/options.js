@@ -4,6 +4,7 @@ import { LISTS_KEY, parseImport, importStats, migrateImports } from "../src/impo
 import { holdLoosening, withPendingShown, pendingAt, LOOSEN_DELAY } from "../src/loosen.js";
 import { ESSENTIAL_SUFFIXES, ESSENTIAL_HOSTS } from "../src/essential.js";
 import { PRESSURE_ADDS } from "../src/pressureEngine.js";
+import { KINDS, picture, clock } from "../src/breath.js";
 
 const KEY = "tabguardConfig";
 const VB_SW = [["vbRecs", "hideRecs"], ["vbEnd", "hideEnd"], ["vbAuto", "noAutoplay"], ["vbInstead", "instead"], ["vbSkip", "skip"], ["vbAutoSkip", "autoSkip"], ["vbOutro", "outro"], ["vbCheck", "check"], ["vbDoor", "door"]];
@@ -98,6 +99,8 @@ async function load() {
   $("redirects").value = (c.redirects || []).map(r => `${r.from} ⇒ ${r.to}`).join("\n");
   const intent = c.intention || DEFAULTS.intention;
   $("intentLook").value = intent.look === "dark" ? "dark" : "calm";
+  $("breathSay").value = ["none", "always"].includes(intent.say) ? intent.say : "first";
+  drawBreathKinds(Array.isArray(intent.breath) && intent.breath.length ? intent.breath : ["tea"]);
   $("intentOn").checked = intent.enabled !== false;
   $("intentQ").value = intent.question || "";
   $("srcOn").checked = !!intent.sourcesEnabled;
@@ -216,7 +219,7 @@ async function save() {
     return from && to ? { from, to } : null;
   }).filter(Boolean);
   c.intention = {
-    look: $("intentLook").value,
+    look: $("intentLook").value, say: $("breathSay").value, breath: breathKinds(),
     enabled: $("intentOn").checked,
     question: $("intentQ").value.trim(),
     sourcesEnabled: $("srcOn").checked,
@@ -415,6 +418,25 @@ $("exportBtn")?.addEventListener("click", exportSettings);
 $("importBtn")?.addEventListener("click", () => $("importFile").click());
 $("importFile")?.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importSettings(f); e.target.value = ""; });
 try { $("verLabel").textContent = "v" + chrome.runtime.getManifest().version; } catch (_) {}
+// The breathing pictures as live tiles: tick one or more. They all breathe on
+// one clock, and only while they are on the screen.
+const breathKinds = () => { const l = [...document.querySelectorAll("#breathKinds input:checked")].map((x) => x.value); return l.length ? l : ["tea"]; };
+let stopTiles = null;
+function drawBreathKinds(on) {
+  const box = $("breathKinds"), look = $("intentLook").value; if (!box) return;
+  stopTiles?.(); box.classList.toggle("dark", look === "dark");
+  const tiles = KINDS.map((k) => {
+    const p = picture(k, look), l = document.createElement("label"), c = document.createElement("input"), n = document.createElement("span"), m = document.createElement("i");
+    l.className = "bkt"; c.type = "checkbox"; c.value = k; c.checked = on.includes(k); n.dataset.i18n = "o_bk_" + k; n.textContent = t(LANG, "o_bk_" + k);
+    c.addEventListener("change", () => { if (!box.querySelector("input:checked")) c.checked = true; });   // one always stays
+    l.append(p.svg, n, m, c); return { ...p, l };
+  });
+  box.replaceChildren(...tiles.map((x) => x.l));
+  let seen = false; const io = new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }); io.observe(box);
+  const stop = clock((o) => { if (seen) for (const x of tiles) x.draw(o); });
+  stopTiles = () => { stop(); io.disconnect(); };
+}
+$("intentLook").addEventListener("change", () => drawBreathKinds(breathKinds()));
 $("save").addEventListener("click", save);
 // Save lights up once something was changed
 const touched = (e) => { if (e.isTrusted || e.target.closest?.(".num")) document.body.classList.add("dirty"); };
