@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const msg = (m) => new Promise(r => chrome.runtime.sendMessage(m, x => { void chrome.runtime.lastError; r(x || {}); }));
 
 let LANG = "auto";
-const STAGE_COLOR = { none: "#4ade80", grey: "#fbbf24", blur: "#fb923c", block: "#fb7185" };
+const STAGE_COLOR = { none: "#a3b877", grey: "#d9c08c", blur: "#dfa56f", block: "#dd8a7c" };
 const STAGE_KEY = { none: "st_none", grey: "st_grey", blur: "st_blur", block: "st_block" };
 
 async function currentHost() {
@@ -46,8 +46,7 @@ async function render() {
 
   $("state").textContent = s.enabled ? t(LANG, "state_on") : t(LANG, "state_paused");
   const web = /^https?:/.test(lastTabUrl);
-  $("state").style.color = s.enabled ? "var(--ok)" : "var(--warn)";
-  document.querySelector(".who").hidden = !web; $("hostName").textContent = web ? host : ""; $("hostName").title = web ? host : "";
+  $("hostName").textContent = web ? host : "Tab Guard"; $("hostName").title = web ? host : "";
   $("site").hidden = !web;
 
   const stg = s.stage || "none";
@@ -66,7 +65,7 @@ async function render() {
   const b = $("site");
   if (s.blocked) { b.textContent = t(LANG, "blocked"); b.className = "lock"; }
   else if (s.locked) { b.textContent = t(LANG, "lockedBadge"); b.className = "lock"; }
-  else if (s.watched) { b.textContent = t(LANG, "watched"); b.className = "watch"; }
+  else if (s.watched) { b.textContent = t(LANG, "watched"); b.className = ""; }
   else { b.textContent = t(LANG, "trusted"); b.className = ""; }
 
   // "block this site": only when the site is watched and not already blocked.

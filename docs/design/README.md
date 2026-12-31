@@ -9,7 +9,7 @@ How the look of Tab Guard changes, with pictures from the running code (example 
 3. **Shown when needed.** A filter with one choice, a tick box without effect, a number that tells nothing: left out. Details such as a window's name appear on hover.
 4. **Space first, then tone, then a line.** Space groups. If that is not enough, a slightly lighter surface does. A line is the last resort, and there are no boxes inside boxes.
 5. **Colour means chosen.** Site icons are grey in the list and get their colour back when a tab is kept.
-6. **Each place keeps its own mood.** The landscape that follows the hour belongs to the tab page alone, where the day ends. Everything else is Tab Guard’s dark look: near-black blue, thin line icons, numbers and small notes in mono.
+6. **Each place keeps its own mood.** The landscape that follows the hour belongs to the tab page, where the day ends, and to the popup. Everything else is Tab Guard’s dark look: near-black blue, thin line icons, numbers and small notes in mono.
 7. **Things glide from where they were.** A tab moves to its new place, so the eye does not have to search. Nothing blinks, and with reduced motion nothing moves.
 8. **Undo instead of asking.** No “Are you sure?”. What was closed can be brought back in one press.
 9. **Soft, but readable.** Warm off-white on dusk instead of white on black. Even the faintest text keeps a contrast of 4.5 to 1.
@@ -109,6 +109,11 @@ A step back: the landscape did not suit the rest of the app. The dark look with 
 | Introduction | ![](app/1.53.0-welcome.webp) | ![](app/1.53.1-welcome.webp) |
 
 ![](app/1.53.1-popup.webp)
+
+### 1.53.2, 31 December 2026
+The popup returns to its calm version from 1.53.0, now with a small spiral in front of the scroll intensity. Block pages and pauses keep the dark look.
+
+![](app/1.53.2-popup.webp)
 
 ## Next
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.53.2
+- The popup has its calm look back: warm tones, one lit button, and the landscape that follows the hour. A small spiral marks the scroll intensity.
+
 ## 1.53.1
 - Tab Guard's dark look is back on the block pages, pauses, popup and introduction. The landscape belongs to the tab page alone.
 - Texts speak of your decision again: “just as you set it up”, “You put … on your blocklist”. The softer, longer questions are back, and the emergency way is in plain sight.

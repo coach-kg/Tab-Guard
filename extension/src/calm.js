@@ -1,5 +1,19 @@
-// The tea bowl and the moon of the tab page.
+// The tea bowl and the moon of the tab page, and the landscape behind the popup.
 (() => {
+  const SKY = {
+    dawn:  ["#1c1f2c", "#37303f", "#5a4348", "#352c38", "#29242f", "#1b1a24"],
+    day:   ["#161a20", "#20262b", "#323836", "#232a29", "#1a201f", "#131817"],
+    dusk:  ["#12141d", "#1c1c29", "#302b37", "#1d1c27", "#161620", "#101118"],
+    night: ["#0c0e16", "#131623", "#1f2436", "#141826", "#10131e", "#0b0d15"],
+  };
+  const mood = (d = new Date()) => { const h = d.getHours(); return h >= 5 && h < 9 ? "dawn" : h >= 9 && h < 17 ? "day" : h >= 17 && h < 22 ? "dusk" : "night"; };
+  const vars = (m = mood()) => { const c = SKY[m]; return `--s1:${c[0]};--s2:${c[1]};--s3:${c[2]};--h1:${c[3]};--h2:${c[4]};--h3:${c[5]}`; };
+
+  const HILLS = `<svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <path style="fill:var(--h1)" d="M0 150C150 90 260 70 400 110S660 190 800 140 1060 50 1200 90V300H0Z"/>
+    <path style="fill:var(--h2)" d="M0 215C180 165 330 150 500 190S820 240 960 200 1120 160 1200 170V300H0Z"/>
+    <path style="fill:var(--h3)" d="M0 262C220 225 420 262 620 254S1010 215 1200 246V300H0Z"/></svg>`;
+
   const CUP = `<svg viewBox="0 0 64 64" aria-hidden="true">
     <g class="steam" fill="none" stroke="#efe9dc" stroke-width="2" stroke-linecap="round"><path d="M27 17c-3-4 3-6 0-11"/><path d="M37 17c-3-4 3-6 0-11"/></g>
     <ellipse cx="32" cy="52.2" rx="26" ry="7.6" fill="#6d4f3a"/><ellipse cx="32" cy="50.2" rx="26" ry="7.6" fill="#a57e5e"/><ellipse cx="32" cy="50.4" rx="19" ry="5.3" fill="#8f6a4c"/><ellipse cx="34" cy="51.4" rx="13" ry="3.6" fill="#74553d"/>
@@ -24,4 +38,7 @@
 
   const put = (el, html) => el.replaceChildren(...new DOMParser().parseFromString("<!doctype html><body>" + html, "text/html").body.childNodes);
   globalThis.TGCalm = { cup: () => CUP, moon, put };
+
+  // <div data-calm="land"> fills itself, in the colours of the hour
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll('[data-calm="land"]').forEach((el) => { document.documentElement.style.cssText += ";" + vars(); put(el, HILLS); }));
 })();
