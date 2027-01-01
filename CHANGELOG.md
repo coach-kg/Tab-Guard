@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.55.1
+- What you type in the pause or in the question before a YouTube video stays there. Sites with single-key shortcuts took the letters for commands and could even keep them out of the field.
+
 ## 1.55.0
 - Eight breathing pictures for the pause, live in the settings. Tick one or more; several take turns. Tea is the default: its scent rises as you breathe in, and you blow the steam aside as you breathe out.
 - The words below (“breathe in”, “hold”, “breathe out”) show for the first breath only. In the settings you can have them always or never. Nothing moves when they go.

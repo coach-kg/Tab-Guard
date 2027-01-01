@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.55.0",
+  "version": "1.55.1",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "assets/icon16.png",
@@ -31,6 +31,17 @@
     "nativeMessaging"
   ],
   "content_scripts": [
+    {
+      "js": [
+        "src/keys.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
     {
       "js": [
         "src/adultSignals.js",

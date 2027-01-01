@@ -33,6 +33,11 @@ export function showIntervention(opts, onResult) {
   host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;";
   (document.documentElement).appendChild(host);
   const root = host.attachShadow({ mode: "open" });
+  // typing here is not meant for the site (src/keys.js)
+  let enter = () => {};
+  globalThis.TGKeys?.hold(host, { modal: true, onKey: (e, field) => {
+    if (e.key === "Enter" && !e.isComposing && field?.id === "intent") { e.preventDefault(); enter(); }
+  } });
 
   // Two looks: "calm" (warm) and "dark" (blue)
   const calm = opts.look !== "dark", ui = globalThis.TGUi; ui.font();
@@ -117,12 +122,7 @@ export function showIntervention(opts, onResult) {
       clearTimeout(idle);
       idle = setTimeout(accept, 1200);
     });
-    intent.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      clearTimeout(idle);
-      accept();
-    });
+    enter = () => { clearTimeout(idle); accept(); };
   }
 
   function finish(action) {
