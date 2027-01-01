@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.55.2
+- Tidying up in two columns is calmer. When a tab goes, only its own column moves up. The columns may differ by one; if it would become two, the tab beside the gap comes across first and its column moves up instead. No tab moves more than one place.
+- A tab you bring back takes its old place again.
+
 ## 1.55.1
 - What you type in the pause or in the question before a YouTube video stays there. Sites with single-key shortcuts took the letters for commands and could even keep them out of the field.
 

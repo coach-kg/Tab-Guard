@@ -67,6 +67,7 @@
 
   ul { list-style: none; margin: 0; padding: 0; }
   .list ul.cols, .wide .box ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  @media (min-width: 761px) { ul.placed > * { grid-column: var(--c); grid-row: var(--r); } }
   .item { position: relative; border-radius: 13px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .item.lift { z-index: 10; cursor: grabbing; background: color-mix(in srgb, var(--s2) 88%, #fff 12%); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
   .item.lift .host, .item.lift .ic, .item.lift .x { visibility: hidden; }

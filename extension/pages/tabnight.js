@@ -1,6 +1,7 @@
 import { t, apply, resolve } from "../assets/i18n.js";
 import { isAllowlisted, hostFromUrl, isSystemUrl } from "../src/allowlist.js";
 import { DEFAULT_CONFIG } from "../src/config.js";
+import { newColumns, arrange } from "../src/columns.js";
 
 // Tab bedtime ("Tab-Feierabend") and, from the popup, "Tabs aufräumen".
 // Lists the open tabs; you lift a few onto the shelf (for tomorrow, or to keep
@@ -159,12 +160,23 @@ function onBeat() {
 
 // Draws the page again and lets every tab glide from where it was.
 let dragging = false, waiting = false;
+// The places in two columns (src/columns.js), kept as long as view and filter stay.
+const places = new Map(); let placesFor = "", stepFirst = new Set();
+function twoCols(ul, name, list) {
+  if (!matchMedia("(min-width: 761px)").matches) return list;
+  if (!places.has(name)) places.set(name, newColumns());
+  const { cols, first } = arrange(places.get(name), list), out = [];
+  for (const id of first) stepFirst.add(String(id));
+  ul.classList.add("placed");
+  for (let i = 0; i < Math.max(cols[0].length, cols[1].length); i++) for (const c of cols) if (i < c.length) out.push(list.find((x) => x.id === c[i]));
+  return out;
+}
 function render() {
   if (dragging) { waiting = true; return; }
   const was = new Map([...document.querySelectorAll("[data-id]")].map((n) => [n.dataset.id, n.getBoundingClientRect()]));
   const rows = [...document.querySelectorAll(".list [data-id]")], at = rows.indexOf(document.activeElement?.closest?.("[data-id]"));
   const tool = document.activeElement?.dataset?.tool, ended = !!document.querySelector(".fin");
-  const m = $("main"); m.replaceChildren(); m.className = ""; $("acts").replaceChildren();
+  const m = $("main"); m.replaceChildren(); m.className = ""; $("acts").replaceChildren(); stepFirst = new Set();
   document.body.classList.toggle("night", !!done && !isMorning() && !DAYMODE);
   document.body.classList.toggle("dawn", !!done && isMorning());
   if (done) { renderDone(m); return onBeat(); }
@@ -177,7 +189,8 @@ function render() {
     const a = was.get(n.dataset.id), b = n.getBoundingClientRect();
     if (!a || b.top > innerHeight && a.top > innerHeight) continue;
     const x = a.left - b.left, y = a.top - b.top;
-    if (Math.abs(x) + Math.abs(y) > 1) n.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+    if (Math.abs(x) + Math.abs(y) > 1) n.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards",
+      delay: stepFirst.size && !stepFirst.has(n.dataset.id) && n.closest(".placed") ? 150 : 0 });
   }
 }
 
@@ -272,7 +285,7 @@ function boxes(list) {
   const wins = [...new Set([me.windowId, ...tabs.map((x) => x.windowId)])], out = new Map();
   for (const tb of list) {
     const g = tb.groupId > -1 ? tb.groupId : 0, k = tb.windowId + "/" + g, w = wins.indexOf(tb.windowId);
-    if (!out.has(k)) out.set(k, { w, name: (tb.incognito ? tr("tn_winPrivate") : w === 0 ? tr("tn_winHere") : tr("tn_win", { n: w + 1 })) + (g ? ", " + tr("tn_grp") : ""), list: [] });
+    if (!out.has(k)) out.set(k, { k, w, name: (tb.incognito ? tr("tn_winPrivate") : w === 0 ? tr("tn_winHere") : tr("tn_win", { n: w + 1 })) + (g ? ", " + tr("tn_grp") : ""), list: [] });
     out.get(k).list.push(tb);
   }
   return [...out.values()].sort((a, b) => a.w - b.w);
@@ -360,10 +373,16 @@ function renderPick(m) {
     m.append(bar);
   }
 
-  const wrap = el("div", "list"), rows = (l, cls) => { const ul = el("ul", cls); for (const tb of l) ul.append(rowEl(tb, dd.includes(tb))); return ul; };
+  const wrap = el("div", "list"), rows = (l, name) => {
+    const ul = el("ul", name ? "cols" : ""); let n = 0;
+    for (const tb of name ? twoCols(ul, name, l) : l) ul.append(rowEl(tb, dd.includes(tb)));
+    if (ul.classList.contains("placed")) for (const li of ul.children) { li.style.setProperty("--c", n % 2 + 1); li.style.setProperty("--r", (n++ >> 1) + 1); }
+    return ul;
+  };
+  if (placesFor !== v + "|" + filter) { places.clear(); placesFor = v + "|" + filter; }
   m.classList.toggle("wide", v !== "list");
-  if (v === "boxes") for (const u of boxes(list)) { const b = el("section", "box"); b.setAttribute("aria-label", u.name); b.append(el("span", "name", u.name), rows(u.list)); wrap.append(b); }
-  else wrap.append(rows(list, v === "cols" ? "cols" : ""));
+  if (v === "boxes") for (const u of boxes(list)) { const b = el("section", "box"); b.setAttribute("aria-label", u.name); b.append(el("span", "name", u.name), rows(u.list, u.k)); wrap.append(b); }
+  else wrap.append(rows(list, v === "cols" ? "all" : ""));
   m.append(wrap);
 
   const acts = $("acts"), rest = some || tabs.filter((tb) => !keeps(tb)), n = rest.length, one = n === 1 ? "1" : "N";
