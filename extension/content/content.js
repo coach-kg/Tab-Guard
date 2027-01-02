@@ -433,19 +433,20 @@ setInterval(tgCheckGuards, 800);
     tgCoverStyle(blockHost, 2147483646);
     document.documentElement.appendChild(blockHost);
     const root = blockHost.attachShadow({ mode: "open" });
+    TGUi.font();
     setHTML(root, `
       <style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
         .w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.9);backdrop-filter:blur(6px);}
-        .c{text-align:center;color:#e8ebf2;font:16px/1.6 system-ui,sans-serif;max-width:400px;padding:32px;}
-        h1{font-size:22px;margin:0 0 8px;} p{color:#9aa3b6;margin:0 0 18px;}
-        button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:5px;}
+        .c{text-align:center;color:#e8ebf2;font:16px/1.6 ${TGUi.FAMILY};max-width:400px;padding:32px;}
+        .i{margin-bottom:12px}h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px;} p{color:#9aa3b6;margin:0 0 18px;}
+        button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:5px;}
         .g{background:#1b2130;color:#cdd4e4;}
       </style>
       <div class="w"><div class="c">
-        <div style="font-size:38px">🛑</div>
+        <div class="i">${TGUi.icon("pause")}</div>
         <h1 data-t="ov_blockTitle">Blocked for now</h1>
         <p data-t="ov_blockText">You've hit the top of the ladder here. This is the pattern you asked me to stop. Step away — pressure eases off on its own.</p>
-        <button class="g" id="close" data-t="ov_close">Close tab</button>
+        <button id="close" data-t="ov_close">Close tab</button>
         <div id="em"></div>
       </div></div>`);
     root.getElementById("close").addEventListener("click", () => safeSend({ type: "INTERVENTION_RESULT", action: "closed" }));
@@ -474,7 +475,7 @@ setInterval(tgCheckGuards, 800);
       const u = tgURL("assets/i18n.js"); if (!u) return;
       tgImport(u).then(m => {
         const tr = (k, v) => m.t(stageLang || tgLang, k, v);
-        setHTML(box, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.eml{display:inline-block;margin-top:22px;font-size:12.5px;color:#6a7284;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
+        setHTML(box, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.eml{display:block;margin:18px auto 0!important;min-height:44px;padding:9px 18px!important;font-size:14.5px!important;font-weight:400!important;color:#aeb6c8!important;background:transparent!important;border:1px solid #2a3042!important;border-radius:11px;cursor:pointer}.eml:hover{border-color:#6f9dff!important;color:#e8ebf2!important}
           .emp{margin-top:18px;padding:16px;border:1px solid #2a3042;border-radius:12px;text-align:left;font-size:14px;color:#cdd4e4}
           .emp p{margin:0 0 12px;color:#9aa3b6;font-size:13.5px}.emh{position:relative;overflow:hidden;width:100%;margin:0}
           .emh i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.18)}.emh span{position:relative}</style>
@@ -548,11 +549,12 @@ setInterval(tgCheckGuards, 800);
     breakHost.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;";
     document.documentElement.appendChild(breakHost);
     const root = breakHost.attachShadow({ mode: "open" });
+    TGUi.font();
     setHTML(root, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-      background:rgba(10,12,18,.96);backdrop-filter:blur(14px);font:16px/1.6 system-ui,sans-serif;color:#e8ebf2}
-      .c{text-align:center;max-width:380px;padding:32px}.t{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
-      h1{font-size:22px;margin:0 0 6px}p{color:#9aa3b6;margin:0}</style>
-      <div class="w"><div class="c"><div style="font-size:40px">🌿</div>
+      background:rgba(10,12,18,.96);backdrop-filter:blur(14px);font:16px/1.6 ${TGUi.FAMILY};color:#e8ebf2}
+      .c{text-align:center;max-width:380px;padding:32px}.t{font:600 46px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:6px 0}
+      .i{margin-bottom:12px}h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 0 6px}p{color:#9aa3b6;margin:0}</style>
+      <div class="w"><div class="c"><div class="i">${TGUi.icon("pause")}</div>
       <h1 id="bt">On a break</h1><div class="t" id="tm">5:00</div><p id="bs"></p></div></div>`);
     const end = Date.now() + seconds * 1000;
     const fmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -563,7 +565,7 @@ setInterval(tgCheckGuards, 800);
         if (!breakHost) return;
         const left = end - Date.now();
         root.getElementById("tm").textContent = fmt(left);
-        if (m) root.getElementById("bs").textContent = left > 0 ? m.t(lang, "br_sub", { t: fmt(left) }) : m.t(lang, "br_end");
+        if (m) root.getElementById("bs").textContent = left > 0 ? m.t(lang, "br_sub") : m.t(lang, "br_end");
         if (left <= 0) { clearInterval(breakTimer); setTimeout(() => { if (breakHost) { breakHost.remove(); breakHost = null; } }, 1200); return; }
       };
       tick(); breakTimer = setInterval(tick, 500);
@@ -1267,12 +1269,13 @@ setInterval(tgCheckGuards, 800);
       document.querySelectorAll("video").forEach(v => { try { v.pause(); } catch (_) {} });
       document.documentElement.appendChild(sfUrlCover);
       const r = sfUrlCover.attachShadow({ mode: "open" });
-      setHTML(r, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-        background:rgba(10,12,18,.94);backdrop-filter:blur(8px);font:16px/1.5 system-ui,sans-serif;color:#e8ebf2}
-        .c{text-align:center;max-width:360px;padding:30px}h1{font-size:21px;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
-        button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:4px}
+      TGUi.font();
+    setHTML(r, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+        background:rgba(10,12,18,.94);backdrop-filter:blur(8px);font:16px/1.5 ${TGUi.FAMILY};color:#e8ebf2}
+        .c{text-align:center;max-width:360px;padding:30px}.i{margin-bottom:12px}h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
+        button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#3b82f6;color:#fff;margin:4px}
         .g{background:#1b2130;color:#cdd4e4}</style>
-        <div class="w"><div class="c"><div style="font-size:40px">🚫</div>
+        <div class="w"><div class="c"><div class="i">${TGUi.icon("ban")}</div>
         <h1 data-t="${kind}Title">Short-form blocked</h1>
         <p data-t="${kind}Text">This is a short-form feed — the format you asked me to keep you out of.</p>
         <button class="g" id="back" data-t="sf_back">Go back</button></div></div>`);
@@ -1869,11 +1872,12 @@ setInterval(tgCheckGuards, 800);
     tgUnderStyle("bp", bpUnder);
     document.documentElement.appendChild(bpCover);
     const r = bpCover.attachShadow({ mode: "open" });
+    TGUi.font();
     setHTML(r, `<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}.w{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-      background:rgba(10,12,18,.95);backdrop-filter:blur(8px);font:16px/1.5 system-ui,sans-serif;color:#e8ebf2}
-      .c{text-align:center;max-width:400px;padding:30px}h1{font-size:21px;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
-      button{font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#1b2130;color:#cdd4e4}</style>
-      <div class="w"><div class="c"><div style="font-size:40px">🧭</div><h1 id="t"></h1><p id="x"></p><button id="back"></button></div></div>`);
+      background:rgba(10,12,18,.95);backdrop-filter:blur(8px);font:16px/1.5 ${TGUi.FAMILY};color:#e8ebf2}
+      .c{text-align:center;max-width:400px;padding:30px}.i{margin-bottom:12px}h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:8px 0}p{color:#9aa3b6;margin:0 0 18px}
+      button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;background:#1b2130;color:#cdd4e4}</style>
+      <div class="w"><div class="c"><div class="i">${TGUi.icon("detour")}</div><h1 id="t"></h1><p id="x"></p><button id="back"></button></div></div>`);
     r.getElementById("t").textContent = bpT("bp_title");
     r.getElementById("x").textContent = bpT("bp_text");
     r.getElementById("back").textContent = bpT("sf_back");

@@ -2,47 +2,36 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Cooldown</title>
-<style>h1,h2,h3,h4{text-wrap:balance}p,li,label,.note,.small{text-wrap:pretty}
-  body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
-    font: 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
-    background: radial-gradient(1200px 600px at 50% -10%, #1a2233, #0b0e15); color: #e8ebf2; }
-  .card { text-align: center; max-width: 440px; padding: 40px 34px; }
-  .glyph { font-size: 44px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
-  p { color: #9aa3b6; margin: 0 0 20px; }
-  .host { color: #c4b5fd; font-weight: 600; }
-  .timer { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 18px 0 6px; }
-  .small { font-size: 13px; color: #8b93a7; }
-  .nudge { font-weight: 650; color: #cdd4e4; font-size: 15px; }
-  a { color: #6f9dff; text-decoration: none; }
-  .go{display:inline-block;margin:6px 0 18px;padding:12px 22px;border-radius:999px;background:#3b82f6;color:#fff;
-    font-weight:600;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .go:hover{background:#2f6fde}
-  .timer.free{cursor:pointer}
-  .eml{display:inline-block;margin-top:14px;font:inherit;font-size:13px;color:#8b93a7;text-decoration:underline;min-height:40px;cursor:pointer;background:none;border:0;padding:0}
-  .emp{margin-top:14px;padding:16px;border:1px solid #2a3042;border-radius:12px;text-align:left;font-size:14px;color:#cdd4e4}
-  .emp p{margin:6px 0 12px;font-size:13.5px}
-  .emp button{width:100%;font:inherit;font-weight:650;padding:11px 18px;border:0;border-radius:11px;cursor:pointer;margin-top:6px}
-  .emh{position:relative;overflow:hidden;background:#3b82f6;color:#fff}.emh i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.22)}.emh span{position:relative}
-  .emc{background:#1b2130;color:#cdd4e4}
-  .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:-6px 0 6px}
-  .acts button{font:inherit;font-size:14.5px;font-weight:600;padding:11px 18px;min-height:44px;border-radius:999px;border:1px solid #2a3042;background:#141a26;color:#cdd4e4;cursor:pointer}
-  .acts button:hover{background:#1b2232}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Guard</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/page.css">
+<script src="../src/ui.js"></script>
+<style>
+  .timer.free { color: var(--ok); font-size: 24px; }
+  #reason:not(:empty) { margin-top: 6px; }
+  .nudge { margin: 24px 0 22px !important; color: #dbe3f4 !important; font-size: 17px; }
+  .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #go { display: inline-block; margin-bottom: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #em { margin-top: 10px; } #em > button { background: transparent; font-weight: 400; color: #aeb6c8; }
+  #hint { margin-top: 18px; }
+  .emp { padding: 18px; border: 1px solid var(--line-2); border-radius: 14px; background: #10141e; text-align: left; font-size: 15px; } .emp p { margin: 6px 0 14px; } .emp button { width: 100%; margin-top: 8px; }
+  .emh { position: relative; overflow: hidden; touch-action: none; } .emh i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(111,157,255,.4); } .emh span { position: relative; }
 </style>
 </head>
-<body>
-  <div class="card">
-    <div class="glyph">🌊</div>
-    <h1>Cooldown</h1>
-    <p><span class="host" id="host">this site</span><span id="lead"></span></p>
-    <div class="timer" id="timer">—</div>
-    <a class="go" id="go" href="#" style="display:none"></a>
-    <p class="small" id="reason"></p>
+<body class="pg">
+  <main class="card">
+    <div class="ico" id="ico"></div>
+    <h1></h1>
+    <p id="lead"></p>
+    <p class="note" id="reason"></p>
+    <div class="timer" id="timer"></div>
     <p class="nudge" id="nudge"></p>
-    <div class="acts" id="acts"><button id="back" hidden></button><button id="brk"></button></div>
+    <a class="btn" id="go" href="#" hidden></a>
+    <div class="acts" id="acts"><button class="go" id="back" type="button" hidden></button><button id="brk" type="button"></button></div>
     <div id="em"></div>
-  </div>
+    <p class="note" id="hint"></p>
+  </main>
   <script src="cooldown.js" type="module"></script>
 </body>
 </html>

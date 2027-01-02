@@ -34,58 +34,45 @@ const openedAt = Date.now();
 async function boot() {
   const cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
-  document.getElementById("host").textContent = host || t(LANG, "cd_thisSite");
-  // the nudge, with one of two questions
-  document.getElementById("nudge").textContent = t(LANG, "cd_nudge") + " " + t(LANG, Math.random() < 0.5 ? "cd_nudgeQ1" : "cd_nudgeQ2");
-
-  const hard = reason === "temp" || reason === "blocked" || reason === "adult" || reason === "import" || reason === "unfiltered" || reason === "proxy" || reason === "remote";
+  const $ = (id) => document.getElementById(id), h1 = document.querySelector("h1");
+  const say = (text) => { const el = $("lead"); el.replaceChildren(); text.split(host || "\u0000").forEach((part, i) => { if (i) { const b = document.createElement("b"); b.className = "host"; b.textContent = host; el.append(b); } el.append(part); }); };
+  $("nudge").textContent = t(LANG, "cd_nudge") + " " + t(LANG, Math.random() < 0.5 ? "cd_nudgeQ1" : "cd_nudgeQ2");
   const adultish = reason === "adult" || reason === "unfiltered" || reason === "proxy" || reason === "remote";
+  const hard = adultish || reason === "temp" || reason === "blocked" || reason === "import";
+  setHTML($("ico"), globalThis.TGUi.icon(reason === "proxy" || reason === "remote" ? "detour" : adultish ? "shield" : hard ? "ban" : "wait"));
   if (hard) {
-    document.querySelector(".glyph").textContent = reason === "proxy" || reason === "remote" ? "🧭" : adultish ? "🔞" : "🚫";
     const until = +params.get("until") || 0;
     // a temporary block runs out by itself: then the way on appears here
     if (reason === "temp" && until && target) {
       const iv = setInterval(() => {
         if (Date.now() < until) return;
         clearInterval(iv);
-        const a = document.getElementById("go");
+        const a = $("go");
         a.textContent = t(LANG, "cd_go", { host: host || new URL(target).hostname });
-        a.href = target; a.style.display = "inline-block";
+        a.href = target; a.hidden = false;
       }, 1000);
     }
     const hhmm = until ? new Date(until).toLocaleTimeString(LANG === "auto" ? undefined : LANG, { hour: "2-digit", minute: "2-digit" }) : "";
-    document.querySelector("h1").textContent = reason === "temp" ? t(LANG, "cd_tempTitle", { t: hhmm }) : reason === "remote" ? t(LANG, "cd_blocked") : reason === "proxy" ? t(LANG, "cd_proxyTitle") : adultish ? t(LANG, "cd_adultTitle") : t(LANG, "cd_blocked");
-    document.getElementById("timer").style.display = "none";
-    document.getElementById("lead").textContent = "";
-    document.getElementById("host").style.display = "none";
-    document.getElementById("reason").textContent = t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy", remote: "cd_reasonRemote" }[reason] || "cd_reasonBlock");
+    h1.textContent = reason === "temp" ? t(LANG, "cd_tempTitle", { t: hhmm }) : reason === "remote" ? t(LANG, "cd_blocked") : reason === "proxy" ? t(LANG, "cd_proxyTitle") : adultish ? t(LANG, "cd_adultTitle") : t(LANG, "cd_blocked");
+    $("timer").hidden = true;
     // opened by way of a translator, an archive or another front end
     const via = params.get("via");
-    if (via) document.getElementById("reason").textContent = t(LANG, "cd_via", { host, via }) + " " + document.getElementById("reason").textContent;
-    // how to undo it — only where that is possible, and said as it is
+    say((via ? t(LANG, "cd_via", { host, via }) + " " : "") + t(LANG, { temp: "cd_reasonTemp", adult: "cd_reasonAdult", import: "cd_reasonImport", unfiltered: "cd_reasonUnfiltered", proxy: "cd_reasonProxy", remote: "cd_reasonRemote" }[reason] || "cd_reasonBlock", { host: host || t(LANG, "cd_thisSite") }));
+    // how to undo it, only where that is possible, and said as it is
     const locked = !!(cfg.lock && cfg.lock.enabled);
     const hintKey = reason === "proxy" ? "cd_hintProxy" : (reason === "unfiltered" || reason === "temp") ? "" : locked ? "cd_hintLock" : "cd_hintNoLock";
-    if (hintKey) {
-      const p = document.createElement("p");
-      p.className = "small";
-      p.textContent = t(LANG, hintKey);
-      document.querySelector(".card").appendChild(p);
-    }
+    if (hintKey) $("hint").textContent = t(LANG, hintKey);
   } else {
-    document.querySelector("h1").textContent = t(LANG, "cd_cooldown");
-    document.getElementById("lead").textContent = t(LANG, "cd_lead");
-    document.getElementById("reason").textContent =
-      reason === "escalated" ? t(LANG, "cd_escalated")
-      : reason === "locked" ? t(LANG, "cd_lockedReason") : "";
+    h1.textContent = t(LANG, "cd_cooldown");
+    say((host || t(LANG, "cd_thisSite")) + t(LANG, "cd_lead"));
+    const why = reason === "escalated" ? "cd_escalated" : reason === "locked" ? "cd_lockedReason" : "";
+    if (why) $("reason").textContent = t(LANG, why);
     tick(); setInterval(tick, 1000);
   }
 
   // the way out that isn't the site: your last tab, or a real break
   offerWaysOut();
-
-  // localize the static small paragraph (marked with data-t in html)
-  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(LANG, el.getAttribute("data-t")); });
-  document.title = document.querySelector("h1").textContent + " · Tab Guard";
+  document.title = h1.textContent + ", Tab Guard";
 }
 
 // ---- ways out: back to the last tab, or a break --------------------------
@@ -109,7 +96,8 @@ async function offerWaysOut() {
   brk.textContent = t(LANG, "cd_break");
   brk.addEventListener("click", startBreak);
   const lt = await lastTab();
-  if (!lt) return;
+  // the light falls on the way out, never on the way back in
+  if (!lt) { brk.className = "go"; return; }
   back.textContent = t(LANG, "cd_back");
   back.hidden = false;
   back.addEventListener("click", async () => {
@@ -120,14 +108,14 @@ async function offerWaysOut() {
 const BREAK_MS = 5 * 60 * 1000;
 function startBreak() {
   const card = document.querySelector(".card");
-  setHTML(card, `<div class="glyph">🌿</div><h1 id="bt"></h1><div class="timer" id="bm"></div><p id="bs"></p>`);
+  setHTML(card, `<div class="ico">${globalThis.TGUi.icon("pause")}</div><h1 id="bt"></h1><p id="bs"></p><div class="timer" id="bm"></div>`);
   card.querySelector("#bt").textContent = t(LANG, "br_title");
-  document.title = t(LANG, "br_title") + " · Tab Guard";
+  document.title = t(LANG, "br_title") + ", Tab Guard";
   const end = Date.now() + BREAK_MS;
   const tickBreak = () => {
     const left = end - Date.now();
     card.querySelector("#bm").textContent = fmt(left);
-    card.querySelector("#bs").textContent = left > 0 ? t(LANG, "br_sub", { t: fmt(left) }) : t(LANG, "br_end");
+    card.querySelector("#bs").textContent = left > 0 ? t(LANG, "br_sub") : t(LANG, "br_end");
     if (left <= 0) { clearInterval(iv); setTimeout(() => location.reload(), 2500); }
   };
   const iv = setInterval(tickBreak, 500);
@@ -145,15 +133,14 @@ function go() { if (target) location.replace(target); }
 function showFree() {
   const el = document.getElementById("timer");
   if (!el) return;
-  el.textContent = t(LANG, "cd_cleared"); el.style.color = "#4ade80";
+  el.textContent = t(LANG, "cd_cleared"); el.classList.add("free");
   if (!target || freeShown) return;
   freeShown = true;
-  el.classList.add("free"); el.onclick = go;
   const a = document.getElementById("go");
   a.textContent = t(LANG, "cd_go", { host: host || new URL(target).hostname });
   a.href = target;
   a.onclick = (e) => { e.preventDefault(); go(); };
-  a.style.display = "inline-block";
+  a.hidden = false;
 }
 
 async function tick() {
@@ -185,11 +172,11 @@ async function emergencyOffer() {
   if (!box || !host || !target || reason === "adult" || reason === "unfiltered" || reason === "proxy" || reason === "temp") return;
   const st = await send({ type: "EMERGENCY_STATUS", host });
   if (!st.available) { box.replaceChildren(); return; }
-  setHTML(box, `<button class="eml" id="emLink"></button>`);
+  setHTML(box, `<button id="emLink"></button>`);
   const link = box.querySelector("#emLink");
   link.textContent = t(LANG, "em_link");
   link.addEventListener("click", () => {
-    setHTML(box, `<div class="emp"><b></b><p></p><button class="emh" id="emHold"><i></i><span></span></button><button class="emc" id="emCancel"></button></div>`);
+    setHTML(box, `<div class="emp"><b></b><p></p><button class="emh" id="emHold"><i></i><span></span></button><button id="emCancel"></button></div>`);
     box.querySelector("b").textContent = t(LANG, "em_title");
     box.querySelector("p").textContent = t(LANG, "em_text");
     box.querySelector("#emHold span").textContent = t(LANG, "em_hold");

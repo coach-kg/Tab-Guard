@@ -7,6 +7,10 @@ export const DEFAULT_CONFIG = {
   // UI language: "auto" follows the browser, or "en"/"de"/"fr"/"es"/"ro".
   language: "auto",
 
+  // Icon in the browser bar (src/logo.js): "classic", "turtle", "tea",
+  // "teaboth" or "teapause".
+  logo: "classic",
+
   // Sites you trust. Unknown (not-listed) sites are the ones that get watched.
   allowlist: [
     "mail.google.com", "calendar.google.com", "docs.google.com", "drive.google.com",
@@ -55,6 +59,9 @@ export const DEFAULT_CONFIG = {
   // sources to jump to instead.
   intention: {
     enabled: true,
+    look: "calm",        // "calm" (warm) or "dark" (blue)
+    breath: ["tea"],     // pictures of the breath; several take turns (src/breath.js)
+    say: "first",        // words below: "none", "first" breath only, "always"
     question: "", // empty → use the localized default ("What are you here for?")
     // "Better sources" are OFF by default and only appear deeper into a
     // session, so they don't invite fresh novelty-seeking right away.

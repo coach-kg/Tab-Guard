@@ -20,8 +20,9 @@ function closeSoon(ms) {
   const cfg = (await chrome.storage.local.get("tabguardConfig")).tabguardConfig || {};
   LANG = cfg.language || "auto";
   const st = await msg({ type: "EXIT_STATUS" });
+  document.getElementById("ico").replaceChildren(document.importNode(new DOMParser().parseFromString(globalThis.TGUi.icon("wait"), "text/html").body.firstChild, true));
   const halve = st.resetMode !== "full";
-  document.title = "Tab Guard · " + t(LANG, kind === "pause" ? "pauseP" : (halve ? "resetHalve" : "resetPressure")).replace(/…$/, "");
+  document.title = "Tab Guard, " + t(LANG, kind === "pause" ? "pauseP" : (halve ? "resetHalve" : "resetPressure")).replace(/…$/, "");
   $("title").textContent = t(LANG, kind === "pause" ? "ex_titlePause" : (halve ? "ex_titleHalve" : "ex_titleReset"));
   $("cancel").textContent = t(LANG, "ex_cancel");
   $("cancel").onclick = async () => { await msg({ type: "EXIT_CANCEL" }); closeSoon(0); };

@@ -16,6 +16,7 @@ import { t as i18nT } from "./assets/i18n.js";
 import { IMPORT_KEY, IMPORT_NEXT_KEY, LISTS_KEY, makeImportMatcher, parseImport, listsMerged, dueLists, migrateImports } from "./src/importList.js";
 import "./src/bypass.js";                  // plain script: sets self.TGBypass
 import { SCOUT } from "./src/scoutList.js";
+import { showLogo, logoFile } from "./src/logo.js";
 import "./src/detour.js";                  // plain script: sets self.TGDetour
 import { applyDue } from "./src/loosen.js";
 import { isEssentialHost } from "./src/essential.js";
@@ -237,6 +238,8 @@ chrome.runtime.onInstalled.addListener((d) => {
 });
 chrome.runtime.onStartup.addListener(ensureConfig);
 ensureConfig().then(dropSearchEngines).catch(() => {});
+// the browser forgets a chosen icon when it restarts
+chrome.storage.local.get("tabguardConfig").then((g) => showLogo(g.tabguardConfig?.logo)).catch(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[ADULT_BREAK_KEY]) {
     adultBreak = changes[ADULT_BREAK_KEY].newValue || null;
@@ -263,6 +266,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     // the stored object as-is meant any partial write — the popup's pause
     // button on a fresh install, a trimmed import — silently dropped
     // `enabled`, the tab windows and the rest, and switched everything off.
+    showLogo(changes.tabguardConfig.newValue?.logo);
     const apply = () => {
       cfg = enforceAdultLock({ ...DEFAULT_CONFIG, ...(changes.tabguardConfig.newValue || {}) }, adultBreak);
       buildMatchers(cfg);
@@ -648,7 +652,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
     const p = pausePending.get(tabId);
     pausePending.delete(tabId);
     const late = inLateNight(cfg);
-    send(tabId, { type: "SHOW_INTERVENTION", mode: "pause", host: p.host,
+    send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, breath: cfg.intention?.breath, say: cfg.intention?.say, mode: "pause", host: p.host,
       reason: i18nT(cfg.language, "rs_tabs", { n: p.count, host: p.host, s: cfg.window1.seconds }),
       breathSeconds: late ? cfg.breathSeconds * 2 : cfg.breathSeconds,
       disableFrictionSeconds: cfg.disableFrictionSeconds, late, lang: cfg.language,
@@ -877,6 +881,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const isWatched = watched(host, url);
 
     switch (msg.type) {
+      // the typeface for pauses shown on websites (our own file, nothing loaded)
+      case "UI_FONT": {
+        const b = new Uint8Array(await (await fetch(chrome.runtime.getURL(`assets/fonts/atkinson-${msg.weight === "700" ? 700 : 400}.woff2`))).arrayBuffer());
+        let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+        return sendResponse({ b64: btoa(s) });
+      }
       case "SCROLL_SAMPLE": {
         if (tabId == null || !cfg.enabled) return sendResponse({});
         const score = scroll.update(tabId, msg.sample);
@@ -890,7 +900,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (score >= scoreGate && sessions.sessionMinutes(tabId) >= minGate && !recentlyIntervened(tabId)) {
           markIntervened(tabId);
           bump("scroll");
-          send(tabId, { type: "SHOW_INTERVENTION", mode: cfg.intention?.enabled ? "intention" : "pause", host,
+          send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, breath: cfg.intention?.breath, say: cfg.intention?.say, mode: cfg.intention?.enabled ? "intention" : "pause", host,
             reason: i18nT(cfg.language, "rs_scroll", { host }),
             breathSeconds: late ? cfg.breathSeconds * 2 : cfg.breathSeconds,
             disableFrictionSeconds: cfg.disableFrictionSeconds, late,
@@ -1005,7 +1015,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const q = String(msg.q || "").toLowerCase();
         if (searchPaused.get(tabId) === q) return sendResponse({});
         searchPaused.set(tabId, q);
-        send(tabId, { type: "SHOW_INTERVENTION", mode: "pause", host,
+        send(tabId, { type: "SHOW_INTERVENTION", look: cfg.intention?.look, breath: cfg.intention?.breath, say: cfg.intention?.say, mode: "pause", host,
           reason: i18nT(cfg.language, "rs_search"),
           breathSeconds: cfg.breathSeconds, disableFrictionSeconds: cfg.disableFrictionSeconds,
           late: inLateNight(cfg), lang: cfg.language, betterSources: sourcesFor(Infinity) });
@@ -1109,7 +1119,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const w = waitCfg();
         const st = waitStart.get(tabId);
         const left = st ? Math.max(0, w.seconds * 1000 - (Date.now() - st.at)) : w.seconds * 1000;
-        return sendResponse({ seconds: w.seconds, openMinutes: w.openMinutes, leftMs: left, lang: cfg.language });
+        return sendResponse({ seconds: w.seconds, openMinutes: w.openMinutes, leftMs: left, lang: cfg.language, say: cfg.intention?.say });
       }
       case "WAITROOM_PASS": {
         // only after the wait has really passed, timed from when the tab came here
@@ -1324,5 +1334,5 @@ function recentlyIntervened(tabId) {
 function markIntervened(tabId) { lastIntervention.set(tabId, Date.now()); }
 
 function notify(title, message) {
-  try { chrome.notifications.create({ type: "basic", iconUrl: chrome.runtime.getURL("assets/icon128.png"), title, message }); } catch (_) {}
+  try { chrome.notifications.create({ type: "basic", iconUrl: chrome.runtime.getURL(logoFile(cfg?.logo, 128)), title, message }); } catch (_) {}
 }

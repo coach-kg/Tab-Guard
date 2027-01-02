@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.52.1",
+  "version": "1.56.0",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "assets/icon16.png",
@@ -33,11 +33,23 @@
   "content_scripts": [
     {
       "js": [
+        "src/keys.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "js": [
         "src/adultSignals.js",
         "src/feedFriction.js",
         "src/shortForm.js",
         "src/bypass.js",
         "src/detour.js",
+        "src/ui.js",
         "content/content.js"
       ],
       "matches": [
@@ -79,6 +91,8 @@
     {
       "resources": [
         "content/overlay.js",
+        "src/breath.js",
+        "src/calm.js",
         "assets/i18n.js"
       ],
       "matches": [

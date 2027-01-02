@@ -32,8 +32,8 @@
   .steam path { animation: st 5s ease-in-out infinite; opacity: 0; }
   .steam path + path { animation-delay: 1.7s; }
   @keyframes st { 0% { transform: translateY(4px); opacity: 0; } 45% { opacity: .55; } 100% { transform: translateY(-5px); opacity: 0; } }
-  h1 { font-family: "Atkinson Next", "Atkinson", system-ui, sans-serif; font-size: clamp(28px, 5vw, 36px); font-weight: 500; line-height: 1.15; letter-spacing: -.015em; margin: 0; outline: none; text-wrap: balance; }
-  .lead { color: var(--muted); margin: 5px 0 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+  h1 { font-size: clamp(28px, 5vw, 36px); font-weight: 400; -webkit-text-stroke: .02em currentColor; line-height: 1.15; letter-spacing: -.012em; margin: 0; outline: none; text-wrap: balance; }
+  .lead { color: var(--muted); margin: 5px 0 0; font-size: 17px; line-height: 1.45; text-wrap: balance; }
 
   /* where kept tabs lie; stays in reach while the list scrolls */
   .shelf { position: sticky; top: 12px; z-index: 5; border-radius: 20px; padding: 8px; min-height: 68px; margin-bottom: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center;
@@ -67,6 +67,7 @@
 
   ul { list-style: none; margin: 0; padding: 0; }
   .list ul.cols, .wide .box ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  @media (min-width: 761px) { ul.placed > * { grid-column: var(--c); grid-row: var(--r); } }
   .item { position: relative; border-radius: 13px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .item.lift { z-index: 10; cursor: grabbing; background: color-mix(in srgb, var(--s2) 88%, #fff 12%); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
   .item.lift .host, .item.lift .ic, .item.lift .x { visibility: hidden; }
@@ -89,23 +90,31 @@
   .box .name { position: absolute; top: -9px; left: 18px; padding: 0 8px; font-size: 13px; line-height: 18px; color: var(--muted); background: var(--s2); border-radius: 6px; opacity: 0; transition: opacity .35s; pointer-events: none; }
   .box:is(:hover, :focus-within) .name { opacity: 1; }
 
-  .bar { position: sticky; bottom: 0; z-index: 4; padding: 26px 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: linear-gradient(transparent, var(--h3) 34%); }
+  .bar { position: sticky; bottom: 0; z-index: 4; padding: 26px 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: linear-gradient(transparent, var(--h3) 26px); }
   .bar:not(:has(.main)) { background: none; }
   .main { background: var(--lamp); color: #2a2114; font-size: 17px; font-weight: 700; min-height: 52px; min-width: min(300px, 100%); padding: 0 30px; border-radius: 26px; transition: background-color .2s; }
   .main:hover { background: #f5e2bb; }
+  .main.fin { display: block; margin: 12px auto 0; animation: fin .5s ease .15s backwards; }
+  @keyframes fin { from { opacity: 0; transform: translateY(6px); } }
   .link { color: var(--muted); font-size: 15px; min-height: 42px; padding: 0 10px; }
-  .link:hover, footer button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .link:hover, footer button:hover { color: var(--ink); }
+  .opts { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 26px; max-width: 600px; } .opts:empty { display: none; }
+  .phint button { font-size: inherit; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+  .phint { margin: 0 0 8px; max-width: 520px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
   .opt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; min-height: 44px; cursor: pointer; }
   .opt input { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--faint); border-radius: 6px; background: center / 76% no-repeat; cursor: pointer; }
   .opt input:checked { background-color: var(--ink); border-color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c29' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
   @media (forced-colors: active) { .opt input { -webkit-appearance: auto; appearance: auto; } }
-  footer { font-size: 14px; color: var(--muted); text-align: center; }
-  footer button { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; min-height: 32px; padding: 0 4px; }
+  /* the way back shows itself right after closing, and later on hover */
+  footer { font-size: 14.5px; line-height: 40px; color: var(--faint); text-align: center; padding: 0 24px; }
+  footer button { color: var(--ink); padding: 0 8px; min-height: 40px; }
+  footer.am button { color: var(--faint); }
+  @media not all and (hover: none) and (pointer: coarse) { footer:not(.am, .fresh) button { opacity: 0; transition: opacity .3s; } footer:is(:hover, :focus-within) button { opacity: 1; } }
 
   .done { text-align: center; padding-top: 4vh; }
   .done .glyph { width: 100px; height: 100px; margin: 0 auto 26px; }
   .done .kept { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 34px 0 26px; }
-  .done .card { width: auto; flex: 0 1 214px; min-height: 58px; background: rgba(255,250,240,.075); }
+  .done .card { width: auto; flex: 0 1 214px; min-width: 0; max-width: 260px; min-height: 58px; background: rgba(255,250,240,.075); }
   .done .card.seen { opacity: .5; }
   [hidden] { display: none !important; }
   @media (max-width: 760px) { .list ul.cols, .wide .box ul { grid-template-columns: minmax(0, 1fr); } .v.two, .views.two { display: none; } }
@@ -129,6 +138,7 @@
 </div>
 <main id="main"></main>
 <div class="bar"><div id="acts" style="display:contents"></div><footer id="foot" hidden aria-live="polite"></footer></div>
+<script src="../src/calm.js"></script>
 <script src="tabnight.js" type="module"></script>
 </body>
 </html>

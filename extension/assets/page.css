@@ -1,0 +1,17 @@
+/* Block page, waiting room, break and redirect: Tab Guard's dark look. Words in
+   Atkinson, numbers and small notes in mono. */
+body.pg { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: safe center; justify-content: center; padding: 28px 18px; font-size: 16.5px; line-height: 1.55;
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2233, #0b0e15) fixed; }
+.pg .card { width: min(100%, 460px); text-align: center; }
+.pg .ico { height: 40px; margin-bottom: 16px; }
+.pg h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.22; margin: 0 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
+.pg p { margin: 0; color: #aeb6c8; text-wrap: balance; }
+.pg b.host, .pg .host { color: #c4b5fd; font-weight: 700; }
+.pg button, .pg a.btn { font: inherit; font-size: 15px; font-weight: 700; min-height: 46px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--line-2); background: #141a26; color: #dbe3f4; cursor: pointer; text-decoration: none; }
+.pg button:hover:not(:disabled), .pg a.btn:hover { border-color: var(--accent); }
+.pg button.go { background: #3b82f6; border-color: #3b82f6; color: #fff; } .pg button.go:hover { background: #2f6fde; }
+.pg button:disabled { color: #8b93a7; cursor: default; }
+.pg :is(button, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pg .note { font-size: 14.5px; color: #8b93a7; }
+.pg .timer { font: 600 42px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); margin: 18px 0; }
+[hidden] { display: none !important; }

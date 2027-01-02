@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.56.0
+- Choose the logo in the settings: the blue one as before, a pixel turtle, or a tea bag in three versions. A click shows it in the browser bar right away.
+
+## 1.55.2
+- Tidying up in two columns is calmer. When a tab goes, only its own column moves up. The columns may differ by one; if it would become two, the tab beside the gap comes across first and its column moves up instead. No tab moves more than one place.
+- A tab you bring back takes its old place again.
+
+## 1.55.1
+- What you type in the pause or in the question before a YouTube video stays there. Sites with single-key shortcuts took the letters for commands and could even keep them out of the field.
+
+## 1.55.0
+- Eight breathing pictures for the pause, live in the settings. Tick one or more; several take turns. Tea is the default: its scent rises as you breathe in, and you blow the steam aside as you breathe out.
+- The words below (“breathe in”, “hold”, “breathe out”) show for the first breath only. In the settings you can have them always or never. Nothing moves when they go.
+- The warm pause has a plain background without the landscape. Plants and tea keep their natural colours in the dark blue look.
+
+## 1.54.0
+- The pause on websites is redrawn, in two looks to choose from in the settings: calm with the landscape of the hour, or dark and plain.
+- Breathing is now a soft light that opens and closes, instead of a dial with marks.
+- The waiting room has its moon and landscape back, and the introduction its calm look.
+- Tab page: “Include private tabs” sits right on the page. If the browser doesn't allow private windows yet, it says how.
+- Steam and stars keep moving when you switch filters or views.
+- Lines break better in all five languages: short texts are balanced, a new sentence no longer leaves its first word alone at the end of a line, and numbers stay with their unit.
+- The popup says more clearly when and why the protection can't be loosened.
+
+## 1.53.2
+- The popup has its calm look back: warm tones, one lit button, and the landscape that follows the hour. A small spiral marks the scroll intensity.
+
+## 1.53.1
+- Tab Guard's dark look is back on the block pages, pauses, popup and introduction. The landscape belongs to the tab page alone.
+- Texts speak of your decision again: “just as you set it up”, “You put … on your blocklist”. The softer, longer questions are back, and the emergency way is in plain sight.
+- The pause on websites is a pop-up again, with a new breathing dial: its marks rise as you breathe in, hold, and sink as you breathe out.
+- Pauses on websites use Atkinson too, and headlines are bold again.
+
+## 1.53.0
+- The whole app now has the calm look of the tab page: block pages, waiting room, pauses on websites, popup, introduction and settings. One question, one lit button, and a landscape that follows the hour.
+- Block pages and pauses light up the way out. Why a site is blocked and how to undo it is behind “More”.
+- Popup: the site comes first, zeros and rows without news are gone, and the lit button is the one that helps right then.
+- Tab page: once everything is sorted, “Done” ends it. Installed apps (PWAs) and pop-up windows are no longer listed or closed.
+- “Bring back” shows itself right after closing and later on hover, without an underline.
+- Headlines use the app's own Atkinson again, a hair stronger. Line icons replace emoji in the settings.
+- Clearer texts, above all in German.
+
 ## 1.52.1
 - Fixed: bringing tabs back now shows them in the list at once, also while they are still loading, and what you had kept stays kept.
 - Private tabs can be shown on the tab page too (new setting, off by default; the browser must allow Tab Guard in private windows). They come back in a private window only, and their addresses are kept in memory, never on disk.

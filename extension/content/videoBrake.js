@@ -127,7 +127,7 @@
     if (host && host.isConnected && host.parentNode === p) return root;
     host = document.createElement("div"); host.setAttribute("data-tabguard", "video-overlay");
     host.style.cssText = "all:initial;position:absolute;inset:0;z-index:70;display:none;";
-    p.appendChild(host);
+    p.appendChild(host); globalThis.TGKeys?.hold(host);   // typing here is not meant for the player
     root = host.attachShadow({ mode: "open" });
     return root;
   }
