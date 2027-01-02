@@ -5,6 +5,13 @@
 // blocks (the old wording is in the git history and docs/texts-before-1.41.md).
 
 const en = {
+  o_h_logo: "Logo",
+  o_n_logo: "Click one to try it in the browser bar right away. In the browser’s list of extensions the blue icon stays for now.",
+  o_lg_classic: "Blue, as before",
+  o_lg_turtle: "Pixel turtle",
+  o_lg_tea: "Tea bag",
+  o_lg_teaboth: "Tea bag with tea and pause",
+  o_lg_teapause: "Tea bag with pause",
   o_l_say: "Words while breathing",
   o_say_none: "None",
   o_say_first: "First breath only",
@@ -625,6 +632,13 @@ const en = {
 };
 
 const de = {
+  o_h_logo: "Logo",
+  o_n_logo: "Tippe eins an, um es gleich in der Browserleiste auszuprobieren. In der Erweiterungsliste des Browsers bleibt vorerst das blaue Icon.",
+  o_lg_classic: "Blau, wie bisher",
+  o_lg_turtle: "Pixel-Schildkröte",
+  o_lg_tea: "Teebeutel",
+  o_lg_teaboth: "Teebeutel mit Tee und Pause",
+  o_lg_teapause: "Teebeutel mit Pause",
   o_l_say: "Worte beim Atmen",
   o_say_none: "Keine",
   o_say_first: "Nur beim ersten Atemzug",
@@ -1245,6 +1259,13 @@ const de = {
 };
 
 const fr = {
+  o_h_logo: "Logo",
+  o_n_logo: "Clique sur un logo pour l’essayer tout de suite dans la barre du navigateur. Dans la liste des extensions, l’icône bleue reste pour l’instant.",
+  o_lg_classic: "Bleu, comme avant",
+  o_lg_turtle: "Tortue en pixels",
+  o_lg_tea: "Sachet de thé",
+  o_lg_teaboth: "Sachet avec thé et pause",
+  o_lg_teapause: "Sachet avec pause",
   o_l_say: "Mots pendant la respiration",
   o_say_none: "Aucun",
   o_say_first: "Première respiration seulement",
@@ -1865,6 +1886,13 @@ const fr = {
 };
 
 const es = {
+  o_h_logo: "Logo",
+  o_n_logo: "Pulsa uno para probarlo al momento en la barra del navegador. En la lista de extensiones del navegador sigue por ahora el icono azul.",
+  o_lg_classic: "Azul, como antes",
+  o_lg_turtle: "Tortuga de píxeles",
+  o_lg_tea: "Bolsita de té",
+  o_lg_teaboth: "Bolsita con té y pausa",
+  o_lg_teapause: "Bolsita con pausa",
   o_l_say: "Palabras al respirar",
   o_say_none: "Ninguna",
   o_say_first: "Solo la primera respiración",
@@ -2485,6 +2513,13 @@ const es = {
 };
 
 const ro = {
+  o_h_logo: "Logo",
+  o_n_logo: "Apasă pe unul ca să-l încerci imediat în bara browserului. În lista de extensii rămâne deocamdată pictograma albastră.",
+  o_lg_classic: "Albastru, ca înainte",
+  o_lg_turtle: "Țestoasă din pixeli",
+  o_lg_tea: "Pliculeț de ceai",
+  o_lg_teaboth: "Pliculeț cu ceai și pauză",
+  o_lg_teapause: "Pliculeț cu pauză",
   o_l_say: "Cuvinte la respirație",
   o_say_none: "Fără",
   o_say_first: "Doar la prima respirație",

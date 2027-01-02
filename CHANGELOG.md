@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.56.0
+- Choose the logo in the settings: the blue one as before, a pixel turtle, or a tea bag in three versions. A click shows it in the browser bar right away.
+
 ## 1.55.2
 - Tidying up in two columns is calmer. When a tab goes, only its own column moves up. The columns may differ by one; if it would become two, the tab beside the gap comes across first and its column moves up instead. No tab moves more than one place.
 - A tab you bring back takes its old place again.

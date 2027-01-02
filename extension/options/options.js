@@ -5,6 +5,7 @@ import { holdLoosening, withPendingShown, pendingAt, LOOSEN_DELAY } from "../src
 import { ESSENTIAL_SUFFIXES, ESSENTIAL_HOSTS } from "../src/essential.js";
 import { PRESSURE_ADDS } from "../src/pressureEngine.js";
 import { KINDS, picture, clock } from "../src/breath.js";
+import { LOGOS, logoFile } from "../src/logo.js";
 
 const KEY = "tabguardConfig";
 const VB_SW = [["vbRecs", "hideRecs"], ["vbEnd", "hideEnd"], ["vbAuto", "noAutoplay"], ["vbInstead", "instead"], ["vbSkip", "skip"], ["vbAutoSkip", "autoSkip"], ["vbOutro", "outro"], ["vbCheck", "check"], ["vbDoor", "door"]];
@@ -97,6 +98,7 @@ async function load() {
   $("pgOn").checked = !!pg.enabled; $("pgSize").value = pg.pageSize ?? 10; $("pgDelay").value = pg.delaySeconds ?? 5;
   $("pgHosts").value = (pg.hosts || []).join("\n");
   $("redirects").value = (c.redirects || []).map(r => `${r.from} ⇒ ${r.to}`).join("\n");
+  drawLogos(c.logo);
   const intent = c.intention || DEFAULTS.intention;
   $("intentLook").value = intent.look === "dark" ? "dark" : "calm";
   $("breathSay").value = ["none", "always"].includes(intent.say) ? intent.say : "first";
@@ -418,6 +420,21 @@ $("exportBtn")?.addEventListener("click", exportSettings);
 $("importBtn")?.addEventListener("click", () => $("importFile").click());
 $("importFile")?.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importSettings(f); e.target.value = ""; });
 try { $("verLabel").textContent = "v" + chrome.runtime.getManifest().version; } catch (_) {}
+// The logo. A click changes the icon in the browser bar at once, without
+// "Save": it is there to try out, and it touches no other setting.
+function drawLogos(on) {
+  $("logos").replaceChildren(...LOGOS.map((k) => {
+    const l = document.createElement("label"), c = document.createElement("input"), n = document.createElement("span"), m = document.createElement("i"), p = document.createElement("img");
+    l.className = "bkt logo"; p.src = logoFile(k, 128); p.alt = ""; c.type = "radio"; c.name = "logo"; c.value = k; c.checked = k === (LOGOS.includes(on) ? on : "classic");
+    n.dataset.i18n = "o_lg_" + k; n.textContent = t(LANG, "o_lg_" + k);
+    c.addEventListener("change", async () => {
+      const g = (await chrome.storage.local.get(KEY))[KEY] || {};
+      await chrome.storage.local.set({ [KEY]: { ...g, logo: k } });
+    });
+    l.append(p, n, m, c); return l;
+  }));
+}
+
 // The breathing pictures as live tiles: tick one or more. They all breathe on
 // one clock, and only while they are on the screen.
 const breathKinds = () => { const l = [...document.querySelectorAll("#breathKinds input:checked")].map((x) => x.value); return l.length ? l : ["tea"]; };

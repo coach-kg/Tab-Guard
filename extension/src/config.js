@@ -7,6 +7,10 @@ export const DEFAULT_CONFIG = {
   // UI language: "auto" follows the browser, or "en"/"de"/"fr"/"es"/"ro".
   language: "auto",
 
+  // Icon in the browser bar (src/logo.js): "classic", "turtle", "tea",
+  // "teaboth" or "teapause".
+  logo: "classic",
+
   // Sites you trust. Unknown (not-listed) sites are the ones that get watched.
   allowlist: [
     "mail.google.com", "calendar.google.com", "docs.google.com", "drive.google.com",

@@ -16,6 +16,7 @@ import { t as i18nT } from "./assets/i18n.js";
 import { IMPORT_KEY, IMPORT_NEXT_KEY, LISTS_KEY, makeImportMatcher, parseImport, listsMerged, dueLists, migrateImports } from "./src/importList.js";
 import "./src/bypass.js";                  // plain script: sets self.TGBypass
 import { SCOUT } from "./src/scoutList.js";
+import { showLogo, logoFile } from "./src/logo.js";
 import "./src/detour.js";                  // plain script: sets self.TGDetour
 import { applyDue } from "./src/loosen.js";
 import { isEssentialHost } from "./src/essential.js";
@@ -237,6 +238,8 @@ chrome.runtime.onInstalled.addListener((d) => {
 });
 chrome.runtime.onStartup.addListener(ensureConfig);
 ensureConfig().then(dropSearchEngines).catch(() => {});
+// the browser forgets a chosen icon when it restarts
+chrome.storage.local.get("tabguardConfig").then((g) => showLogo(g.tabguardConfig?.logo)).catch(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[ADULT_BREAK_KEY]) {
     adultBreak = changes[ADULT_BREAK_KEY].newValue || null;
@@ -263,6 +266,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     // the stored object as-is meant any partial write — the popup's pause
     // button on a fresh install, a trimmed import — silently dropped
     // `enabled`, the tab windows and the rest, and switched everything off.
+    showLogo(changes.tabguardConfig.newValue?.logo);
     const apply = () => {
       cfg = enforceAdultLock({ ...DEFAULT_CONFIG, ...(changes.tabguardConfig.newValue || {}) }, adultBreak);
       buildMatchers(cfg);
@@ -1330,5 +1334,5 @@ function recentlyIntervened(tabId) {
 function markIntervened(tabId) { lastIntervention.set(tabId, Date.now()); }
 
 function notify(title, message) {
-  try { chrome.notifications.create({ type: "basic", iconUrl: chrome.runtime.getURL("assets/icon128.png"), title, message }); } catch (_) {}
+  try { chrome.notifications.create({ type: "basic", iconUrl: chrome.runtime.getURL(logoFile(cfg?.logo, 128)), title, message }); } catch (_) {}
 }
