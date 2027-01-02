@@ -7,8 +7,8 @@
 //     Android on the same phone (Firefox for Android has no native messaging)
 // Without that permission nothing here runs.
 //
-// Why it exists: Touch Grass (separate apps, github.com/coach-kg/touchgrass-mac
-// and github.com/coach-kg/TouchGrassBlocker) can require Tab Guard in the
+// Why it exists: Touch Grass (separate apps, github.com/coach-kg/touchgrass-desktop
+// and github.com/coach-kg/touchgrass-releases) can require Tab Guard in the
 // browser and blocks browsers without it. For that it needs a sign of life:
 //   - a random id for this browser profile, made here and kept in local storage
 //   - how many windows Tab Guard can see (computer only)
