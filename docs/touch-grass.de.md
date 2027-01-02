@@ -12,15 +12,15 @@
 
 <p align="center"><a href="touch-grass.md">English</a></p>
 
-[Touch Grass für Mac](https://github.com/coach-kg/touchgrass-mac) kann Tab Guard in jedem Browser verlangen. Browser ohne Tab Guard werden nach 10 Sekunden beendet. Diese vier Schritte verbinden beides. Einmal in jedem Browser, den du nutzt.
+[Touch Grass für Mac, Windows und Linux](https://github.com/coach-kg/touchgrass-desktop) kann Tab Guard in jedem Browser verlangen. Browser ohne Tab Guard werden nach 10 Sekunden beendet. Diese vier Schritte verbinden beides. Einmal in jedem Browser, den du nutzt.
 
 ## 1. Tab Guard hinzufügen
 
 | Browser | Wo |
 |---|---|
-| Chrome, Brave, Arc, Vivaldi | [Chrome Web Store](https://chromewebstore.google.com/detail/tab-guard/imjfddpobokjecegpoghmojaondepmai) |
+| Chrome, Chromium, Brave, Arc, Vivaldi | [Chrome Web Store](https://chromewebstore.google.com/detail/tab-guard/imjfddpobokjecegpoghmojaondepmai) |
 | Edge, Opera | [Chrome Web Store](https://chromewebstore.google.com/detail/tab-guard/imjfddpobokjecegpoghmojaondepmai). Oben auf der Store-Seite erscheint ein Balken: Erweiterungen aus anderen Stores einmal zulassen, dann Tab Guard hinzufügen. |
-| Firefox, Zen | [Firefox Add-ons](https://addons.mozilla.org/de/firefox/addon/tab-guard/) |
+| Firefox, Zen, LibreWolf, Waterfox, Floorp | [Firefox Add-ons](https://addons.mozilla.org/de/firefox/addon/tab-guard/) |
 
 In Safari läuft Tab Guard nicht. Touch Grass beendet Safari, solange die Browser-Regel an ist.
 
@@ -59,7 +59,7 @@ Die Zeile unter der Beschreibung zeigt den Stand:
 
 Touch Grass → **Einstellungen** → **Browser** → **Browser nur mit Tab Guard** einschalten.
 
-Unter dem Schalter steht bei jedem Browser auf dem Mac ein Status:
+Unter dem Schalter steht bei jedem Browser auf dem Computer ein Status:
 
 | Status | Bedeutung |
 |---|---|
@@ -86,7 +86,7 @@ Die Sperre zeigt den Grund und bietet **Tab Guard einrichten** an. Das öffnet d
 
 ## Android: Firefox nur mit Tab Guard
 
-[Touch Grass für Android](https://github.com/coach-kg/TouchGrassBlocker) kann Firefox nur erlauben, solange Tab Guard darin läuft. Chrome, Brave und Samsung Internet können keine Erweiterungen. Es geht also um Firefox und seine Ableger (Firefox Beta, Nightly, Fennec, Iceraven, Tor Browser). Firefox Focus kann auch keine Erweiterungen.
+[Touch Grass für Android](https://github.com/coach-kg/touchgrass-releases) kann Firefox nur erlauben, solange Tab Guard darin läuft. Chrome, Brave und Samsung Internet können keine Erweiterungen. Es geht also um Firefox und seine Ableger (Firefox Beta, Nightly, Fennec, Iceraven, Tor Browser). Firefox Focus kann auch keine Erweiterungen.
 
 1. **Tab Guard hinzufügen** in Firefox: [Tab Guard für Android](https://addons.mozilla.org/android/addon/tab-guard/). Fragt Firefox nach privaten Tabs, erlauben. Verpasst? Firefox-Menü → **Erweiterungen** → Tab Guard → privates Surfen erlauben.
 2. **Die Verbindung einschalten:** Firefox-Menü → **Erweiterungen** → Tab Guard → **Einstellungen**. Ganz unten unter **Experimentell** **Mit Touch Grass verbinden** einschalten. Firefox fragt nach Zugriff auf `127.0.0.1`, das Handy selbst. Erlauben.

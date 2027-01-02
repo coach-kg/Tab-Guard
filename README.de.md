@@ -59,13 +59,13 @@ Kein Konto, kein Server, keine Statistik. Einstellungen, Listen und Zähler blei
 
 ## Touch Grass (optional, experimentell)
 
-Tab Guard steht für sich allein. Wer auch [Touch Grass](https://github.com/coach-kg/touchgrass-mac) nutzt, den Blocker, der erst nach einem Gang nach draußen entsperrt, findet einen versteckten Schalter unter **Einstellungen → Experimentell → Mit Touch Grass verbinden**. Damit kann die Touch-Grass-App auf dem Mac Tab Guard in jedem Browser verlangen und Browser ohne Tab Guard beenden.
+Tab Guard steht für sich allein. Wer auch [Touch Grass](https://github.com/coach-kg/touchgrass-desktop) nutzt, den Blocker, der erst nach einem Gang nach draußen entsperrt, findet einen versteckten Schalter unter **Einstellungen → Experimentell → Mit Touch Grass verbinden**. Damit kann die Touch-Grass-App auf dem Computer Tab Guard in jedem Browser verlangen und Browser ohne Tab Guard beenden.
 
-Beim Einschalten fragt der Browser nach der optionalen Berechtigung `nativeMessaging`. Tab Guard meldet der Mac-App dann alle paar Sekunden, dass es läuft, wie viele Fenster es sieht und ob es in privaten Fenstern laufen darf. Sonst nichts, und nichts verlässt den Computer. Ohne den Schalter läuft dieser Code nicht. Code: [`extension/src/touchGrass.js`](extension/src/touchGrass.js).
+Beim Einschalten fragt der Browser nach der optionalen Berechtigung `nativeMessaging`. Tab Guard meldet der App dann alle paar Sekunden, dass es läuft, wie viele Fenster es sieht und ob es in privaten Fenstern laufen darf. Sonst nichts, und nichts verlässt den Computer. Ohne den Schalter läuft dieser Code nicht. Code: [`extension/src/touchGrass.js`](extension/src/touchGrass.js).
 
 Schritt für Schritt: [Tab Guard mit Touch Grass verbinden](docs/touch-grass.de.md)
 
-Touch Grass: [für Mac](https://github.com/coach-kg/touchgrass-mac) · [für Android](https://github.com/coach-kg/TouchGrassBlocker)
+Touch Grass: [für Mac, Windows und Linux](https://github.com/coach-kg/touchgrass-desktop) · [für Android](https://github.com/coach-kg/touchgrass-releases)
 
 ## Installieren
 
